@@ -62,7 +62,7 @@ PYTHONPATH=src python3 -m codemodels export
 
 ---
 
-## 严选代码模型目录（共 34 个逐源码 Commit 核验项目）
+## 严选代码模型目录（共 38 个逐源码 Commit 核验项目）
 
 ### L1 · 纯代码模型成品（部署期 0 权重 · 0 Token）
 
@@ -82,6 +82,8 @@ PYTHONPATH=src python3 -m codemodels export
 | [imodels](https://github.com/csinva/imodels) | `1A_chat_nlp_rules` | [`9486bdd`](https://github.com/csinva/imodels/commit/9486bdd56c426d2db5ff58092384d0da91afb334) · [入口](https://github.com/csinva/imodels/blob/9486bdd56c426d2db5ff58092384d0da91afb334/imodels/rule_list/greedy_rule_list.py) | `rule_tree` | `code_audited` | MIT | 1,637 | 兼容 scikit-learn 的可解释规则与浅层树模型库（含 GreedyRuleList、OneR、FastFrugalTree、BayesianRuleList、FIGS、RuleFit），将预测压缩为可人工审阅的显式规则，部署期零神经网络权重。 |
 | [Agent Humanoid Retargeter](https://github.com/skywalkertzh/agent-humanoid-retargeter) | `1B_vision_control_games` | [`44f03d4`](https://github.com/skywalkertzh/agent-humanoid-retargeter/commit/44f03d466a5478e0723f292db66b74b86e46e9c8) · [入口](https://github.com/skywalkertzh/agent-humanoid-retargeter/blob/44f03d466a5478e0723f292db66b74b86e46e9c8/retargeter.py) | `python` | `code_audited` | MIT | 3 | 经 12 轮闭环启发式学习产出的纯代码人形机器人动作重定向器（LAFAN1 BVH → Unitree G1 29 自由度），单线程 CPU 达 ~380 FPS（2.62 ms/帧），足部滑移较 Sage Retarget 降低 14–21 倍，零神经网络。 |
 | [InterpretML Glassbox (EBM & Trees)](https://github.com/interpretml/interpret) | `1C_systems_math_heuristics` | [`973ce93`](https://github.com/interpretml/interpret/commit/973ce933b16a6d5a87e731f11d4d0d7b8e273a7c) · [入口](https://github.com/interpretml/interpret/blob/973ce933b16a6d5a87e731f11d4d0d7b8e273a7c/python/interpret-core/interpret/glassbox/_ebm.py) | `multi_lang` | `code_audited` | MIT | 7,015 | MIT 许可的 C++/Python 白盒可解释建模套件，核心包含可解释提升机（EBM）、决策树、线性模型与 SkopeRules，预测仅依赖可导出的加性分箱查表与显式规则，零神经网络权重。 |
+| [dlib 1ms Face Landmark Trees & HOG](https://github.com/davisking/dlib) | `1B_vision_control_games` | [`659430b`](https://github.com/davisking/dlib/commit/659430b2635850f2c8a40986879f5af408798d35) · [入口](https://github.com/davisking/dlib/blob/659430b2635850f2c8a40986879f5af408798d35/dlib/image_processing/shape_predictor.h) | `c_cpp` | `code_audited` | BSL-1.0 | 14,493 | 基于 HOG 积分图与浅层像素差回归树集成（CVPR 2014）的纯 C++ 人脸检测与 68 关键点对齐代码模型，单核 CPU 约 1 毫秒完成推理，零神经网络层。 |
+| [MakeHuman Parametric Face & Body](https://github.com/makehumancommunity/makehuman) | `1B_vision_control_games` | [`a8bc2d5`](https://github.com/makehumancommunity/makehuman/commit/a8bc2d54ff0ac92e78ff71431b1023eda42bf482) · [入口](https://github.com/MakehumanCommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/makehuman.py) | `python` | `code_audited` | Custom | 1,827 | 纯 Python 参数化解剖规则引擎，通过显式几何形变与拓扑规则确定性生成可编辑三维人脸、表情与人体模型，部署期零神经网络权重、零 Token。 |
 <!-- AUTO-L1:END -->
 
 ### L2 · 离线代码模型工厂（进化搜索、符号蒸馏与世界模型编译器）
@@ -110,6 +112,8 @@ PYTHONPATH=src python3 -m codemodels export
 | [WorldCoder](https://github.com/haotang1995/WorldCoder) | `2C_world_trace_compiler` | [`9d9fc8d`](https://github.com/haotang1995/WorldCoder/commit/9d9fc8d55b7537e2cc1e667a13185a0f2c9d9404) · [入口](https://github.com/haotang1995/WorldCoder/blob/9d9fc8d55b7537e2cc1e667a13185a0f2c9d9404/worldcoder/agent/agent.py) | `python` | `code_audited` | MIT | 25 | 基于代码的模型化智能体框架，离线合成可执行的 Python 状态转移与奖励世界模型，并配合 BFS/MCTS 规划执行。 |
 | [PoE-World](https://github.com/topwasu/poe-world) | `2C_world_trace_compiler` | [`b499fb1`](https://github.com/topwasu/poe-world/commit/b499fb16a60793840a8ad97b3739518c7505ca3a) · [入口](https://github.com/topwasu/poe-world/blob/b499fb16a60793840a8ad97b3739518c7505ca3a/agents/agent.py) | `python` | `code_audited` | MIT | 60 | NeurIPS 2025 Spotlight 组合世界模型框架，将复杂环境动力学编译为多个 Python 程序专家的加权乘积并配合 MCTS 规划。 |
 | [autocompile](https://github.com/mirkokiefer/autocompile) | `2C_world_trace_compiler` | [`b168d67`](https://github.com/mirkokiefer/autocompile/commit/b168d6760213b489e2fb2f5571f5d4e6d648dee8) · [入口](https://github.com/mirkokiefer/autocompile/blob/b168d6760213b489e2fb2f5571f5d4e6d648dee8/rules/mine_patterns.lp) | `asp_logic` | `code_audited` | MIT | 6 | 基于回答集编程（ASP/Clingo）的智能体轨迹编译器，从重复执行日志中纯符号挖掘并行组、依赖关系并生成确定性工作流规格。 |
+| [Pictor Visual Program Toolkit](https://github.com/trulm-research/pictor-toolkit) | `2C_world_trace_compiler` | [`8c7f354`](https://github.com/trulm-research/pictor-toolkit/commit/8c7f354ff4c4f9ef44cb1a28a20cd9c33fdcadf3) · [入口](https://github.com/trulm-research/pictor-toolkit/blob/8c7f354ff4c4f9ef44cb1a28a20cd9c33fdcadf3/README.md) | `multi_lang` | `code_audited` | Apache-2.0 | 0 | 代码驱动图像与人像角色生成工具链：离线利用 Pictor 模型把描述编译为独立可执行的 JS/Canvas/SVG 绘图代码，线上浏览器直接渲染，零神经解码器、零 Token。 |
+| [LIVE Layerwise Image-to-SVG Compiler](https://github.com/Picsart-AI-Research/LIVE-Layerwise-Image-Vectorization) | `2B_symbolic_tree_distill` | [`679e1d1`](https://github.com/Picsart-AI-Research/LIVE-Layerwise-Image-Vectorization/commit/679e1d16c5809367f2d2db3e403a8548c5419258) · [入口](https://github.com/Picsart-AI-Research/LIVE-Layerwise-Image-Vectorization/blob/679e1d16c5809367f2d2db3e403a8548c5419258/LIVE/main.py) | `multi_lang` | `code_audited` | Apache-2.0 | 634 | CVPR 2022 逆向图形学编译器：离线将人像、表情与位图逐层分解编译为极简贝塞尔路径 SVG 代码，导出后任意分辨率零权重原生渲染。 |
 <!-- AUTO-L2:END -->
 
 ---
