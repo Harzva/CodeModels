@@ -170,6 +170,21 @@
       domain_evo_factory: '离线代码进化',
       domain_symbolic_eq: '符号方程与树蒸馏',
       domain_world_trace: '世界与轨迹编译',
+      benchmark_matrix_aria: '横跨公开榜单筛选',
+      bench_strip_label: '横跨榜单：',
+      bench_all: '全部榜单',
+      bench_imagenet_cifar: 'ImageNet / CIFAR-100',
+      bench_face_svg: '300-W 人脸 / 矢量图形',
+      bench_smoltalk: 'SmolTalkBench 对话',
+      bench_atari_go: 'Atari-104 / 19路围棋',
+      bench_mujoco_gym: 'MuJoCo / Gym / 人形控制',
+      bench_binpack_or: 'OR-Lib 装箱 / TSP 组合优化',
+      bench_srbench_feynman: 'SRBench / 费曼物理方程',
+      bench_math_bounds: 'Cap-Set / 开放数学极值界',
+      bench_llvm_bbob: 'LLVM Sort / BBOB 算法',
+      bench_tabular_uci: 'UCI / OpenML 表格与量化',
+      bench_world_minigrid: 'MiniGrid / Sokoban 世界规划',
+      drawer_kv_benchmarks: '覆盖公开榜单',
       bookmark_add: '收藏',
       bookmark_saved: '已收藏',
       bookmark_add_aria: '收藏模型 ',
@@ -408,6 +423,21 @@
       domain_evo_factory: 'Evolutionary Codegen',
       domain_symbolic_eq: 'Symbolic & Tree Distill',
       domain_world_trace: 'World & Trace Compilers',
+      benchmark_matrix_aria: 'Filter by public benchmark leaderboard',
+      bench_strip_label: 'Benchmarks:',
+      bench_all: 'All Benchmarks',
+      bench_imagenet_cifar: 'ImageNet / CIFAR-100',
+      bench_face_svg: '300-W Face / Vector SVG',
+      bench_smoltalk: 'SmolTalkBench Chat',
+      bench_atari_go: 'Atari-104 / 19x19 Go',
+      bench_mujoco_gym: 'MuJoCo / Gym / Humanoid',
+      bench_binpack_or: 'OR-Lib BinPack / TSP',
+      bench_srbench_feynman: 'SRBench / AI Feynman',
+      bench_math_bounds: 'Cap-Set / Open Math SOTA',
+      bench_llvm_bbob: 'LLVM Sort / BBOB',
+      bench_tabular_uci: 'UCI / OpenML Tabular & Quant',
+      bench_world_minigrid: 'MiniGrid / Sokoban Planning',
+      drawer_kv_benchmarks: 'Public Benchmarks',
       bookmark_add: 'Save',
       bookmark_saved: 'Saved',
       bookmark_add_aria: 'Save model ',
@@ -546,6 +576,62 @@
     'pysr': { zh: '导出闭式 SymPy / LaTeX 公式', en: 'Exports SymPy / LaTeX formulas' }
   };
 
+  var BENCHMARK_DEFS = [
+    { id: 'all', i18nKey: 'bench_all' },
+    { id: 'imagenet_cifar', i18nKey: 'bench_imagenet_cifar' },
+    { id: 'face_svg', i18nKey: 'bench_face_svg' },
+    { id: 'smoltalk', i18nKey: 'bench_smoltalk' },
+    { id: 'atari_go', i18nKey: 'bench_atari_go' },
+    { id: 'mujoco_gym', i18nKey: 'bench_mujoco_gym' },
+    { id: 'binpack_or', i18nKey: 'bench_binpack_or' },
+    { id: 'srbench_feynman', i18nKey: 'bench_srbench_feynman' },
+    { id: 'math_bounds', i18nKey: 'bench_math_bounds' },
+    { id: 'llvm_bbob', i18nKey: 'bench_llvm_bbob' },
+    { id: 'tabular_uci', i18nKey: 'bench_tabular_uci' },
+    { id: 'world_minigrid', i18nKey: 'bench_world_minigrid' }
+  ];
+
+  var ENTRY_BENCHMARKS = {
+    'pybot': ['smoltalk'],
+    'beating-neural-nets-cifar100': ['imagenet_cifar'],
+    'beating-neural-nets-imagenet-go': ['imagenet_cifar', 'atari_go'],
+    'envpool-atari-heuristics': ['atari_go'],
+    'funsearch': ['binpack_or', 'math_bounds'],
+    'alphadev': ['llvm_bbob'],
+    'alphaevolve-results': ['math_bounds', 'binpack_or'],
+    'interpreter-py': ['mujoco_gym'],
+    'pirl': ['mujoco_gym'],
+    'pi-prl': ['mujoco_gym'],
+    'imodels': ['tabular_uci'],
+    'agent-humanoid-retargeter': ['mujoco_gym'],
+    'interpretml-interpret': ['tabular_uci'],
+    'openevolve': ['binpack_or', 'math_bounds', 'llvm_bbob'],
+    'shinkaevolve': ['binpack_or', 'math_bounds'],
+    'openalpha-evolve': ['binpack_or', 'math_bounds'],
+    'llm4ad': ['binpack_or', 'llvm_bbob'],
+    'llm4ad-next': ['binpack_or', 'llvm_bbob'],
+    'eoh': ['binpack_or'],
+    'reevo': ['binpack_or'],
+    'llamea': ['llvm_bbob'],
+    'evolution-kernel': ['llvm_bbob'],
+    'thetaevolve': ['math_bounds'],
+    'quantevolve': ['tabular_uci'],
+    'pysr': ['srbench_feynman'],
+    'symtorch': ['srbench_feynman'],
+    'llm-sr': ['srbench_feynman'],
+    'dso': ['srbench_feynman', 'mujoco_gym'],
+    'gplearn': ['srbench_feynman', 'tabular_uci'],
+    'pyoperon': ['srbench_feynman'],
+    'dreamcoder': ['srbench_feynman', 'world_minigrid'],
+    'worldcoder': ['world_minigrid'],
+    'poe-world': ['atari_go', 'world_minigrid'],
+    'autocompile': ['world_minigrid'],
+    'dlib-face-trees': ['face_svg'],
+    'makehuman-parametric-face': ['face_svg'],
+    'pictor-visual-program': ['face_svg'],
+    'live-svg-vectorization': ['face_svg']
+  };
+
   var state = {
     lang: 'zh',
     theme: 'light',
@@ -564,6 +650,7 @@
     filters: {
       search: '',
       domain: 'all',
+      benchmark: 'all',
       savedOnly: false,
       tier: 'all',
       verify: 'all',
@@ -2057,6 +2144,70 @@
     });
   }
 
+  function resolveEntryBenchmarks(entry) {
+    if (!entry) {
+      return [];
+    }
+    var id = String(entry.id || '');
+    if (Object.prototype.hasOwnProperty.call(ENTRY_BENCHMARKS, id)) {
+      return ENTRY_BENCHMARKS[id];
+    }
+    var domId = resolveEntryDomain(entry);
+    if (domId === 'face_visual') return ['face_svg'];
+    if (domId === 'chat_rules') return ['smoltalk'];
+    if (domId === 'control_games') return ['mujoco_gym'];
+    if (domId === 'symbolic_eq') return ['srbench_feynman'];
+    if (domId === 'world_trace') return ['world_minigrid'];
+    return ['binpack_or'];
+  }
+
+  function benchmarkLabel(benchId) {
+    for (var i = 0; i < BENCHMARK_DEFS.length; i += 1) {
+      if (BENCHMARK_DEFS[i].id === benchId) {
+        return t(BENCHMARK_DEFS[i].i18nKey);
+      }
+    }
+    return benchId;
+  }
+
+  function renderBenchmarkBar() {
+    if (!dom.benchmarkBar) {
+      return;
+    }
+    clearNode(dom.benchmarkBar);
+    var entries = (state.catalog && Array.isArray(state.catalog.entries)) ? state.catalog.entries : [];
+    var counts = { all: entries.length };
+    entries.forEach(function (entry) {
+      resolveEntryBenchmarks(entry).forEach(function (b) {
+        counts[b] = (counts[b] || 0) + 1;
+      });
+    });
+
+    dom.benchmarkBar.appendChild(el('span', { className: 'benchmark-bar-label', text: t('bench_strip_label') }));
+    BENCHMARK_DEFS.forEach(function (def) {
+      var c = counts[def.id] || 0;
+      if (def.id !== 'all' && c === 0 && entries.length > 0) {
+        return;
+      }
+      var active = state.filters.benchmark === def.id;
+      var btn = el('button', {
+        className: 'bench-pill' + (active ? ' is-active' : ''),
+        type: 'button',
+        'data-benchmark': def.id,
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: function () {
+          state.filters.benchmark = def.id;
+          renderBenchmarkBar();
+          renderCatalog();
+        }
+      },
+        el('span', { text: t(def.i18nKey) }),
+        el('span', { className: 'bench-pill-count tabular-nums', text: String(c) })
+      );
+      dom.benchmarkBar.appendChild(btn);
+    });
+  }
+
   function syncViewModeUI() {
     var isMatrix = state.viewMode !== 'list';
     if (dom.catalogList) {
@@ -2160,6 +2311,9 @@
     if (state.filters.domain !== 'all') {
       count += 1;
     }
+    if (state.filters.benchmark !== 'all') {
+      count += 1;
+    }
     if (state.filters.savedOnly) {
       count += 1;
     }
@@ -2182,6 +2336,9 @@
         return false;
       }
       if (state.filters.domain !== 'all' && resolveEntryDomain(entry) !== state.filters.domain) {
+        return false;
+      }
+      if (state.filters.benchmark !== 'all' && resolveEntryBenchmarks(entry).indexOf(state.filters.benchmark) === -1) {
         return false;
       }
       if (state.filters.tier !== 'all' && entry.tier !== state.filters.tier) {
@@ -2316,6 +2473,13 @@
         )
       ));
 
+      var entryBenchs = resolveEntryBenchmarks(entry).map(benchmarkLabel).join(' · ');
+      if (entryBenchs) {
+        dom.modelDrawerBody.appendChild(el('div', { className: 'drawer-section-block' },
+          el('span', { className: 'drawer-section-label', text: t('drawer_kv_benchmarks') }),
+          el('p', { className: 'drawer-intro', text: entryBenchs })
+        ));
+      }
       var summaryText = state.lang === 'en' ? (entry.summary_en || entry.summary_zh || '') : (entry.summary_zh || entry.summary_en || '');
       dom.modelDrawerBody.appendChild(el('div', { className: 'drawer-section-block' },
         el('span', { className: 'drawer-section-label', text: t('drawer_sec_summary') }),
@@ -2731,6 +2895,7 @@
     renderROI();
     populateFormatOptions();
     renderDomainMatrix();
+    renderBenchmarkBar();
     renderCollectionShelf();
     syncFilterButtons();
     renderCatalog();
@@ -3002,6 +3167,7 @@
       dom.filtersReset.addEventListener('click', function () {
         state.filters.search = '';
         state.filters.domain = 'all';
+        state.filters.benchmark = 'all';
         state.filters.savedOnly = false;
         state.filters.tier = 'all';
         state.filters.verify = 'all';
@@ -3010,6 +3176,7 @@
           dom.searchInput.value = '';
         }
         renderDomainMatrix();
+        renderBenchmarkBar();
         renderCollectionShelf();
         syncFilterButtons();
         renderCatalog();
@@ -3231,6 +3398,7 @@
     dom.viewMatrix = $('view-matrix');
     dom.viewList = $('view-list');
     dom.domainMatrix = $('domain-matrix');
+    dom.benchmarkBar = $('benchmark-bar');
     dom.filterSavedToggle = $('filter-saved-toggle');
     dom.savedStarGlyph = $('saved-star-glyph');
     dom.savedCountBadge = $('saved-count-badge');

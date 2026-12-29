@@ -1461,6 +1461,64 @@ html[data-theme="dark"] .theme-btn .icon-moon {
   color: var(--cta-ink);
 }
 
+/* Public Benchmark Leaderboard Coverage Strip */
+.benchmark-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  padding: 9px 12px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+}
+
+.benchmark-bar-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.bench-pill {
+  border: 0;
+  box-shadow: none;
+  background: var(--bg-page);
+  color: var(--text-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 9px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-codex), color var(--dur-fast) var(--ease-codex);
+}
+
+.bench-pill:hover {
+  background: var(--bg-selected);
+  color: var(--text-heading);
+}
+
+.bench-pill.is-active,
+.bench-pill[aria-pressed="true"] {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-weight: 600;
+}
+
+.bench-pill-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.bench-pill.is-active .bench-pill-count {
+  color: var(--cta-ink);
+  opacity: 0.9;
+}
+
 .filter-strip {
   background: var(--bg-surface);
   border-radius: var(--radius-lg);
@@ -2413,6 +2471,7 @@ html[data-theme="dark"] .theme-btn .icon-moon {
   .select-control,
   .search-clear,
   .domain-pill,
+  .bench-pill,
   .bookmark-btn,
   .pack-btn,
   .collection-toggle-btn,
@@ -2580,6 +2639,7 @@ html[data-theme="dark"] .theme-btn .icon-moon {
   .badge,
   .select-control,
   .domain-pill,
+  .bench-pill,
   .bookmark-btn,
   .pack-btn,
   .collection-toggle-btn,

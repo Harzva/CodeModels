@@ -1074,6 +1074,19 @@ async function runBrowserChecks(pw, serverInfo, liveState, record, shotsOut) {
       }
       record('e2e', 'catalog_domain_matrix_facets', domainOk, { faceCount, totalRows });
 
+      const benchPill = page.locator('#benchmark-bar [data-benchmark="imagenet_cifar"]');
+      let benchOk = false;
+      let benchCount = 0;
+      if ((await benchPill.count()) > 0) {
+        await benchPill.click();
+        await page.waitForTimeout(80);
+        benchCount = await page.locator('#catalog-list > .catalog-item').count();
+        benchOk = benchCount > 0 && benchCount < totalRows;
+        await page.click('#benchmark-bar [data-benchmark="all"]');
+        await page.waitForTimeout(80);
+      }
+      record('e2e', 'catalog_benchmark_leaderboard_facets', benchOk, { benchCount, totalRows });
+
       // Bookmark single card + starter pack + saved filter + batch script copy + clear
       await page.locator('#catalog-list .bookmark-btn').first().click();
       await page.waitForTimeout(80);
