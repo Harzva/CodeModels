@@ -1,0 +1,46 @@
+{
+  "schema": "zerotokenhub.constants.v1",
+  "brand_name": "CodeModels",
+  "brand_name_zh": "代码模型库",
+  "repo_owner": "Harzva",
+  "repo_name": "CodeModels",
+  "repo_slug": "Harzva/CodeModels",
+  "repo_url": "https://github.com/Harzva/CodeModels",
+  "pages_url": "https://harzva.github.io/CodeModels/",
+  "pages_subpath": "/CodeModels/",
+  "cli_name": "codemodels",
+  "cli_alias": "zth",
+  "subtitle_en": "Compile-Time AI, Runtime Pure Code — 0 Weights · 0 API Tokens",
+  "subtitle_zh": "离线借 AI 炼出纯代码模型，上线 0 权重 · 0 Token 推理",
+  "tagline_en": "Hugging Face hosts weight models; CodeModels indexes, verifies, and benchmarks pure-code models running with 0 neural weights and 0 API tokens.",
+  "tagline_zh": "去 Hugging Face 下的是黑盒权重模型；来 CodeModels 下的是纯代码模型——离线借 AI 搜索或蒸馏，部署期 0 权重、0 Token、人类可逐行审计。",
+  "tiers": [
+    {
+      "id": "L1_artifact",
+      "label_en": "L1 · Pure-Code Models",
+      "label_zh": "L1 · 纯代码模型成品",
+      "summary_en": "Frozen, human-auditable code, closed-form symbolic formulas, or shallow explicit rule trees running with 0 neural weights, 0 API tokens, and 0 network calls.",
+      "summary_zh": "已完成离线搜索或蒸馏的可读源码、闭式解析公式或浅层显式规则树；部署期 0 权重、0 Token、0 外网请求。"
+    },
+    {
+      "id": "L2_factory",
+      "label_en": "L2 · Code-Model Factories",
+      "label_zh": "L2 · 离线代码模型工厂",
+      "summary_en": "Frameworks that spend LLM tokens or evolutionary/symbolic compute strictly at compile-time and export standalone L1 pure-code models.",
+      "summary_zh": "仅在离线构建期消耗大模型 Token 或进化/符号搜索算力，并具备独立纯代码模型导出边界的编译与进化框架。"
+    }
+  ],
+  "subcategories": [
+    "2A_evolutionary_llm",
+    "2B_symbolic_tree_distill",
+    "2C_world_trace_compiler",
+    "1A_chat_nlp_rules",
+    "1B_vision_control_games",
+    "1C_systems_math_heuristics"
+  ],
+  "verification_tiers": [
+    "benchmarked_m1max",
+    "smoke_reproduced",
+    "code_audited"
+  ]
+}

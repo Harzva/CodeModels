@@ -1,0 +1,21 @@
+{
+  "schema": "zerotokenhub.disqualified.v1",
+  "is_mock": true,
+  "generated_at": "2026-12-29T04:00:00Z",
+  "items": [
+    {
+      "id": "local-quantized-llms",
+      "category": "local_neural_inference",
+      "examples": "Ollama, llama.cpp, GGUF, MLX-LM, vLLM",
+      "reason_en": "$0 cloud API bill ≠ 0 neural weights. Still executes billions of black-box matrix multiplications and requires GBs of VRAM/RAM.",
+      "reason_zh": "0 云端 API 账单不等于 0 神经网络推理：运行期仍需加载数 GB 黑盒权重并执行十亿级浮点矩阵乘。"
+    },
+    {
+      "id": "llm-reward-shaping-rl",
+      "category": "reward_shaping_for_nn",
+      "examples": "NVIDIA Eureka",
+      "reason_en": "Uses LLMs to write Python reward functions, but the deployed policy is still a trained PPO neural network.",
+      "reason_zh": "仅用大模型编写 Python 奖励函数，最终训练与部署上线的依然是 PPO 神经网络权重。"
+    }
+  ]
+}

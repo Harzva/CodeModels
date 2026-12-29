@@ -1,0 +1,95 @@
+{
+  "schema": "zerotokenhub.m1max_receipt.v1",
+  "is_mock": true,
+  "generated_at": "2026-12-29T04:00:00Z",
+  "wall_clock_seconds": 45.0,
+  "hardware": {
+    "chip": "Apple M1 Max",
+    "arch": "arm64",
+    "os": "macOS",
+    "ram_gb": 32.0,
+    "python_stdlib": "3.9.6",
+    "python_torch": "3.11",
+    "torch_version": "2.15.0",
+    "mps_available": true
+  },
+  "rss_calibration": {
+    "allocated_mb": 64.0,
+    "baseline_rss_mb": 11.2,
+    "probe_rss_mb": 75.4,
+    "delta_rss_mb": 64.2,
+    "relative_error_pct": 0.31,
+    "passed": true
+  },
+  "arenas": [
+    {
+      "arena_id": "online_bin_packing",
+      "title_en": "Online Bin Packing (Weibull-5k)",
+      "title_zh": "在线装箱组合优化（Weibull 5,000 件）",
+      "task_metric_name": "excess_bins_pct",
+      "higher_is_better": false,
+      "artifact_path": "benchmarks/artifacts/bin_packing_policy.py",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "artifact_loc": 24,
+      "offline_proven": true,
+      "compile_ledger": {
+        "method": "Offline Evolutionary Heuristic Search",
+        "compile_tokens": 42000,
+        "compile_cost_usd": 0.18,
+        "breakeven_calls": 600
+      },
+      "pure_code": {
+        "cold_start_p50_ms": 16.5,
+        "cold_start_p95_ms": 19.2,
+        "latency_p50_us": 1.8,
+        "latency_p95_us": 2.4,
+        "latency_p99_us": 3.1,
+        "peak_rss_mb": 11.8,
+        "quality_score": 0.68,
+        "quality_display": "0.68% excess bins",
+        "cost_10k_usd": 0.0,
+        "tokens_10k": 0
+      },
+      "pytorch_cpu": {
+        "cold_start_p50_ms": 620.0,
+        "latency_p50_us": 42.0,
+        "latency_p95_us": 55.0,
+        "latency_p99_us": 78.0,
+        "peak_rss_mb": 198.0,
+        "quality_score": 1.45,
+        "quality_display": "1.45% excess bins"
+      },
+      "pytorch_mps": {
+        "cold_start_p50_ms": 840.0,
+        "latency_p50_us": 195.0,
+        "latency_p95_us": 260.0,
+        "latency_p99_us": 340.0,
+        "peak_rss_mb": 264.0,
+        "quality_score": 1.45,
+        "quality_display": "1.45% excess bins"
+      },
+      "pytorch_fastest_device": "cpu",
+      "cloud_llm_api": {
+        "model_reference": "Frontier Flash LLM API (transparent token ledger)",
+        "tokens_per_call": 220,
+        "latency_p50_us": 380000.0,
+        "cost_10k_usd": 0.66,
+        "tokens_10k": 2200000
+      },
+      "speedup_vs_fastest_nn_x": 23.3
+    }
+  ],
+  "flagship_repo_probes": [
+    {
+      "id": "pybot",
+      "repo_full_name": "huggingface/pybot",
+      "verified_commit": "7d63c7f",
+      "cold_start_p50_ms": 95.0,
+      "latency_p50_ms": 12.0,
+      "peak_rss_mb": 48.0,
+      "prompts_tested": 20,
+      "deterministic_3seed": true
+    }
+  ],
+  "receipt_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

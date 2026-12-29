@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "iteration": "v1-zerotokenhub",
+  "scope": "CodeModels static GitHub Pages workbench (overview hero, KPI strip, M1 Max 3-way benchmark arena + PyBot probe, break-even ROI calculator, searchable/filterable catalog, disqualification boundary firewall, light/dark neutral themes, ZH/EN toggle, /CodeModels/ subpath-safe loading)",
+  "problem_evidence": [
+    "Greenfield static portal for Harzva/CodeModels requiring zero build step, zero external CDNs, strict /CodeModels/ subpath safety, and pure-white #FFFFFF minimalism with neutral charcoal dark mode.",
+    "Project redline strictly forbids dark-blue AI demo palettes (#090d16, #0d1117, #0f172a) and all green/olive hues (#2D6B50 and HSL 80-170 degrees), so semantic status accents were adapted away from default green tokens.",
+    "R1 runtime audit at 390x844 and 320x568 surfaced compact_layout horizontal overflow in mobile top nav and #arena-tabs (mid-character clipping), 8 mobile touch targets under 44px, 2 bordered <select> controls, duplicate Python/Python catalog badges, orphan word wrap at 1024px, and rounded $0.0001/call display in ROI formula note. Sync Barrier live export with 4 real arena tabs also revealed 1024x900 and 768x900 #arena-tabs overflow, resolved via borderless flex-wrap surface tabs."
+  ],
+  "components": [
+    {
+      "library": "Other",
+      "component": "Codex gray light palette (we-media-colors.css)",
+      "source": "ui-kb/assets/codex-tones/we-media-colors.css",
+      "version": null,
+      "mode": "adapted",
+      "mechanism": "White reading canvas (#FFFFFF), light gray navigation rail and filter strips (#F9F9F9), subtle hover (#F3F3F3) and selected (#EEEFEF) shifts, dark neutral ink (#202123/#4E5052/#646669), single primary action (#191C1D), warm amber warning and danger semantic tokens; deliberately omitted --wm-success (#2D6B50) to obey the zero-green project redline.",
+      "implementation": [
+        "docs/styles.css"
+      ],
+      "reason": "Provides a low-contrast chrome, high-readability neutral surface system suitable for an engineering index and benchmark workbench without AI-demo color casts."
+    },
+    {
+      "library": "Other",
+      "component": "UI-KB design workflow & borderless reading rhythm",
+      "source": "ui-kb/references/design-workflow.md",
+      "version": "1.5",
+      "mode": "reference",
+      "mechanism": "Single calm canvas without box-inside-box card walls or decorative button borders (including borderless Codex-filled <select> controls with forced-colors fallback); continuous light-gray option strips; single primary CTA per focus zone; clear :focus-visible rings and explicit form labels.",
+      "implementation": [
+        "docs/index.html",
+        "docs/styles.css"
+      ],
+      "reason": "Keeps high information density across catalog rows, benchmark tables, and ROI controls while staying scannable on desktop and 320px-390px mobile."
+    },
+    {
+      "library": "Other",
+      "component": "UI-KB 30 unslop rules checklist",
+      "source": "ui-kb/references/unslop-ui-30-rules.md",
+      "version": null,
+      "mode": "reference",
+      "mechanism": "No colored left row stripes, no eyebrow capsules, no sparkles or emoji icons, no gradients or glow ornaments, tabular-nums for aligned metrics, exceptions-only status badges, deduplicated metadata badges, exact unit-cost precision, and plain factual copy.",
+      "implementation": [
+        "docs/index.html",
+        "docs/styles.css",
+        "docs/app.js"
+      ],
+      "reason": "Prevents generic template ornaments and emphasizes factual benchmark numbers and runtime boundary cues."
+    },
+    {
+      "library": "Other",
+      "component": "UI-KB browser audit probes (minimal_ui_audit, compact_layout_audit, audit_runner)",
+      "source": "ui-kb/scripts/audit_runner.mjs",
+      "version": null,
+      "mode": "reference",
+      "mechanism": "Automated headless Chromium verification for bordered controls, nested frames, shadows, gradients, compact sibling overlap/clipping, horizontal overflow, single search box rule, focus rings, touch targets, opacity pre-hide, and placeholder-as-label issues.",
+      "implementation": [
+        "tests/qa_portal.mjs"
+      ],
+      "reason": "Pairs custom CodeModels E2E, container overflow, badge deduplication, ROI warning, and color-redline assertions with UI-KB runtime audit gates."
+    },
+    {
+      "library": "Other",
+      "component": "Default green success token (--wm-success: #2D6B50)",
+      "source": "ui-kb/assets/codex-tones/we-media-colors.css",
+      "version": null,
+      "mode": "considered_rejected",
+      "mechanism": "Forest-green semantic badge color for verified/success states.",
+      "implementation": [],
+      "reason": "Explicitly forbidden by the CodeModels aesthetic contract banning #2D6B50 and all HSL hues in 80-170 degrees; replaced with neutral ink #191C1D checkmarks, slate #505254, and amber #B45309 caveats."
+    },
+    {
+      "library": "AffectUI",
+      "component": "React component packages",
+      "source": "ui-kb/references/libraries.md",
+      "version": null,
+      "mode": "considered_rejected",
+      "mechanism": "Prebuilt React/Tailwind UI component library.",
+      "implementation": [],
+      "reason": "CodeModels Pages portal must remain zero-build, zero-dependency vanilla HTML/CSS/JS with zero external CDNs."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 2,
+      "after": 2,
+      "evidence": "R2 1440x900 light/dark keep Hero, locked subtitle, single CTA, KPI strip, quickstart command, single-line anti-confusion callout (orphan word resolved at 1024px), and start of Arena cleanly above the fold."
+    },
+    {
+      "dimension": "density_and_alignment",
+      "before": 1,
+      "after": 2,
+      "evidence": "R2 resolves R1 mobile nav/tab container overflow (390px/320px wrap cleanly with zero clipped characters), removes duplicate Python/Python catalog badges, drops odd featured highlight from single-column catalog rows, and reconciles ROI unit cost at $0.000066/call."
+    },
+    {
+      "dimension": "color_and_contrast",
+      "before": 2,
+      "after": 2,
+      "evidence": "R2 qa_portal.mjs passed 120/120 with pure #FFFFFF light canvas, #111315 neutral charcoal dark canvas, 0 forbidden colors/hues, bumped --bar-mps non-text contrast (>=3.45:1), and ui-kb audit reports 0 borderedControls across all 5 viewports."
+    },
+    {
+      "dimension": "interaction_and_accessibility",
+      "before": 1,
+      "after": 2,
+      "evidence": "R2 ui-kb audit passed touch_target_min (>=44px on all primary controls at 390px and 320px), focus_visible, hover_focus_guard, and placeholder_as_label; qa_portal.mjs verified ZH/EN, theme, tabs+PyBot, ROI math/presets/sync/payback>1yr warning, search '/'+'Esc'+clear+empty+reset, tier/verify/format/sort filters, copy+toast, and firewall dialog."
+    },
+    {
+      "dimension": "honesty_and_evidence",
+      "before": 2,
+      "after": 2,
+      "evidence": "Mock fallback banner accurately flags Wave-1 Mock Fallback when ./data/*.json returns 404; live export warnings will clear automatically once real ./data/*.json files exist."
+    }
+  ],
+  "verification": [
+    {
+      "check": "node tests/qa_portal.mjs (5 viewports x light/dark, group overflow, badge dedup, ROI warning & precision, all filters, E2E flows, forbidden colors, privacy/subpath checks)",
+      "status": "PASS",
+      "evidence": "R2: PASS 120/120 checks passed (0 failed), exit code 0, 10 screenshots captured (including portal-390-arena.png and portal-320-arena.png) against Wave-1 mock fallback."
+    },
+    {
+      "check": "ui-kb audit --url <subpath_server_url> --viewports 1440x900,1024x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "R2: PASS (exit 0, hard failures: 0, warnings: 5). minimal_ui=PASS (0 on <main>, 31 controls), compact_layout=PASS (14 groups checked), touch_target_min=PASS (>=44px) at all applicable viewports. Only remaining 5 warnings are the expected Wave-1 404 console logs for ./data/{catalog,disqualified,m1max_receipt}.json prior to Sync Barrier export."
+    },
+    {
+      "check": "validate_usage.py schema check on v1-zerotokenhub.json",
+      "status": "PASS",
+      "evidence": "R2 schema check passed with 0 errors (format validation only)."
+    }
+  ],
+  "limitations": [
+    "No external React/Tailwind component libraries are installed; visual guidance is adapted directly into dependency-free vanilla HTML/CSS/JS.",
+    "Wave-1 pre-barrier verification runs against Wave-0 mock JSON fallback data under /contracts/ until live ./data/ exports are produced at the Sync Barrier; re-run qa_portal.mjs and ui-kb audit post-export to confirm 0 warnings.",
+    "R2 portal-390-arena.png and portal-320-arena.png scrolled directly to the #arena bar chart section; #arena-tabs wrapping is verified programmatically by both compact_layout and group_no_overflow assertions."
+  ]
+}

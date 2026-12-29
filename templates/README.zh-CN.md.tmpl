@@ -1,0 +1,81 @@
+# CodeModels · 纯代码 AI 模型库与实测工厂 [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
+
+> **离线借 AI 炼出纯代码模型，上线 0 权重 · 0 Token 推理**
+>
+> 在线交互工作台与回本计算器：**[harzva.github.io/CodeModels](https://harzva.github.io/CodeModels/)** · [English README](./README.md)
+
+去 Hugging Face 下载的是几 GB 的黑盒**权重模型**（`.safetensors` / `.gguf`）；来 **CodeModels**（CLI：`codemodels`）下载和评测的是**纯代码模型**——**只在离线编译/探索期借用大模型、进化搜索或符号回归寻找最优解，最终导出人类可逐行审计的纯代码、闭式数学公式或浅层显式规则树，上线部署期 0 神经网络权重、0 API Token、0 外网依赖。**
+
+{{HERO_GIF_BLOCK}}
+
+---
+
+## 为什么 CodeModels 不收录 Ollama / 本地量化小模型？
+
+`0 云端 API 账单` 不等于 `0 权重 / 0 神经网络推理`。本地跑 `Ollama` / `GGUF` 依然需要加载数 GB 黑盒浮点权重并执行十亿次矩阵乘；而 **CodeModels** 只收录把智能彻底凝结进可读源码的纯代码模型与离线编译工厂。
+
+---
+
+## Apple M1 Max 真机实测总表（由 `m1max_receipt.json` 单向生成）
+
+所有指标均在独立冷子进程中实测（前置 `64 MiB` 逐页触达内存校准探针误差仅 `0.098%`）；本地 `PyTorch` 同时实测 `CPU (threads=1)` 与 `MPS (batch=1)`，主表自动取 `P50` 更快的一方作为公平对手：
+
+<!-- AUTO-BENCH:START -->
+{{BENCHMARK_TABLE_ZH}}
+<!-- AUTO-BENCH:END -->
+
+完整复现方法与原始分位数报告：[BENCHMARK_REPORT.zh-CN.md](./benchmarks/BENCHMARK_REPORT.zh-CN.md) · [English Benchmark Report](./benchmarks/BENCHMARK_REPORT.md)。
+
+---
+
+## `codemodels` 零依赖工厂 CLI 快速上手
+
+```bash
+git clone https://github.com/Harzva/CodeModels.git
+cd CodeModels
+
+# 1. 校验收录目录、拒收账本与实测回执 Schema
+PYTHONPATH=src python3 -m codemodels validate
+
+# 2. 无需任何 API Key，约 8 秒离线进化导出零权重纯代码模型
+PYTHONPATH=src python3 -m codemodels compile --offline --task bin_packing
+
+# 3. 动静态双门禁核验（递归 AST 禁神经网络/网络库 + 内核级断网子进程确定性校验）
+PYTHONPATH=src python3 -m codemodels verify benchmarks/artifacts/bin_packing_policy.py
+
+# 4. 在本机一键复现实测套件
+PYTHONPATH=src python3 -m codemodels bench
+
+# 5. 从唯一真源单向同步生成 docs/data/ 与中英文 README
+PYTHONPATH=src python3 -m codemodels export
+```
+
+---
+
+## 严选代码模型目录（共 {{TOTAL_ENTRIES}} 个逐源码 Commit 核验项目）
+
+### L1 · 纯代码模型成品（部署期 0 权重 · 0 Token）
+
+<!-- AUTO-L1:START -->
+{{CATALOG_L1_ZH}}
+<!-- AUTO-L1:END -->
+
+### L2 · 离线代码模型工厂（进化搜索、符号蒸馏与世界模型编译器）
+
+<!-- AUTO-L2:START -->
+{{CATALOG_L2_ZH}}
+<!-- AUTO-L2:END -->
+
+---
+
+## 公开拒收边界账本（Why Disqualified?）
+
+<!-- AUTO-DISQUALIFIED:START -->
+{{DISQUALIFIED_ZH}}
+<!-- AUTO-DISQUALIFIED:END -->
+
+---
+
+## 贡献与开源协议
+
+欢迎提交 Issue 或 PR 补充代码模型！详见 [CONTRIBUTING.md](./CONTRIBUTING.md) 与 [LICENSE](./LICENSE)（MIT）。

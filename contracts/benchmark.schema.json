@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://harzva.github.io/awesome-zero-token-ai/contracts/benchmark.schema.json",
+  "title": "ZeroTokenHub Apple M1 Max Benchmark Receipt Schema v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "is_mock",
+    "generated_at",
+    "wall_clock_seconds",
+    "hardware",
+    "rss_calibration",
+    "arenas",
+    "flagship_repo_probes",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema": { "const": "zerotokenhub.m1max_receipt.v1" },
+    "is_mock": { "type": "boolean" },
+    "generated_at": { "type": "string", "minLength": 10 },
+    "wall_clock_seconds": { "type": "number", "minimum": 0.01, "maximum": 900.0 },
+    "hardware": {
+      "type": "object",
+      "required": ["chip", "arch", "os", "ram_gb", "python_stdlib", "python_torch", "torch_version", "mps_available"],
+      "properties": {
+        "chip": { "type": "string", "minLength": 3 },
+        "arch": { "type": "string" },
+        "os": { "type": "string" },
+        "ram_gb": { "type": "number" },
+        "python_stdlib": { "type": "string" },
+        "python_torch": { "type": "string" },
+        "torch_version": { "type": "string" },
+        "mps_available": { "type": "boolean" }
+      }
+    },
+    "rss_calibration": {
+      "type": "object",
+      "required": ["allocated_mb", "baseline_rss_mb", "probe_rss_mb", "delta_rss_mb", "relative_error_pct", "passed"],
+      "properties": {
+        "allocated_mb": { "type": "number" },
+        "baseline_rss_mb": { "type": "number" },
+        "probe_rss_mb": { "type": "number" },
+        "delta_rss_mb": { "type": "number" },
+        "relative_error_pct": { "type": "number", "maximum": 10.0 },
+        "passed": { "const": true }
+      }
+    },
+    "arenas": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "arena_id",
+          "title_en",
+          "title_zh",
+          "task_metric_name",
+          "higher_is_better",
+          "artifact_path",
+          "artifact_sha256",
+          "artifact_loc",
+          "offline_proven",
+          "compile_ledger",
+          "pure_code",
+          "pytorch_cpu",
+          "pytorch_mps",
+          "pytorch_fastest_device",
+          "cloud_llm_api",
+          "speedup_vs_fastest_nn_x"
+        ]
+      }
+    },
+    "flagship_repo_probes": {
+      "type": "array",
+      "minItems": 1
+    },
+    "receipt_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

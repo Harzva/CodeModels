@@ -1,0 +1,77 @@
+{
+  "schema": "zerotokenhub.disqualified.v1",
+  "is_mock": false,
+  "generated_at": "2026-12-29T04:14:00Z",
+  "items": [
+    {
+      "id": "local-quantized-llms",
+      "category": "local_neural_inference",
+      "examples": "Ollama, llama.cpp, GGUF, MLX-LM, vLLM",
+      "reason_en": "$0 cloud API bill != 0 neural weights. Local serving still loads gigabytes of opaque quantized weights and executes billions of floating-point matrix multiplications per query at runtime.",
+      "reason_zh": "0 云端 API 账单不等于 0 神经网络推理：本地部署仍需加载数 GB 量化黑盒权重，并在每次请求时执行十亿级浮点矩阵乘。"
+    },
+    {
+      "id": "llm-reward-shaping-rl",
+      "category": "reward_shaping_for_nn",
+      "examples": "NVIDIA Eureka",
+      "reason_en": "Uses LLMs offline to author Python reward functions, yet the artifact deployed to production is still a trained PPO neural network policy checkpoint rather than auditable pure code.",
+      "reason_zh": "大模型虽在离线期编写 Python 奖励函数，但最终训练并部署上线的依然是 PPO 神经网络权重 checkpoint，而非可审计纯代码。"
+    },
+    {
+      "id": "online-llm-codegen-per-query",
+      "category": "online_llm_tool_calling",
+      "examples": "ViperGPT (cvlab-columbia/viper), VisProg (allenai/visprog), CodeAct",
+      "reason_en": "Calls an LLM dynamically on every incoming query to generate and execute Python (and, in ViperGPT/VisProg, invokes pretrained vision backbones at runtime). Token spend shifts to per-query codegen instead of disappearing at compile-time.",
+      "reason_zh": "每次收到输入都实时调用大模型生成并执行 Python 代码（ViperGPT 与 VisProg 还需运行期调用预训练视觉模型）；Token 开销并未在编译期清零，只是转移到了逐查询代码生成环节。"
+    },
+    {
+      "id": "inference-compression-pruning",
+      "category": "neural_inference_optimization",
+      "examples": "vLLM (PagedAttention), SnapKV, LLMLingua, Medusa",
+      "reason_en": "Reduces prompt tokens, KV-cache footprint, or decoding steps through pruning and speculative decoding, yet every request still executes neural transformer forward passes over model weights.",
+      "reason_zh": "通过提示词压缩、KV-cache 裁剪或投机解码减少 Token 与解码开销，但每次请求本质上仍在神经网络权重上执行 Transformer 前向推理。"
+    },
+    {
+      "id": "hybrid-llm-fallback-routers",
+      "category": "hybrid_runtime_cascade",
+      "examples": "RouteLLM, FrugalGPT, confidence-gated cascade routers",
+      "reason_en": "Serves easy traffic cheaply while escalating low-confidence or hard queries back to a live LLM API or neural model at runtime. Any hidden neural fallback breaks CodeModels's 0-token, 0-network guarantee.",
+      "reason_zh": "简单请求走低价路径，但低置信度或复杂查询在运行期仍会回退至实时 LLM API 或神经网络模型；只要保留隐式回退链路，即违反 0 Token、0 外网依赖边界。"
+    },
+    {
+      "id": "binary-weight-smuggling",
+      "category": "embedded_neural_weights",
+      "examples": "MLP/CNN weights packed in .npz, .npy, .bin, or hardcoded float arrays",
+      "reason_en": "Serializing dense neural layer matrices into NumPy archives, raw binary blobs, or massive Python float literals and running pure-Python dot-product loops still ships black-box neural weights disguised as dependency-free code.",
+      "reason_zh": "将稠密神经网络矩阵塞进 .npz、.npy、.bin 文件或硬编码浮点数组，再用纯 Python 循环做点积推理，本质仍是在伪装成「零依赖代码」偷运黑盒神经权重。"
+    },
+    {
+      "id": "massive-blackbox-gbdt",
+      "category": "opaque_tree_ensembles",
+      "examples": "1,000+ tree XGBoost, LightGBM, or CatBoost ensembles",
+      "reason_en": "Ensembles with thousands of trees and tens of thousands of opaque split thresholds defeat human line-by-line auditability. CodeModels accepts only compact, explicit, human-reviewable shallow rule trees.",
+      "reason_zh": "动辄上千棵树、数万条隐式分裂阈值的 GBDT 集成模型已丧失人类逐行审计能力；CodeModels 仅收录紧凑、显式、可人工复核的浅层规则树。"
+    },
+    {
+      "id": "oversized-memoization-caches",
+      "category": "exact_lookup_caches",
+      "examples": ">64KB precomputed input->output dicts, giant JSON tables, VCR response cassettes",
+      "reason_en": "Memorizing vast input-to-output dictionaries or replaying recorded HTTP cassettes caches fixed answers instead of learning generalizable rules or algorithms, failing on unseen inputs.",
+      "reason_zh": "预存超过 64KB 的输入→输出大字典、巨型 JSON 查表或 HTTP 录制回放磁带（VCR），只是在死记硬背固定答案而非提炼可泛化的规则或算法，遇到未见输入即失效。"
+    },
+    {
+      "id": "raw-rl-simulators",
+      "category": "physics_simulator_without_policy",
+      "examples": "sail-sg/envpool (C++ engine), Farama-Foundation/Gymnasium, MuJoCo",
+      "reason_en": "Simulating physics or stepping environments in C++ provides a world engine, not an AI policy. CodeModels indexes only standalone pure-Python heuristic policies (such as envpool/atari/_*.py), never the simulator engine itself.",
+      "reason_zh": "用 C++ 仿真物理或推进游戏状态只是环境引擎而非决策策略。CodeModels 仅收录其中独立运行的纯 Python 启发式策略（如 envpool/atari/_*.py），不将仿真器引擎本身算作零 Token 策略。"
+    },
+    {
+      "id": "uncompiled-agent-graphs",
+      "category": "prompt_only_orchestration",
+      "examples": "Uncompiled DSPy programs, LangGraph pipelines, TextGrad, prompt template packs",
+      "reason_en": "Prompt packs and agent-graph frameworks orchestrate or optimize text around live LLM calls. Without a standalone export step that emits a 0-token, 0-weight executable, runtime cost remains tied to model APIs.",
+      "reason_zh": "提示词模板包与 Agent 编排图仅在实时 LLM 调用外围组织流程或优化文本梯度；只要缺少能导出 0 Token、0 权重独立可执行产物的编译边界，运行期就无法脱离大模型 API。"
+    }
+  ]
+}

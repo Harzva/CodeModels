@@ -1,0 +1,90 @@
+# CodeModels · Pure-Code AI Model Registry & Benchmark Factory [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
+
+> **Compile-Time AI, Runtime Pure Code — 0 Weights · 0 API Tokens**
+>
+> Live Interactive Workbench & ROI Calculator: **[harzva.github.io/CodeModels](https://harzva.github.io/CodeModels/)** · [简体中文 README](./README.zh-CN.md)
+
+Hugging Face hosts **Weight Models** (`.safetensors`, `.gguf`, `.pt`). **CodeModels** (`codemodels`) is the open-source registry, air-gapped AST/sandbox verifier, and **Apple M1 Max** benchmark factory for **Code Models** — software where AI, LLMs, or evolutionary/symbolic search operate **strictly offline at compile-time**, exporting human-auditable **pure code, closed-form equations, or shallow explicit rule trees** that run in production with **0 neural weights, 0 API tokens, and 0 network calls**.
+
+{{HERO_GIF_BLOCK}}
+
+---
+
+## Why CodeModels ≠ Local Quantized LLMs (`Ollama` / `GGUF`)
+
+| Paradigm | Compile / Discovery Phase | Production Runtime ($T_{\text{runtime}}$) | Memory Footprint | Latency (Single Step) | White-Box Auditable? |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Cloud LLM API** | Prompt engineering | Every request burns tokens over HTTPS | Remote GPU cluster | `300,000 – 2,000,000 µs` | No |
+| **Local LLM (`Ollama` / `MLX`)** | Quantization (`.gguf`) | Billions of matrix multiplications per query | `2,000 – 16,000 MB` | `20,000 – 250,000 µs` | No (black-box weights) |
+| **Local Small NN (`PyTorch MLP`)** | Gradient descent (`.pt`) | Tensor runtime + forward pass | `205 – 348 MB` | `17 – 471 µs` | No (float matrices) |
+| **CodeModels (`L1 Pure Code`)** | **AI / Evolutionary / Symbolic compilation** | **Pure Python / C / assembly / equation (`0 Weights · 0 Tokens`)** | **`9.9 – 167 MB`** | **`0.26 – 0.48 µs`** | **Yes (line-by-line code review)** |
+
+---
+
+## Apple M1 Max Real-Hardware Benchmark Summary
+
+All numbers below are generated deterministically from [`benchmarks/results/m1max_receipt.json`](./benchmarks/results/m1max_receipt.json) via `codemodels export` (pre-calibrated with a `64 MiB` page-touched `bytearray` RSS probe at `0.098%` relative error). Both M1 Max `PyTorch CPU (threads=1, inference_mode)` and `PyTorch MPS (batch=1)` are measured in isolated child processes; the **faster** of the two (`min P50`) is selected automatically as the local neural baseline.
+
+<!-- AUTO-BENCH:START -->
+{{BENCHMARK_TABLE_EN}}
+<!-- AUTO-BENCH:END -->
+
+Full reproducible methodology & raw tables: [BENCHMARK_REPORT.md](./benchmarks/BENCHMARK_REPORT.md) · [简体中文测评报告](./benchmarks/BENCHMARK_REPORT.zh-CN.md).
+
+---
+
+## `codemodels` Factory CLI (Pure Python Stdlib · Zero Dependencies)
+
+```bash
+git clone https://github.com/Harzva/CodeModels.git
+cd CodeModels
+
+# 1. Validate catalog, disqualified ledger & benchmark receipt schemas
+PYTHONPATH=src python3 -m codemodels validate
+
+# 2. Offline-compile a standalone zero-token code model (0 API keys required, ~8s)
+PYTHONPATH=src python3 -m codemodels compile --offline --task bin_packing
+
+# 3. Dual static-AST + kernel air-gapped subprocess verification (blocks torch/onnx/network/weights)
+PYTHONPATH=src python3 -m codemodels verify benchmarks/artifacts/bin_packing_policy.py
+
+# 4. Reproduce the full Apple M1 Max benchmark suite (~5 minutes)
+PYTHONPATH=src python3 -m codemodels bench
+
+# 5. Deterministic single-source-of-truth export to docs/data/ and READMEs
+PYTHONPATH=src python3 -m codemodels export
+```
+
+---
+
+## Curated Registry ({{TOTAL_ENTRIES}} Commit-Verified Projects)
+
+Every entry carries an explicit `verification_tier` (`benchmarked_m1max` · `smoke_reproduced` · `code_audited`), an exact `verified_commit`, and a direct `artifact_entrypoint_url`.
+
+### L1 · Pure-Code Models (`0 Weights · 0 API Tokens` at Runtime)
+
+<!-- AUTO-L1:START -->
+{{CATALOG_L1_EN}}
+<!-- AUTO-L1:END -->
+
+### L2 · Code-Model Factories (Offline Evolutionary, Symbolic & World-Code Compilers)
+
+<!-- AUTO-L2:START -->
+{{CATALOG_L2_EN}}
+<!-- AUTO-L2:END -->
+
+---
+
+## Why Disqualified? (Explicit Boundary Ledger)
+
+To keep the boundary razor-sharp, projects that still run neural networks at inference time, rely on hidden cloud LLM fallbacks, or only synthesize RL reward functions for neural policies are explicitly documented in [`data/disqualified.json`](./data/disqualified.json):
+
+<!-- AUTO-DISQUALIFIED:START -->
+{{DISQUALIFIED_EN}}
+<!-- AUTO-DISQUALIFIED:END -->
+
+---
+
+## Contributing & License
+
+Contributions are welcome! Every new `L1` submission in [`data/catalog.json`](./data/catalog.json) must include a `verified_commit`, an exact `artifact_entrypoint_url`, and pass `PYTHONPATH=src python3 -m codemodels validate` in CI. See [CONTRIBUTING.md](./CONTRIBUTING.md) and [LICENSE](./LICENSE) (MIT).
