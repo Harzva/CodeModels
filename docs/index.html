@@ -300,12 +300,54 @@
       </section>
 
       <section id="catalog" class="section" aria-labelledby="catalog-heading">
-        <div class="section-head">
+        <div class="section-head catalog-section-head">
           <div>
-            <h2 id="catalog-heading" class="section-title" data-i18n="catalog_title">已核验开源目录</h2>
-            <p class="section-lead" data-i18n="catalog_lead">每条收录项均绑定真实提交哈希与入口路径；可用左侧检索框按名称、语言、格式或标签即时过滤。</p>
+            <h2 id="catalog-heading" class="section-title" data-i18n="catalog_title">代码模型与技能矩阵库</h2>
+            <p class="section-lead" data-i18n="catalog_lead">对标 Hugging Face / ModelScope 的纯代码模型卡片矩阵：按任务技能浏览、一键星标收藏并导出批量部署脚本，点击任一模型卡可审阅入口源码与边界说明。</p>
+          </div>
+          <div class="catalog-head-tools" role="toolbar" aria-label="目录视图切换" data-i18n-aria="catalog_view_toolbar_aria">
+            <div id="view-mode-toggle" class="segmented-compact view-toggle" role="group" aria-label="矩阵与列表视图" data-i18n-aria="view_toggle_aria">
+              <button id="view-matrix" class="seg-btn view-btn is-active" type="button" data-view="matrix" aria-pressed="true">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="2" y="2" width="5" height="5" rx="1"/>
+                  <rect x="9" y="2" width="5" height="5" rx="1"/>
+                  <rect x="2" y="9" width="5" height="5" rx="1"/>
+                  <rect x="9" y="9" width="5" height="5" rx="1"/>
+                </svg>
+                <span data-i18n="view_matrix">矩阵卡片</span>
+              </button>
+              <button id="view-list" class="seg-btn view-btn" type="button" data-view="list" aria-pressed="false">
+                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M2.5 4h11M2.5 8h11M2.5 12h11"/>
+                </svg>
+                <span data-i18n="view_list">紧凑列表</span>
+              </button>
+            </div>
           </div>
         </div>
+
+        <div id="collection-shelf" class="collection-shelf" aria-label="模型收藏夹" data-i18n-aria="collection_shelf_aria">
+          <div class="collection-main">
+            <button id="filter-saved-toggle" class="collection-toggle-btn" type="button" aria-pressed="false">
+              <span id="saved-star-glyph" class="saved-star-glyph" aria-hidden="true">☆</span>
+              <span data-i18n="saved_shelf_label">我的收藏夹</span>
+              <span id="saved-count-badge" class="count-pill tabular-nums">0</span>
+            </button>
+            <div id="collection-packs" class="collection-packs" role="group" aria-label="快捷收藏包" data-i18n-aria="collection_packs_aria">
+              <span class="collection-hint" data-i18n="collection_pack_hint">一键收藏技能包：</span>
+              <button class="pack-btn" type="button" data-pack="m1max" data-i18n="pack_m1max">+ M1 Max 实测包</button>
+              <button class="pack-btn" type="button" data-pack="face_visual" data-i18n="pack_face">+ 人脸与视觉代码包</button>
+              <button class="pack-btn" type="button" data-pack="l1_ready" data-i18n="pack_l1">+ L1 直装零依赖包</button>
+            </div>
+          </div>
+          <div id="collection-actions" class="collection-actions" hidden>
+            <button id="copy-collection-script" class="text-btn copy-btn collection-action-btn" type="button" data-i18n="copy_collection_script">复制批量部署脚本</button>
+            <button id="export-collection-json" class="text-btn collection-action-btn" type="button" data-i18n="export_collection_json">导出 JSON 清单</button>
+            <button id="clear-collection" class="text-btn collection-clear-btn" type="button" data-i18n="clear_collection">清空</button>
+          </div>
+        </div>
+
+        <div id="domain-matrix" class="domain-matrix" role="group" aria-label="模型技能与任务领域矩阵" data-i18n-aria="domain_matrix_aria"></div>
 
         <div class="filter-strip" aria-label="目录筛选工具条">
           <div class="filter-row">
@@ -360,11 +402,11 @@
         </div>
 
         <div id="catalog-empty" class="state-panel state-empty" hidden>
-          <strong data-i18n="catalog_empty_title">未找到匹配仓库</strong>
-          <p data-i18n="catalog_empty_body">尝试放宽层级、核验等级、格式筛选，或清空左侧检索关键词。</p>
+          <strong id="catalog-empty-title" data-i18n="catalog_empty_title">未找到匹配仓库</strong>
+          <p id="catalog-empty-body" data-i18n="catalog_empty_body">尝试放宽领域、层级、核验等级筛选，或清空左侧检索关键词。</p>
         </div>
 
-        <div id="catalog-list" class="catalog-list" aria-live="polite">
+        <div id="catalog-list" class="catalog-list is-matrix" aria-live="polite">
           <p class="fallback-text" data-i18n="catalog_fallback">正在加载已核验 CodeModels 代码模型条目…</p>
         </div>
       </section>
@@ -412,6 +454,23 @@
       <p class="drawer-intro" data-i18n="drawer_intro">本地量化模型（Ollama / llama.cpp / GGUF / MLX）确实把云端 API 费用降到了 $0，但部署期依然要搬运数 GB 黑盒浮点权重并执行神经前向计算。CodeModels 只收录能在编译期结束后导出独立纯代码、解析公式或浅层显式规则树的系统。</p>
       <div id="firewall-drawer-list" class="drawer-list"></div>
     </div>
+  </dialog>
+
+  <dialog id="model-card-drawer" class="drawer model-drawer" aria-labelledby="model-drawer-title">
+    <div class="drawer-header model-drawer-header">
+      <div class="model-drawer-head-main">
+        <span id="model-drawer-avatar" class="model-avatar" aria-hidden="true">CM</span>
+        <div class="model-drawer-titles">
+          <p id="model-drawer-slug" class="drawer-eyebrow model-drawer-slug">owner/repo</p>
+          <h2 id="model-drawer-title" class="drawer-title">Model Card</h2>
+        </div>
+      </div>
+      <div class="model-drawer-head-actions">
+        <button id="model-drawer-bookmark" class="bookmark-btn is-drawer-bookmark" type="button" aria-pressed="false">☆ 收藏</button>
+        <button id="close-model-drawer" class="icon-btn drawer-close" type="button" aria-label="关闭模型卡片" data-i18n-aria="model_drawer_close_aria">×</button>
+      </div>
+    </div>
+    <div id="model-drawer-body" class="drawer-body model-drawer-body"></div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

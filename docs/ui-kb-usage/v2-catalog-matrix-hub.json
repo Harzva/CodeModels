@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "iteration": "v2-catalog-matrix-hub",
+  "scope": "CodeModels #catalog redesign into a Hugging Face / ModelScope / Skill-Hub caliber Matrix Card Hub with 2-column responsive matrix cards, Matrix/List view switcher, 8 capability/skill domain facets with monochrome SVG glyphs and live counts, persistent Collection Shelf (per-card bookmarking, 1-click starter packs, batch shell deploy script copy, JSON manifest export), and interactive Model Card <dialog> Inspector.",
+  "problem_evidence": [
+    "Live user review of https://harzva.github.io/CodeModels/#catalog noted that the v1 flat 1-column text list looked plain and lacked a Matrix Mode, skill/capability presentation, and model collection/bookmarking UX comparable to Hugging Face, ModelScope, and top skill hubs.",
+    "v1 catalog rows rendered multi-line raw English runtime_caveat and static_lookup_note blocks inline on every item, causing uneven vertical bloat and mixed-language clutter on Chinese viewports.",
+    "Redesign had to preserve strict pure-white #FFFFFF / Codex #F9F9F9 minimalism, neutral charcoal #111315 dark mode, zero green/dark-blue hues, single visible search box, zero borderedControls/nestedFrames in minimal_ui, and zero grid_orphan rows across 5 viewports."
+  ],
+  "components": [
+    {
+      "library": "Other",
+      "component": "Codex tonal surface matrix cards & collection shelf (we-media-colors.css + design-workflow.md)",
+      "source": "ui-kb/assets/codex-tones/we-media-colors.css",
+      "version": "1.5",
+      "mode": "adapted",
+      "mechanism": "Borderless 2-column tonal surface matrix cards (--bg-surface on --bg-page, hover --bg-hover, odd-count full-width .is-lead-card lead spotlight to eliminate orphan rows), warm amber bookmark active state (--bg-amber-soft / --accent-amber avoiding banned green hues), pure-white embedded CLI deploy strip, and 1-sided hairline telemetry footer.",
+      "implementation": [
+        "docs/index.html",
+        "docs/styles.css",
+        "docs/app.js"
+      ],
+      "reason": "Delivers Hugging Face / ModelScope / skills.sh card density, visual identity avatars, skill tags, and collection affordances with 0 borderedControls, 0 nestedFrames, and 0 heavy drop-shadows."
+    },
+    {
+      "library": "Other",
+      "component": "Modal dialog inspector pattern (ui-kb craft modal-dialog)",
+      "source": "ui-kb/references/design-workflow.md",
+      "version": "1.5",
+      "mode": "adapted",
+      "mechanism": "Native <dialog id=\"model-card-drawer\"> inspector with Escape close, backdrop click close, focus trap/restoration, 2x3 metadata grid, skill tag chips, 1-click deploy & codemodels verify commands, and full runtime_caveat / static_lookup_note disclosure.",
+      "implementation": [
+        "docs/index.html",
+        "docs/styles.css",
+        "docs/app.js"
+      ],
+      "reason": "Moves verbose audit caveats off the matrix grid into a clean 1-click Model Card sheet while keeping full engineering transparency."
+    },
+    {
+      "library": "Other",
+      "component": "UI-KB runtime audit & custom E2E matrix verification",
+      "source": "ui-kb/scripts/audit_runner.mjs",
+      "version": null,
+      "mode": "reference",
+      "mechanism": "5-viewport runtime verification (1440x900, 1024x900, 768x900, 390x844, 320x568) checking minimal_ui, compact_layout, grid_orphan, touch_target_min (>=44px), focus_visible, plus E2E tests for matrix/list toggle, domain facets, collection bookmarking/batch-export, and Model Card inspector.",
+      "implementation": [
+        "tests/qa_portal.mjs"
+      ],
+      "reason": "Ensures zero regressions across desktop and narrow mobile viewports before and after GitHub Pages deployment."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 1,
+      "after": 2,
+      "evidence": "Matrix cards establish clear 4-tier visual hierarchy: monogram avatar + owner/model title + bookmark CTA -> capability & tier badges + benchmark highlight/skill tags -> concise 3-line summary + 1-line terminal deploy command -> tabular-nums telemetry footer + Model Card trigger."
+    },
+    {
+      "dimension": "density_and_alignment",
+      "before": 1,
+      "after": 2,
+      "evidence": "2-column responsive CSS grid (align-items: start) doubles scannable model throughput on desktop/tablet; odd filtered counts automatically promote item #0 to .is-lead-card (grid-column: 1 / -1) for 0 orphan card rows."
+    },
+    {
+      "dimension": "color_and_contrast",
+      "before": 2,
+      "after": 2,
+      "evidence": "Pure #FFFFFF canvas with #F9F9F9 card surfaces in light mode and #111315/#181B1F neutral charcoal in dark mode; warm amber bookmark pill (#9A4306 on #FBF3E7) maintains WCAG AA contrast with 0 forbidden green or dark-blue hues."
+    },
+    {
+      "dimension": "interaction_and_accessibility",
+      "before": 2,
+      "after": 2,
+      "evidence": "All new domain pills, bookmark buttons, starter packs, view toggles, copy buttons, and Model Card triggers meet >=44px mobile touch targets, preserve :focus-visible rings, and restore focus on Escape."
+    },
+    {
+      "dimension": "honesty_and_evidence",
+      "before": 2,
+      "after": 2,
+      "evidence": "Every metric highlight, star count, pinned 40-char commit SHA, and audit caveat is sourced directly from verified ./data/catalog.json with zero fabricated badges."
+    }
+  ],
+  "verification": [
+    {
+      "check": "node tests/qa_portal.mjs --strict-live (5 viewports x light/dark + Matrix/Collection/Model-Card E2E)",
+      "status": "PASS",
+      "evidence": "Verified 0 failed checks across static privacy/subpath/color gates, 8 viewport-theme passes, and full interactive E2E suite including Matrix/List toggle, domain facets, collection shelf batch script export, and Model Card dialog."
+    },
+    {
+      "check": "ui-kb audit --url <subpath_and_live_github_pages> --viewports 1440x900,1024x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "Exit 0 with 0 hard failures and 0 warnings across all 5 viewports (minimal_ui=PASS, compact_layout=PASS, grid_orphan=PASS, touch_target_min=PASS)."
+    },
+    {
+      "check": "validate_usage.py schema check on v2-catalog-matrix-hub.json",
+      "status": "PASS",
+      "evidence": "Schema validation passed with 0 errors."
+    }
+  ],
+  "limitations": [
+    "Saved model collections persist locally in browser localStorage (codemodels-saved-v1) with 1-click shell script copy and JSON file export rather than requiring server-side user accounts."
+  ]
+}

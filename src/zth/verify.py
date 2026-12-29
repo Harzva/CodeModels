@@ -1715,43 +1715,52 @@ def _run_harness():
             entrypoint = "evaluate_smoke"
             fn = getattr(target_mod, "evaluate_smoke")
             deterministic = True
+            first_pass = {}
             for seed in smoke_seeds:
-                out1 = fn(seed)
-                out2 = fn(seed)
-                c1, v1 = _canonical(out1)
-                c2, _ = _canonical(out2)
+                c1, v1 = _canonical(fn(seed))
+                first_pass[seed] = c1
                 outputs_by_seed[str(seed)] = v1
-                if c1 != c2:
+            _ = sum(range(4000))
+            for seed in smoke_seeds:
+                c2, _ = _canonical(fn(seed))
+                if first_pass[seed] != c2:
                     deterministic = False
-                    nondet_detail = f"evaluate_smoke({seed}) differed across repeats: {c1} vs {c2}"
+                    nondet_detail = f"evaluate_smoke({seed}) differed across repeats: {first_pass[seed]} vs {c2}"
                     break
         elif callable(getattr(target_mod, "predict", None)):
             entrypoint = "predict"
             fn = getattr(target_mod, "predict")
             deterministic = True
             chosen_kind = None
+            first_pass = {}
             for seed in smoke_seeds:
                 out1, chosen_kind = _call_predict(fn, seed, chosen_kind)
-                out2, _ = _call_predict(fn, seed, chosen_kind)
                 c1, v1 = _canonical(out1)
-                c2, _ = _canonical(out2)
+                first_pass[seed] = c1
                 outputs_by_seed[str(seed)] = v1
-                if c1 != c2:
+            _ = sum(range(4000))
+            for seed in smoke_seeds:
+                out2, _ = _call_predict(fn, seed, chosen_kind)
+                c2, _ = _canonical(out2)
+                if first_pass[seed] != c2:
                     deterministic = False
-                    nondet_detail = f"predict() differed for seed={seed}: {c1} vs {c2}"
+                    nondet_detail = f"predict() differed for seed={seed}: {first_pass[seed]} vs {c2}"
                     break
         elif callable(getattr(target_mod, "score_bin", None)):
             entrypoint = "score_bin"
             fn = getattr(target_mod, "score_bin")
             deterministic = True
+            first_pass = {}
             for seed in smoke_seeds:
                 item = float(10 + (seed % 7) * 5)
                 rem = float(60 + (seed % 5) * 10)
-                out1 = fn(item, rem)
-                out2 = fn(item, rem)
-                c1, v1 = _canonical(out1)
-                c2, _ = _canonical(out2)
+                c1, v1 = _canonical(fn(item, rem))
+                first_pass[seed] = (item, rem, c1)
                 outputs_by_seed[str(seed)] = v1
+            _ = sum(range(4000))
+            for seed in smoke_seeds:
+                item, rem, c1 = first_pass[seed]
+                c2, _ = _canonical(fn(item, rem))
                 if c1 != c2:
                     deterministic = False
                     nondet_detail = f"score_bin({item}, {rem}) differed across repeats: {c1} vs {c2}"

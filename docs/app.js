@@ -145,8 +145,58 @@
       roi_unit_hr: '小时',
       roi_unit_day: '天',
       roi_unit_yr: '年',
-      catalog_title: '已核验开源目录',
-      catalog_lead: '每条收录项均绑定真实提交哈希与入口路径；可用左侧检索框按名称、语言、格式或标签即时过滤。',
+      catalog_title: '代码模型与技能矩阵库',
+      catalog_lead: '对标 Hugging Face / ModelScope 的纯代码模型卡片矩阵：按任务技能浏览、一键星标收藏并导出批量部署脚本，点击任一模型卡可审阅入口源码与边界说明。',
+      catalog_view_toolbar_aria: '目录视图切换',
+      view_toggle_aria: '矩阵与列表视图',
+      view_matrix: '矩阵卡片',
+      view_list: '紧凑列表',
+      collection_shelf_aria: '模型收藏夹',
+      collection_packs_aria: '快捷收藏包',
+      saved_shelf_label: '我的收藏夹',
+      collection_pack_hint: '一键收藏技能包：',
+      pack_m1max: '+ M1 Max 实测包',
+      pack_face: '+ 人脸与视觉代码包',
+      pack_l1: '+ L1 直装零依赖包',
+      copy_collection_script: '复制批量部署脚本',
+      export_collection_json: '导出 JSON 清单',
+      clear_collection: '清空',
+      domain_matrix_aria: '模型技能与任务领域矩阵',
+      domain_all: '全部模型',
+      domain_face_visual: '人脸与视觉图像',
+      domain_chat_rules: '对话与显式规则',
+      domain_control_games: '游戏与机器人控制',
+      domain_math_algo: '数学与系统算法',
+      domain_evo_factory: '离线代码进化',
+      domain_symbolic_eq: '符号方程与树蒸馏',
+      domain_world_trace: '世界与轨迹编译',
+      bookmark_add: '收藏',
+      bookmark_saved: '已收藏',
+      bookmark_add_aria: '收藏模型 ',
+      bookmark_remove_aria: '取消收藏 ',
+      bookmark_added_toast: '已加入收藏夹：',
+      bookmark_removed_toast: '已移出收藏夹：',
+      pack_added_toast: '已收藏技能包（共 {count} 项）',
+      collection_copied_toast: '已复制 {count} 个代码模型的批量部署脚本',
+      collection_exported_toast: '已导出 codemodels-collection.json（{count} 项）',
+      collection_cleared_toast: '已清空模型收藏夹',
+      saved_empty_title: '收藏夹暂为空',
+      saved_empty_body: '点击任意模型卡片右上角的「☆ 收藏」，或使用上方「一键收藏技能包」组建你的零 Token 代码模型库。',
+      card_copy_short: '复制',
+      card_detail_btn: '模型卡 →',
+      card_has_caveat: '含边界说明',
+      model_drawer_close_aria: '关闭模型卡片',
+      drawer_kv_domain: '能力领域',
+      drawer_kv_tier: '收录层级',
+      drawer_kv_verify: '核验状态',
+      drawer_kv_format: '产物格式 / 语言',
+      drawer_kv_license: '许可证 / Star',
+      drawer_kv_commit: '锁定 Commit',
+      drawer_sec_summary: '模型能力与技能说明',
+      drawer_sec_tags: '能力标签（Skill Tags）',
+      drawer_sec_deploy: '一键部署 / 试用命令',
+      drawer_sec_verify: '断网 AST 与零权重门禁校验',
+      drawer_sec_notes: '运行边界与静态查表透明披露',
       filter_tier_label: '层级',
       filter_all: '全部',
       tier_l1_short: 'L1 纯代码成品',
@@ -167,17 +217,17 @@
       sort_verify: '按核验等级',
       sort_name: '按名称 A–Z',
       catalog_loading: '正在加载目录…',
-      catalog_status_fmt: '显示 {shown} / {total} 条',
+      catalog_status_fmt: '显示 {shown} / {total} 项',
       catalog_status_active: ' · 已筛选 {count} 项',
       filters_reset: '清除筛选',
       catalog_error_title: '目录数据加载失败',
       catalog_error_body: '无法读取 ./data/*.json 与本地 Mock 契约数据，请检查静态服务挂载路径。',
       catalog_empty_title: '未找到匹配仓库',
-      catalog_empty_body: '尝试放宽层级、核验等级、格式筛选，或清空左侧检索关键词。',
+      catalog_empty_body: '尝试放宽领域、层级、核验等级筛选，或清空左侧检索关键词。',
       catalog_fallback: '正在加载已核验 CodeModels 代码模型条目…',
-      catalog_zero_inv: '0 Token · 0 Weights · 0 Net',
+      catalog_zero_inv: '0 Token · 0 Weights',
       catalog_artifact_link: '产物源码',
-      catalog_repo_link: '仓库',
+      catalog_repo_link: 'GitHub 仓库',
       catalog_copy_deploy: '复制部署命令',
       catalog_caveat_prefix: '运行说明：',
       catalog_lookup_prefix: '静态查表说明：',
@@ -333,8 +383,58 @@
       roi_unit_hr: 'hr',
       roi_unit_day: 'd',
       roi_unit_yr: 'yr',
-      catalog_title: 'Verified Open-Source Catalog',
-      catalog_lead: 'Every entry pins a verified commit SHA and source entrypoint. Filter instantly with the sidebar search box.',
+      catalog_title: 'Code Model & Skill Matrix Hub',
+      catalog_lead: 'Hugging Face / ModelScope-style matrix cards for zero-weight pure-code models: browse by skill domain, bookmark into your collection, export batch install scripts, and inspect full Model Cards.',
+      catalog_view_toolbar_aria: 'Catalog view controls',
+      view_toggle_aria: 'Matrix or list view',
+      view_matrix: 'Matrix',
+      view_list: 'List',
+      collection_shelf_aria: 'Saved model collection',
+      collection_packs_aria: 'Quick starter packs',
+      saved_shelf_label: 'My Collection',
+      collection_pack_hint: 'Starter Packs:',
+      pack_m1max: '+ M1 Max Benchmarked',
+      pack_face: '+ Face & Vision Code',
+      pack_l1: '+ L1 Ready-to-Run',
+      copy_collection_script: 'Copy Batch Script',
+      export_collection_json: 'Export JSON',
+      clear_collection: 'Clear',
+      domain_matrix_aria: 'Model skill & capability domains',
+      domain_all: 'All Models',
+      domain_face_visual: 'Face & Vision Code',
+      domain_chat_rules: 'Chat & Explicit Rules',
+      domain_control_games: 'Games & Robotics Control',
+      domain_math_algo: 'Math & Systems Algos',
+      domain_evo_factory: 'Evolutionary Codegen',
+      domain_symbolic_eq: 'Symbolic & Tree Distill',
+      domain_world_trace: 'World & Trace Compilers',
+      bookmark_add: 'Save',
+      bookmark_saved: 'Saved',
+      bookmark_add_aria: 'Save model ',
+      bookmark_remove_aria: 'Remove saved model ',
+      bookmark_added_toast: 'Saved to collection: ',
+      bookmark_removed_toast: 'Removed from collection: ',
+      pack_added_toast: 'Saved starter pack ({count} models total)',
+      collection_copied_toast: 'Copied batch deploy script for {count} models',
+      collection_exported_toast: 'Exported codemodels-collection.json ({count} models)',
+      collection_cleared_toast: 'Cleared saved collection',
+      saved_empty_title: 'Your collection is empty',
+      saved_empty_body: 'Click "☆ Save" on any model card or pick a Starter Pack above to build your zero-token code model bundle.',
+      card_copy_short: 'Copy',
+      card_detail_btn: 'Model Card →',
+      card_has_caveat: 'Audit Notes',
+      model_drawer_close_aria: 'Close model card',
+      drawer_kv_domain: 'Skill Domain',
+      drawer_kv_tier: 'Catalog Tier',
+      drawer_kv_verify: 'Verification',
+      drawer_kv_format: 'Format / Language',
+      drawer_kv_license: 'License / Stars',
+      drawer_kv_commit: 'Pinned Commit',
+      drawer_sec_summary: 'Capabilities & Skill Overview',
+      drawer_sec_tags: 'Skill Tags',
+      drawer_sec_deploy: 'Quick Deploy / Run Command',
+      drawer_sec_verify: 'Air-Gapped AST & Zero-Weight Audit',
+      drawer_sec_notes: 'Runtime Caveats & Static Lookup Transparency',
       filter_tier_label: 'Tier',
       filter_all: 'All',
       tier_l1_short: 'L1 Pure Code',
@@ -361,11 +461,11 @@
       catalog_error_title: 'Failed to load catalog data',
       catalog_error_body: 'Could not read ./data/*.json or local mock contract fallbacks. Check static server mounts.',
       catalog_empty_title: 'No matching repositories',
-      catalog_empty_body: 'Relax the tier, status, or format filter, or clear your search query.',
+      catalog_empty_body: 'Relax the domain, tier, status, or format filter, or clear your search query.',
       catalog_fallback: 'Loading verified CodeModels entries…',
-      catalog_zero_inv: '0 Token · 0 Weights · 0 Net',
+      catalog_zero_inv: '0 Token · 0 Weights',
       catalog_artifact_link: 'Artifact Source',
-      catalog_repo_link: 'Repo',
+      catalog_repo_link: 'GitHub Repo',
       catalog_copy_deploy: 'Copy deploy command',
       catalog_caveat_prefix: 'Runtime caveat: ',
       catalog_lookup_prefix: 'Static lookup note: ',
@@ -417,9 +517,41 @@
     prod: { dailyCalls: 2000000, tokens: 220, price: 0.30, compile: 0.18 }
   };
 
+  var DOMAIN_DEFS = [
+    { id: 'all', i18nKey: 'domain_all', icon: 'grid' },
+    { id: 'face_visual', i18nKey: 'domain_face_visual', icon: 'face' },
+    { id: 'chat_rules', i18nKey: 'domain_chat_rules', icon: 'chat' },
+    { id: 'control_games', i18nKey: 'domain_control_games', icon: 'control' },
+    { id: 'math_algo', i18nKey: 'domain_math_algo', icon: 'math' },
+    { id: 'evo_factory', i18nKey: 'domain_evo_factory', icon: 'evo' },
+    { id: 'symbolic_eq', i18nKey: 'domain_symbolic_eq', icon: 'formula' },
+    { id: 'world_trace', i18nKey: 'domain_world_trace', icon: 'world' }
+  ];
+
+  var ENTRY_HIGHLIGHTS = {
+    'pybot': { zh: '624ms 单轮 · 64万行纯规则', en: '624ms reply · 640K LOC rules' },
+    'funsearch': { zh: '0.26 µs · 较 NN 快 64.9×', en: '0.26 µs · 64.9× vs PyTorch' },
+    'dlib-face-trees': { zh: '~1ms 单核 CPU 68点对齐', en: '~1ms CPU 68-pt landmarks' },
+    'makehuman-parametric-face': { zh: '三维参数化人脸与解剖拓扑', en: 'Parametric 3D face & body' },
+    'pictor-visual-program': { zh: '编译为原生 JS/Canvas/SVG', en: 'Compiles to JS/Canvas/SVG' },
+    'live-svg-vectorization': { zh: 'CVPR 2022 分层矢量 SVG 编译', en: 'CVPR 2022 layerwise SVG' },
+    'beating-neural-nets-cifar100': { zh: '72.07% 准确率 · 超 ResNet-20', en: '72.07% acc · beats ResNet-20' },
+    'beating-neural-nets-imagenet-go': { zh: '66.0% ImageNet · 超 AlexNet', en: '66.0% ImageNet · > AlexNet' },
+    'alphadev': { zh: 'Nature 2023 无分支 x86 汇编', en: 'Nature 2023 branchless x86' },
+    'alphaevolve-results': { zh: '2025 数学最优界突破', en: '2025 new math SOTA bounds' },
+    'agent-humanoid-retargeter': { zh: '380 FPS 单核 CPU 重定向', en: '380 FPS single-core CPU' },
+    'envpool-atari-heuristics': { zh: '104 款 Atari 纯代码控制器', en: '104 Atari pure-code policies' },
+    'interpretml-interpret': { zh: 'EBM 分箱查表白盒推理', en: 'EBM additive lookup inference' },
+    'openevolve': { zh: 'MAP-Elites 多语言进化引擎', en: 'MAP-Elites multi-lang search' },
+    'pysr': { zh: '导出闭式 SymPy / LaTeX 公式', en: 'Exports SymPy / LaTeX formulas' }
+  };
+
   var state = {
     lang: 'zh',
     theme: 'light',
+    viewMode: 'matrix',
+    savedIds: [],
+    activeModelId: null,
     dataSource: 'mock',
     usedFallback: false,
     anyMockFlag: false,
@@ -431,6 +563,8 @@
     activePreset: 'startup',
     filters: {
       search: '',
+      domain: 'all',
+      savedOnly: false,
       tier: 'all',
       verify: 'all',
       format: 'all',
@@ -443,6 +577,7 @@
       compile: 0.18
     },
     lastDrawerTrigger: null,
+    lastModelTrigger: null,
     toastTimer: null
   };
 
@@ -1621,7 +1756,342 @@
     }
   }
 
-  /* Verified Catalog Explorer */
+  /* Verified Matrix Catalog, Capability Facets, Collection Shelf & Model Card Drawer */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function makeDomainSvg(kind) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('width', '13');
+    svg.setAttribute('height', '13');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.5');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+
+    function addPath(d) {
+      var p = document.createElementNS(SVG_NS, 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    }
+    function addCircle(cx, cy, r) {
+      var c = document.createElementNS(SVG_NS, 'circle');
+      c.setAttribute('cx', String(cx));
+      c.setAttribute('cy', String(cy));
+      c.setAttribute('r', String(r));
+      svg.appendChild(c);
+    }
+
+    if (kind === 'face') {
+      addCircle(8, 8, 5.5);
+      addPath('M6 6.8h.01M10 6.8h.01M5.8 10c.6.8 1.4 1.2 2.2 1.2s1.6-.4 2.2-1.2');
+    } else if (kind === 'chat') {
+      addPath('M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z');
+    } else if (kind === 'control') {
+      addPath('M3 6h10l1 5.5a1.5 1.5 0 0 1-2.6 1L9.5 10.5h-3l-1.9 2a1.5 1.5 0 0 1-2.6-1z');
+      addPath('M5.5 8.2h2M6.5 7.2v2M10.5 8.2h.01');
+    } else if (kind === 'math') {
+      addPath('M3 3.5h10M4.5 3.5l3.5 4.5-3.5 4.5M3 12.5h10');
+    } else if (kind === 'evo') {
+      addPath('M4 2.5c0 3.5 8 3.5 8 7s-8 3.5-8 4M12 2.5c0 3.5-8 3.5-8 7s8 3.5 8 4');
+    } else if (kind === 'formula') {
+      addPath('M4 12.5L7.5 4l2.5 5.5 2-3.5');
+      addCircle(4, 12.5, 1);
+    } else if (kind === 'world') {
+      addCircle(8, 8, 5.5);
+      addPath('M2.7 8h10.6M8 2.5c1.7 1.6 2.5 3.5 2.5 5.5S9.7 11.9 8 13.5M8 2.5C6.3 4.1 5.5 6 5.5 8s.8 3.9 2.5 5.5');
+    } else {
+      addPath('M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z');
+    }
+    return svg;
+  }
+
+  function resolveEntryDomain(entry) {
+    if (!entry) {
+      return 'math_algo';
+    }
+    var id = String(entry.id || '');
+    var sub = String(entry.subcategory || '');
+    var tags = Array.isArray(entry.tags) ? entry.tags.join(' ').toLowerCase() : '';
+
+    if (
+      id === 'dlib-face-trees' ||
+      id === 'makehuman-parametric-face' ||
+      id === 'pictor-visual-program' ||
+      id === 'live-svg-vectorization' ||
+      id === 'beating-neural-nets-cifar100' ||
+      id === 'beating-neural-nets-imagenet-go' ||
+      /face|portrait|visual-program|image-to-svg|cifar|imagenet/.test(tags)
+    ) {
+      return 'face_visual';
+    }
+    if (sub === '1A_chat_nlp_rules' || id === 'interpretml-interpret') {
+      return 'chat_rules';
+    }
+    if (sub === '1B_vision_control_games') {
+      return 'control_games';
+    }
+    if (sub === '1C_systems_math_heuristics') {
+      return 'math_algo';
+    }
+    if (sub === '2A_evolutionary_llm') {
+      return 'evo_factory';
+    }
+    if (sub === '2B_symbolic_tree_distill') {
+      return 'symbolic_eq';
+    }
+    if (sub === '2C_world_trace_compiler') {
+      return 'world_trace';
+    }
+    return 'math_algo';
+  }
+
+  function domainLabel(domainId) {
+    for (var i = 0; i < DOMAIN_DEFS.length; i += 1) {
+      if (DOMAIN_DEFS[i].id === domainId) {
+        return t(DOMAIN_DEFS[i].i18nKey);
+      }
+    }
+    return domainId;
+  }
+
+  function resolveInitialViewMode() {
+    var stored = storageGet('codemodels-view');
+    return stored === 'list' ? 'list' : 'matrix';
+  }
+
+  function resolveInitialSavedIds() {
+    var raw = storageGet('codemodels-saved-v1');
+    if (!raw) {
+      return [];
+    }
+    try {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.filter(function (x) { return typeof x === 'string' && x.length > 0; });
+      }
+    } catch (err) {
+      // Ignore malformed storage
+    }
+    return [];
+  }
+
+  function persistSavedIds() {
+    storageSet('codemodels-saved-v1', JSON.stringify(state.savedIds));
+  }
+
+  function isEntrySaved(entryId) {
+    return Boolean(entryId) && state.savedIds.indexOf(entryId) !== -1;
+  }
+
+  function toggleSavedEntry(entry) {
+    if (!entry || !entry.id) {
+      return;
+    }
+    var idx = state.savedIds.indexOf(entry.id);
+    var added = false;
+    if (idx === -1) {
+      state.savedIds.push(entry.id);
+      added = true;
+    } else {
+      state.savedIds.splice(idx, 1);
+    }
+    persistSavedIds();
+    renderCollectionShelf();
+    renderCatalog();
+    if (state.activeModelId === entry.id && dom.modelCardDrawer && dom.modelCardDrawer.open) {
+      syncModelDrawerBookmark(entry);
+    }
+    showToast((added ? t('bookmark_added_toast') : t('bookmark_removed_toast')) + (entry.name || entry.id));
+  }
+
+  function addStarterPack(packKey) {
+    if (!state.catalog || !Array.isArray(state.catalog.entries)) {
+      return;
+    }
+    state.catalog.entries.forEach(function (entry) {
+      if (!entry || !entry.id) {
+        return;
+      }
+      var match = false;
+      if (packKey === 'm1max') {
+        match = entry.verification_tier === 'benchmarked_m1max';
+      } else if (packKey === 'face_visual') {
+        match = resolveEntryDomain(entry) === 'face_visual';
+      } else if (packKey === 'l1_ready') {
+        match = entry.tier === 'L1_artifact';
+      }
+      if (match && state.savedIds.indexOf(entry.id) === -1) {
+        state.savedIds.push(entry.id);
+      }
+    });
+    persistSavedIds();
+    renderCollectionShelf();
+    renderCatalog();
+    showToast(t('pack_added_toast').replace('{count}', String(state.savedIds.length)));
+  }
+
+  function getSavedEntries() {
+    if (!state.catalog || !Array.isArray(state.catalog.entries)) {
+      return [];
+    }
+    var map = {};
+    state.catalog.entries.forEach(function (e) {
+      if (e && e.id) {
+        map[e.id] = e;
+      }
+    });
+    return state.savedIds.map(function (id) { return map[id]; }).filter(Boolean);
+  }
+
+  function buildCollectionScript(entries) {
+    var lines = [
+      '#!/usr/bin/env bash',
+      '# CodeModels Saved Collection (' + entries.length + ' zero-token code models)',
+      '# Hub: https://harzva.github.io/CodeModels/#catalog',
+      'set -euo pipefail',
+      ''
+    ];
+    entries.forEach(function (entry, i) {
+      lines.push('# [' + (i + 1) + '/' + entries.length + '] ' + entry.name + ' (' + (entry.repo_full_name || '') + ' @ ' + String(entry.verified_commit || '').slice(0, 12) + ')');
+      if (entry.deploy_cmd) {
+        lines.push(entry.deploy_cmd);
+      }
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  function exportCollectionJson() {
+    var saved = getSavedEntries();
+    if (!saved.length) {
+      return;
+    }
+    var payload = {
+      schema: 'codemodels.collection.v1',
+      exported_at: new Date().toISOString(),
+      source: 'https://harzva.github.io/CodeModels/#catalog',
+      count: saved.length,
+      models: saved.map(function (e) {
+        return {
+          id: e.id,
+          name: e.name,
+          repo_full_name: e.repo_full_name,
+          repo_url: e.repo_url,
+          domain: resolveEntryDomain(e),
+          tier: e.tier,
+          verification_tier: e.verification_tier,
+          verified_commit: e.verified_commit,
+          artifact_entrypoint_url: e.artifact_entrypoint_url,
+          deploy_cmd: e.deploy_cmd
+        };
+      })
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'codemodels-collection.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast(t('collection_exported_toast').replace('{count}', String(saved.length)));
+  }
+
+  function renderCollectionShelf() {
+    var saved = getSavedEntries();
+    var count = saved.length;
+    if (dom.savedCountBadge) {
+      dom.savedCountBadge.textContent = String(count);
+    }
+    if (dom.savedStarGlyph) {
+      dom.savedStarGlyph.textContent = count > 0 || state.filters.savedOnly ? '★' : '☆';
+    }
+    if (dom.filterSavedToggle) {
+      dom.filterSavedToggle.classList.toggle('is-active', state.filters.savedOnly);
+      dom.filterSavedToggle.classList.toggle('has-saved', count > 0);
+      dom.filterSavedToggle.setAttribute('aria-pressed', state.filters.savedOnly ? 'true' : 'false');
+    }
+    if (dom.collectionActions) {
+      dom.collectionActions.hidden = count === 0;
+    }
+  }
+
+  function renderDomainMatrix() {
+    if (!dom.domainMatrix) {
+      return;
+    }
+    clearNode(dom.domainMatrix);
+    var entries = (state.catalog && Array.isArray(state.catalog.entries)) ? state.catalog.entries : [];
+    var counts = { all: entries.length };
+    entries.forEach(function (entry) {
+      var d = resolveEntryDomain(entry);
+      counts[d] = (counts[d] || 0) + 1;
+    });
+
+    DOMAIN_DEFS.forEach(function (def) {
+      var c = counts[def.id] || 0;
+      if (def.id !== 'all' && c === 0 && entries.length > 0) {
+        return;
+      }
+      var active = state.filters.domain === def.id;
+      var btn = el('button', {
+        className: 'domain-pill' + (active ? ' is-active' : ''),
+        type: 'button',
+        'data-domain': def.id,
+        'aria-pressed': active ? 'true' : 'false',
+        onClick: function () {
+          state.filters.domain = def.id;
+          renderDomainMatrix();
+          renderCatalog();
+        }
+      },
+        el('span', { className: 'domain-pill-icon' }, makeDomainSvg(def.icon)),
+        el('span', { text: t(def.i18nKey) }),
+        el('span', { className: 'domain-pill-count tabular-nums', text: String(c) })
+      );
+      dom.domainMatrix.appendChild(btn);
+    });
+  }
+
+  function syncViewModeUI() {
+    var isMatrix = state.viewMode !== 'list';
+    if (dom.catalogList) {
+      dom.catalogList.classList.toggle('is-matrix', isMatrix);
+    }
+    if (dom.viewMatrix) {
+      dom.viewMatrix.classList.toggle('is-active', isMatrix);
+      dom.viewMatrix.setAttribute('aria-pressed', isMatrix ? 'true' : 'false');
+    }
+    if (dom.viewList) {
+      dom.viewList.classList.toggle('is-active', !isMatrix);
+      dom.viewList.setAttribute('aria-pressed', !isMatrix ? 'true' : 'false');
+    }
+  }
+
+  function buildMonogram(entry) {
+    var slug = String(entry.repo_full_name || entry.name || 'CM');
+    var owner = slug.split('/')[0] || slug;
+    var clean = owner.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    return (clean.slice(0, 2) || 'CM');
+  }
+
+  function formatCompactStars(n) {
+    if (!isFiniteNum(n)) {
+      return '0';
+    }
+    if (n >= 10000) {
+      return (n / 1000).toFixed(1) + 'k';
+    }
+    if (n >= 1000) {
+      return (n / 1000).toFixed(1) + 'k';
+    }
+    return String(Math.round(n));
+  }
+
   function populateFormatOptions() {
     if (!dom.filterFormat) {
       return;
@@ -1679,11 +2149,18 @@
     if (dom.searchClear) {
       dom.searchClear.hidden = !(dom.searchInput && dom.searchInput.value.length > 0);
     }
+    syncViewModeUI();
   }
 
   function getActiveFilterCount() {
     var count = 0;
     if (state.filters.search.trim().length > 0) {
+      count += 1;
+    }
+    if (state.filters.domain !== 'all') {
+      count += 1;
+    }
+    if (state.filters.savedOnly) {
       count += 1;
     }
     if (state.filters.tier !== 'all') {
@@ -1701,6 +2178,12 @@
   function filterAndSortEntries(entries) {
     var q = state.filters.search.trim().toLowerCase();
     var filtered = entries.filter(function (entry) {
+      if (state.filters.savedOnly && !isEntrySaved(entry.id)) {
+        return false;
+      }
+      if (state.filters.domain !== 'all' && resolveEntryDomain(entry) !== state.filters.domain) {
+        return false;
+      }
       if (state.filters.tier !== 'all' && entry.tier !== state.filters.tier) {
         return false;
       }
@@ -1719,7 +2202,8 @@
           Array.isArray(entry.tags) ? entry.tags.join(' ') : '',
           entry.language,
           entry.artifact_format,
-          entry.subcategory
+          entry.subcategory,
+          domainLabel(resolveEntryDomain(entry))
         ].filter(Boolean).join(' ').toLowerCase();
         if (haystack.indexOf(q) === -1) {
           return false;
@@ -1757,11 +2241,214 @@
     return el('span', { className: 'badge badge-slate', text: t('verify_audit_badge') });
   }
 
+  /* Model Card Inspector Drawer */
+  function syncModelDrawerBookmark(entry) {
+    if (!dom.modelDrawerBookmark || !entry) {
+      return;
+    }
+    var saved = isEntrySaved(entry.id);
+    dom.modelDrawerBookmark.classList.toggle('is-saved', saved);
+    dom.modelDrawerBookmark.setAttribute('aria-pressed', saved ? 'true' : 'false');
+    dom.modelDrawerBookmark.setAttribute('aria-label', (saved ? t('bookmark_remove_aria') : t('bookmark_add_aria')) + (entry.name || entry.id));
+    dom.modelDrawerBookmark.textContent = (saved ? '★ ' + t('bookmark_saved') : '☆ ' + t('bookmark_add'));
+  }
+
+  function openModelCardDrawer(entry, triggerEl) {
+    if (!dom.modelCardDrawer || !entry) {
+      return;
+    }
+    state.activeModelId = entry.id;
+    state.lastModelTrigger = triggerEl || document.activeElement;
+
+    if (dom.modelDrawerAvatar) {
+      dom.modelDrawerAvatar.textContent = buildMonogram(entry);
+      dom.modelDrawerAvatar.classList.toggle('is-l1', entry.tier === 'L1_artifact');
+    }
+    if (dom.modelDrawerSlug) {
+      dom.modelDrawerSlug.textContent = entry.repo_full_name || entry.id || '';
+    }
+    if (dom.modelDrawerTitle) {
+      dom.modelDrawerTitle.textContent = entry.name || entry.id || 'Model Card';
+    }
+    syncModelDrawerBookmark(entry);
+
+    if (dom.modelDrawerBody) {
+      clearNode(dom.modelDrawerBody);
+      var domainId = resolveEntryDomain(entry);
+      var formatText = entry.artifact_format ? formatLabel(entry.artifact_format) : '—';
+      var langLower = String(entry.language || '').trim().toLowerCase();
+      var fmtLower = String(formatText || '').trim().toLowerCase();
+      var langPair = entry.language && fmtLower.indexOf(langLower) === -1 && langLower.indexOf(fmtLower) === -1
+        ? formatText + ' · ' + entry.language
+        : (langLower.length >= fmtLower.length ? (entry.language || formatText) : formatText);
+
+      dom.modelDrawerBody.appendChild(el('div', { className: 'drawer-contract-strip' },
+        el('span', { className: entry.tier === 'L1_artifact' ? 'badge badge-ink' : 'badge badge-slate', text: entry.tier === 'L1_artifact' ? t('tier_l1_badge') : t('tier_l2_badge') }),
+        verificationBadge(entry.verification_tier),
+        el('span', { className: 'badge badge-slate', text: domainLabel(domainId) }),
+        el('span', { className: 'badge badge-slate tabular-nums', text: '0 Runtime Tokens · 0 Weights · 0 Net' })
+      ));
+
+      dom.modelDrawerBody.appendChild(el('div', { className: 'drawer-kv-grid' },
+        el('div', { className: 'drawer-kv-cell' },
+          el('span', { className: 'drawer-kv-label', text: t('drawer_kv_domain') }),
+          el('span', { className: 'drawer-kv-val', text: domainLabel(domainId) })
+        ),
+        el('div', { className: 'drawer-kv-cell' },
+          el('span', { className: 'drawer-kv-label', text: t('drawer_kv_tier') }),
+          el('span', { className: 'drawer-kv-val', text: entry.tier === 'L1_artifact' ? t('tier_l1_short') : t('tier_l2_short') })
+        ),
+        el('div', { className: 'drawer-kv-cell' },
+          el('span', { className: 'drawer-kv-label', text: t('drawer_kv_verify') }),
+          el('span', { className: 'drawer-kv-val', text: entry.verification_tier === 'benchmarked_m1max' ? t('verify_m1max_short') : (entry.verification_tier === 'smoke_reproduced' ? t('verify_smoke_short') : t('verify_audit_short')) })
+        ),
+        el('div', { className: 'drawer-kv-cell' },
+          el('span', { className: 'drawer-kv-label', text: t('drawer_kv_format') }),
+          el('span', { className: 'drawer-kv-val', text: langPair || '—' })
+        ),
+        el('div', { className: 'drawer-kv-cell' },
+          el('span', { className: 'drawer-kv-label', text: t('drawer_kv_license') }),
+          el('span', { className: 'drawer-kv-val tabular-nums', text: (entry.license || '—') + ' · ★ ' + formatInt(entry.stars) })
+        ),
+        el('div', { className: 'drawer-kv-cell' },
+          el('span', { className: 'drawer-kv-label', text: t('drawer_kv_commit') }),
+          el('span', { className: 'drawer-kv-val tabular-nums', text: (entry.verified_commit ? String(entry.verified_commit).slice(0, 12) : '—') + (entry.pushed_at ? ' (' + entry.pushed_at + ')' : '') })
+        )
+      ));
+
+      var summaryText = state.lang === 'en' ? (entry.summary_en || entry.summary_zh || '') : (entry.summary_zh || entry.summary_en || '');
+      dom.modelDrawerBody.appendChild(el('div', { className: 'drawer-section-block' },
+        el('span', { className: 'drawer-section-label', text: t('drawer_sec_summary') }),
+        el('p', { className: 'drawer-intro', text: summaryText })
+      ));
+
+      if (Array.isArray(entry.tags) && entry.tags.length > 0) {
+        var tagsWrap = el('div', { className: 'catalog-skill-row' });
+        entry.tags.forEach(function (tg) {
+          tagsWrap.appendChild(el('span', { className: 'skill-chip', text: '#' + tg }));
+        });
+        dom.modelDrawerBody.appendChild(el('div', { className: 'drawer-section-block' },
+          el('span', { className: 'drawer-section-label', text: t('drawer_sec_tags') }),
+          tagsWrap
+        ));
+      }
+
+      if (entry.deploy_cmd) {
+        var deployCopyBtn = el('button', {
+          className: 'text-btn copy-btn',
+          type: 'button',
+          text: t('copy_cmd'),
+          onClick: function () {
+            copyText(entry.deploy_cmd, deployCopyBtn, t('copied_deploy_toast'));
+          }
+        });
+        dom.modelDrawerBody.appendChild(el('div', { className: 'drawer-section-block' },
+          el('span', { className: 'drawer-section-label', text: t('drawer_sec_deploy') }),
+          el('div', { className: 'drawer-cmd-box' },
+            el('code', { className: 'drawer-cmd-code', text: entry.deploy_cmd }),
+            deployCopyBtn
+          )
+        ));
+      }
+
+      var verifyCmd = 'python3 -m codemodels verify --repo-root . # ' + (entry.repo_full_name || entry.id);
+      var verifyCopyBtn = el('button', {
+        className: 'text-btn copy-btn',
+        type: 'button',
+        text: t('copy_cmd'),
+        onClick: function () {
+          copyText(verifyCmd, verifyCopyBtn, t('copied_toast'));
+        }
+      });
+      dom.modelDrawerBody.appendChild(el('div', { className: 'drawer-section-block' },
+        el('span', { className: 'drawer-section-label', text: t('drawer_sec_verify') }),
+        el('div', { className: 'drawer-cmd-box' },
+          el('code', { className: 'drawer-cmd-code', text: verifyCmd }),
+          verifyCopyBtn
+        )
+      ));
+
+      if (entry.runtime_caveat || entry.static_lookup_note) {
+        var notesBlock = el('div', { className: 'drawer-section-block' },
+          el('span', { className: 'drawer-section-label', text: t('drawer_sec_notes') })
+        );
+        if (entry.runtime_caveat) {
+          notesBlock.appendChild(el('div', { className: 'drawer-callout', text: t('catalog_caveat_prefix') + entry.runtime_caveat }));
+        }
+        if (entry.static_lookup_note) {
+          notesBlock.appendChild(el('div', { className: 'drawer-callout is-slate', text: t('catalog_lookup_prefix') + entry.static_lookup_note }));
+        }
+        dom.modelDrawerBody.appendChild(notesBlock);
+      }
+
+      var repoUrl = safeUrl(entry.repo_url);
+      var entryUrl = safeUrl(entry.artifact_entrypoint_url);
+      if (repoUrl || entryUrl) {
+        var linksRow = el('div', { className: 'drawer-links-row' });
+        if (entryUrl) {
+          linksRow.appendChild(el('a', {
+            className: 'btn-primary',
+            href: entryUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            text: t('catalog_artifact_link') + ' ↗'
+          }));
+        }
+        if (repoUrl) {
+          linksRow.appendChild(el('a', {
+            className: 'btn-link',
+            href: repoUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            text: t('catalog_repo_link') + ' ↗'
+          }));
+        }
+        dom.modelDrawerBody.appendChild(linksRow);
+      }
+    }
+
+    if (typeof dom.modelCardDrawer.showModal === 'function') {
+      if (!dom.modelCardDrawer.open) {
+        dom.modelCardDrawer.showModal();
+      }
+    } else {
+      dom.modelCardDrawer.setAttribute('open', '');
+    }
+    if (dom.closeModelDrawer) {
+      dom.closeModelDrawer.focus();
+    }
+  }
+
+  function closeModelCardDrawer() {
+    if (!dom.modelCardDrawer) {
+      return;
+    }
+    if (typeof dom.modelCardDrawer.close === 'function' && dom.modelCardDrawer.open) {
+      dom.modelCardDrawer.close();
+    } else {
+      dom.modelCardDrawer.removeAttribute('open');
+      restoreModelDrawerFocus();
+    }
+  }
+
+  function restoreModelDrawerFocus() {
+    var target = state.lastModelTrigger;
+    state.lastModelTrigger = null;
+    if (target && typeof target.focus === 'function') {
+      try {
+        target.focus({ preventScroll: true });
+      } catch (err) {
+        target.focus();
+      }
+    }
+  }
+
   function renderCatalog() {
     if (!dom.catalogList) {
       return;
     }
     clearNode(dom.catalogList);
+    syncViewModeUI();
 
     if (state.loadError || !state.catalog) {
       if (dom.catalogError) {
@@ -1802,6 +2489,11 @@
 
     if (filtered.length === 0) {
       if (dom.catalogEmpty) {
+        if (dom.catalogEmptyTitle && dom.catalogEmptyBody) {
+          var savedEmpty = state.filters.savedOnly && state.savedIds.length === 0;
+          dom.catalogEmptyTitle.textContent = savedEmpty ? t('saved_empty_title') : t('catalog_empty_title');
+          dom.catalogEmptyBody.textContent = savedEmpty ? t('saved_empty_body') : t('catalog_empty_body');
+        }
         dom.catalogEmpty.hidden = false;
       }
       return;
@@ -1810,55 +2502,118 @@
       dom.catalogEmpty.hidden = true;
     }
 
-    filtered.forEach(function (entry) {
+    var isMatrix = state.viewMode !== 'list';
+    var hasLeadCard = isMatrix && filtered.length >= 3 && (filtered.length % 2 === 1);
+
+    filtered.forEach(function (entry, idx) {
       var repoUrl = safeUrl(entry.repo_url);
       var entryUrl = safeUrl(entry.artifact_entrypoint_url);
+      var domainId = resolveEntryDomain(entry);
       var formatText = entry.artifact_format ? formatLabel(entry.artifact_format) : '';
-      var showLanguageBadge = Boolean(entry.language) &&
-        (!formatText || String(entry.language).trim().toLowerCase() !== String(formatText).trim().toLowerCase());
+      var langLow = String(entry.language || '').trim().toLowerCase();
+      var fmtLow = String(formatText || '').trim().toLowerCase();
+      var showLanguageText = Boolean(entry.language) &&
+        (!formatText || (fmtLow.indexOf(langLow) === -1));
+      var saved = isEntrySaved(entry.id);
+
       var nameNode = repoUrl
         ? el('a', { className: 'catalog-name', href: repoUrl, target: '_blank', rel: 'noopener noreferrer', text: entry.name })
         : el('span', { className: 'catalog-name', text: entry.name });
 
-      var head = el('div', { className: 'catalog-item-head' },
-        el('div', { className: 'catalog-title-block' },
-          el('div', { className: 'catalog-name-line' },
-            nameNode,
-            el('span', { className: 'catalog-slug', text: entry.repo_full_name || '' })
-          )
-        ),
-        el('div', { className: 'catalog-stats-inline tabular-nums' },
-          el('span', { text: '★ ' + formatInt(entry.stars) }),
-          entry.pushed_at ? el('span', { text: entry.pushed_at }) : null
-        )
+      var bookmarkBtn = el('button', {
+        className: 'bookmark-btn' + (saved ? ' is-saved' : ''),
+        type: 'button',
+        'data-bookmark-id': entry.id || '',
+        'aria-pressed': saved ? 'true' : 'false',
+        'aria-label': (saved ? t('bookmark_remove_aria') : t('bookmark_add_aria')) + (entry.name || entry.id || ''),
+        onClick: function () {
+          toggleSavedEntry(entry);
+        }
+      },
+        el('span', { 'aria-hidden': 'true', text: saved ? '★' : '☆' }),
+        el('span', { text: saved ? t('bookmark_saved') : t('bookmark_add') })
       );
 
-      var summaryText = state.lang === 'en' ? (entry.summary_en || entry.summary_zh || '') : (entry.summary_zh || entry.summary_en || '');
-      var summary = el('p', { className: 'catalog-summary', text: summaryText });
+      var head = el('div', { className: 'catalog-item-head' },
+        el('div', { className: 'catalog-identity' },
+          el('span', {
+            className: 'model-avatar' + (entry.tier === 'L1_artifact' ? ' is-l1' : ''),
+            'aria-hidden': 'true',
+            text: buildMonogram(entry)
+          }),
+          el('div', { className: 'catalog-title-block' },
+            el('div', { className: 'catalog-owner-line' },
+              el('span', { className: 'catalog-slug', text: entry.repo_full_name || '' })
+            ),
+            el('div', { className: 'catalog-name-line' }, nameNode)
+          )
+        ),
+        el('div', { className: 'card-head-actions' }, bookmarkBtn)
+      );
 
-      var callouts = null;
-      if (entry.runtime_caveat || entry.static_lookup_note) {
-        callouts = el('div', { className: 'catalog-callouts' });
-        if (entry.runtime_caveat) {
-          callouts.appendChild(el('div', { className: 'callout-line', text: t('catalog_caveat_prefix') + entry.runtime_caveat }));
-        }
-        if (entry.static_lookup_note) {
-          callouts.appendChild(el('div', { className: 'callout-line is-slate', text: t('catalog_lookup_prefix') + entry.static_lookup_note }));
-        }
-      }
-
+      // Skill / Capability Badges + Real Benchmark Highlight + Top Tags
+      var domainText = domainLabel(domainId);
       var badges = el('div', { className: 'catalog-badges' },
         el('span', {
           className: entry.tier === 'L1_artifact' ? 'badge badge-ink' : 'badge badge-slate',
           text: entry.tier === 'L1_artifact' ? t('tier_l1_badge') : t('tier_l2_badge')
         }),
         verificationBadge(entry.verification_tier),
-        entry.artifact_format ? el('span', { className: 'badge badge-slate', text: formatText }) : null,
-        showLanguageBadge ? el('span', { className: 'badge badge-slate', text: entry.language }) : null,
-        entry.license ? el('span', { className: 'badge badge-slate', text: entry.license }) : null,
-        entry.verified_commit ? el('span', { className: 'badge badge-slate tabular-nums', text: String(entry.verified_commit).slice(0, 7) }) : null,
-        el('span', { className: 'zero-invariant', text: t('catalog_zero_inv') })
+        el('span', { className: 'badge badge-slate', text: domainText })
       );
+      if (formatText && formatText.toLowerCase() !== domainText.toLowerCase()) {
+        badges.appendChild(el('span', { className: 'badge badge-slate', text: formatText }));
+      }
+
+      var hlObj = entry.id ? ENTRY_HIGHLIGHTS[entry.id] : null;
+      var hlText = hlObj ? (state.lang === 'en' ? hlObj.en : hlObj.zh) : '';
+      var skillTagsRow = el('div', { className: 'catalog-skill-row' });
+      if (hlText) {
+        skillTagsRow.appendChild(el('span', { className: 'skill-highlight tabular-nums', text: '⚡ ' + hlText }));
+      }
+      if (Array.isArray(entry.tags)) {
+        entry.tags.slice(0, hlText ? 2 : 3).forEach(function (tg) {
+          skillTagsRow.appendChild(el('span', { className: 'skill-chip', text: '#' + tg }));
+        });
+      }
+
+      var summaryText = state.lang === 'en' ? (entry.summary_en || entry.summary_zh || '') : (entry.summary_zh || entry.summary_en || '');
+      var summary = el('p', { className: 'catalog-summary', text: summaryText });
+
+      var cmdStrip = null;
+      if (entry.deploy_cmd) {
+        var cmdCopyBtn = el('button', {
+          className: 'card-cmd-copy',
+          type: 'button',
+          'aria-label': t('catalog_copy_deploy') + ': ' + (entry.name || ''),
+          text: t('card_copy_short'),
+          onClick: function () {
+            copyText(entry.deploy_cmd, cmdCopyBtn, t('copied_deploy_toast'));
+          }
+        });
+        cmdStrip = el('div', { className: 'card-cmd-bar' },
+          el('code', { className: 'card-cmd-code', title: entry.deploy_cmd, text: '$ ' + entry.deploy_cmd }),
+          cmdCopyBtn
+        );
+      }
+
+      var telemetry = el('div', { className: 'catalog-telemetry tabular-nums' },
+        el('span', { className: 'telemetry-stars', title: formatInt(entry.stars) + ' GitHub Stars', text: '★ ' + formatCompactStars(entry.stars) }),
+        showLanguageText ? el('span', { text: entry.language }) : null,
+        entry.license ? el('span', { text: entry.license }) : null,
+        entry.verified_commit ? el('span', { text: '@' + String(entry.verified_commit).slice(0, 7) }) : null,
+        (entry.runtime_caveat || entry.static_lookup_note) ? el('span', { className: 'caveat-dot', text: '· ' + t('card_has_caveat') }) : null
+      );
+
+      var detailBtn = el('button', {
+        className: 'catalog-detail-btn',
+        type: 'button',
+        'aria-haspopup': 'dialog',
+        text: t('card_detail_btn'),
+        onClick: function () {
+          openModelCardDrawer(entry, detailBtn);
+        }
+      });
 
       var actions = el('div', { className: 'catalog-actions' });
       if (entryUrl) {
@@ -1870,34 +2625,18 @@
           text: t('catalog_artifact_link') + ' ↗'
         }));
       }
-      if (repoUrl) {
-        actions.appendChild(el('a', {
-          className: 'catalog-action-link',
-          href: repoUrl,
-          target: '_blank',
-          rel: 'noopener noreferrer',
-          text: t('catalog_repo_link') + ' ↗'
-        }));
-      }
-      if (entry.deploy_cmd) {
-        var copyBtn = el('button', {
-          className: 'text-btn copy-btn',
-          type: 'button',
-          text: t('catalog_copy_deploy'),
-          onClick: function () {
-            copyText(entry.deploy_cmd, copyBtn, t('copied_deploy_toast'));
-          }
-        });
-        actions.appendChild(copyBtn);
-      }
+      actions.appendChild(detailBtn);
 
       var item = el('article', {
-        className: 'catalog-item'
+        className: 'catalog-item' + ((hasLeadCard && idx === 0) ? ' is-lead-card' : ''),
+        'data-entry-id': entry.id || ''
       },
         head,
+        badges,
+        skillTagsRow.childNodes.length > 0 ? skillTagsRow : null,
         summary,
-        callouts,
-        el('div', { className: 'catalog-meta-row' }, badges, actions)
+        cmdStrip,
+        el('div', { className: 'catalog-card-foot' }, telemetry, actions)
       );
 
       dom.catalogList.appendChild(item);
@@ -1991,6 +2730,8 @@
     syncRoiInputsFromState();
     renderROI();
     populateFormatOptions();
+    renderDomainMatrix();
+    renderCollectionShelf();
     syncFilterButtons();
     renderCatalog();
     renderFirewall();
@@ -2091,7 +2832,7 @@
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || (active && active.isContentEditable)) {
           return;
         }
-        if (dom.firewallDrawer && dom.firewallDrawer.open) {
+        if ((dom.firewallDrawer && dom.firewallDrawer.open) || (dom.modelCardDrawer && dom.modelCardDrawer.open)) {
           return;
         }
         if (dom.searchInput) {
@@ -2260,15 +3001,108 @@
     if (dom.filtersReset) {
       dom.filtersReset.addEventListener('click', function () {
         state.filters.search = '';
+        state.filters.domain = 'all';
+        state.filters.savedOnly = false;
         state.filters.tier = 'all';
         state.filters.verify = 'all';
         state.filters.format = 'all';
         if (dom.searchInput) {
           dom.searchInput.value = '';
         }
+        renderDomainMatrix();
+        renderCollectionShelf();
         syncFilterButtons();
         renderCatalog();
       });
+    }
+
+    // View mode switcher (Matrix vs List)
+    if (dom.viewMatrix) {
+      dom.viewMatrix.addEventListener('click', function () {
+        state.viewMode = 'matrix';
+        storageSet('codemodels-view', 'matrix');
+        syncViewModeUI();
+        renderCatalog();
+      });
+    }
+    if (dom.viewList) {
+      dom.viewList.addEventListener('click', function () {
+        state.viewMode = 'list';
+        storageSet('codemodels-view', 'list');
+        syncViewModeUI();
+        renderCatalog();
+      });
+    }
+
+    // Collection shelf & starter packs
+    if (dom.filterSavedToggle) {
+      dom.filterSavedToggle.addEventListener('click', function () {
+        state.filters.savedOnly = !state.filters.savedOnly;
+        renderCollectionShelf();
+        renderCatalog();
+      });
+    }
+    if (dom.collectionPacks) {
+      dom.collectionPacks.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-pack]') : null;
+        if (!btn) {
+          return;
+        }
+        addStarterPack(btn.getAttribute('data-pack'));
+      });
+    }
+    if (dom.copyCollectionScript) {
+      dom.copyCollectionScript.addEventListener('click', function () {
+        var saved = getSavedEntries();
+        if (!saved.length) {
+          return;
+        }
+        var scriptText = buildCollectionScript(saved);
+        copyText(scriptText, dom.copyCollectionScript, t('collection_copied_toast').replace('{count}', String(saved.length)));
+      });
+    }
+    if (dom.exportCollectionJson) {
+      dom.exportCollectionJson.addEventListener('click', exportCollectionJson);
+    }
+    if (dom.clearCollection) {
+      dom.clearCollection.addEventListener('click', function () {
+        state.savedIds = [];
+        state.filters.savedOnly = false;
+        persistSavedIds();
+        renderCollectionShelf();
+        renderCatalog();
+        showToast(t('collection_cleared_toast'));
+      });
+    }
+
+    // Model Card drawer
+    if (dom.closeModelDrawer) {
+      dom.closeModelDrawer.addEventListener('click', closeModelCardDrawer);
+    }
+    if (dom.modelDrawerBookmark) {
+      dom.modelDrawerBookmark.addEventListener('click', function () {
+        if (!state.catalog || !Array.isArray(state.catalog.entries) || !state.activeModelId) {
+          return;
+        }
+        for (var i = 0; i < state.catalog.entries.length; i += 1) {
+          if (state.catalog.entries[i].id === state.activeModelId) {
+            toggleSavedEntry(state.catalog.entries[i]);
+            break;
+          }
+        }
+      });
+    }
+    if (dom.modelCardDrawer) {
+      dom.modelCardDrawer.addEventListener('click', function (e) {
+        if (e.target === dom.modelCardDrawer) {
+          var rect = dom.modelCardDrawer.getBoundingClientRect();
+          var outside = e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+          if (outside) {
+            closeModelCardDrawer();
+          }
+        }
+      });
+      dom.modelCardDrawer.addEventListener('close', restoreModelDrawerFocus);
     }
 
     // Firewall drawer
@@ -2394,15 +3228,35 @@
     dom.filterVerify = $('filter-verify');
     dom.filterFormat = $('filter-format');
     dom.filterSort = $('filter-sort');
+    dom.viewMatrix = $('view-matrix');
+    dom.viewList = $('view-list');
+    dom.domainMatrix = $('domain-matrix');
+    dom.filterSavedToggle = $('filter-saved-toggle');
+    dom.savedStarGlyph = $('saved-star-glyph');
+    dom.savedCountBadge = $('saved-count-badge');
+    dom.collectionPacks = $('collection-packs');
+    dom.collectionActions = $('collection-actions');
+    dom.copyCollectionScript = $('copy-collection-script');
+    dom.exportCollectionJson = $('export-collection-json');
+    dom.clearCollection = $('clear-collection');
     dom.catalogStatus = $('catalog-status');
     dom.filtersReset = $('filters-reset');
     dom.catalogError = $('catalog-error');
     dom.catalogEmpty = $('catalog-empty');
+    dom.catalogEmptyTitle = $('catalog-empty-title');
+    dom.catalogEmptyBody = $('catalog-empty-body');
     dom.catalogList = $('catalog-list');
     dom.firewallList = $('firewall-list');
     dom.firewallDrawer = $('firewall-drawer');
     dom.closeFirewallDrawer = $('close-firewall-drawer');
     dom.firewallDrawerList = $('firewall-drawer-list');
+    dom.modelCardDrawer = $('model-card-drawer');
+    dom.modelDrawerAvatar = $('model-drawer-avatar');
+    dom.modelDrawerSlug = $('model-drawer-slug');
+    dom.modelDrawerTitle = $('model-drawer-title');
+    dom.modelDrawerBookmark = $('model-drawer-bookmark');
+    dom.closeModelDrawer = $('close-model-drawer');
+    dom.modelDrawerBody = $('model-drawer-body');
     dom.footerMeta = $('footer-meta');
     dom.toast = $('toast');
   }
@@ -2411,6 +3265,8 @@
     cacheDom();
     state.lang = resolveInitialLang();
     state.theme = resolveInitialTheme();
+    state.viewMode = resolveInitialViewMode();
+    state.savedIds = resolveInitialSavedIds();
 
     applyI18n();
     syncRoiInputsFromState();

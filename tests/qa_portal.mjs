@@ -669,6 +669,18 @@ async function runBrowserChecks(pw, serverInfo, liveState, record, shotsOut) {
         await page.screenshot({ path: out, fullPage: false });
         savedShots.push(out);
       }
+      if (screenshotsDir && (vp.width === 1440 || (vp.width === 390 && vp.theme === 'light'))) {
+        await page.evaluate(() => {
+          const el = document.getElementById('catalog');
+          if (el) el.scrollIntoView({ behavior: 'instant', block: 'start' });
+        });
+        await page.waitForTimeout(160);
+        const catShot = path.join(screenshotsDir, `catalog-matrix-${vp.width}-${vp.theme}.png`);
+        await page.screenshot({ path: catShot, fullPage: false });
+        savedShots.push(catShot);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(80);
+      }
       if (screenshotsDir && vp.fullShot) {
         const out = path.join(screenshotsDir, vp.fullShot);
         await page.screenshot({ path: out, fullPage: true });
@@ -1038,6 +1050,76 @@ async function runBrowserChecks(pw, serverInfo, liveState, record, shotsOut) {
       } else {
         record('e2e', 'firewall_dialog', true, 'no #open-firewall-drawer trigger present (skipped)');
       }
+
+      // 3g-2. Matrix vs List view toggle, Domain Matrix facets, Collection bookmarks & Model Card Inspector
+      const matrixDefault = await page.$eval('#catalog-list', (el) => el.classList.contains('is-matrix'));
+      await page.click('#view-list');
+      await page.waitForTimeout(60);
+      const listSwitched = await page.$eval('#catalog-list', (el) => !el.classList.contains('is-matrix'));
+      await page.click('#view-matrix');
+      await page.waitForTimeout(60);
+      const matrixRestored = await page.$eval('#catalog-list', (el) => el.classList.contains('is-matrix'));
+      record('e2e', 'catalog_matrix_view_toggle', matrixDefault && listSwitched && matrixRestored, { matrixDefault, listSwitched, matrixRestored });
+
+      const facePill = page.locator('#domain-matrix [data-domain="face_visual"]');
+      let domainOk = false;
+      let faceCount = 0;
+      if ((await facePill.count()) > 0) {
+        await facePill.click();
+        await page.waitForTimeout(80);
+        faceCount = await page.locator('#catalog-list > .catalog-item').count();
+        domainOk = faceCount > 0 && faceCount < totalRows;
+        await page.click('#domain-matrix [data-domain="all"]');
+        await page.waitForTimeout(80);
+      }
+      record('e2e', 'catalog_domain_matrix_facets', domainOk, { faceCount, totalRows });
+
+      // Bookmark single card + starter pack + saved filter + batch script copy + clear
+      await page.locator('#catalog-list .bookmark-btn').first().click();
+      await page.waitForTimeout(80);
+      const savedAfterOne = Number((await page.locator('#saved-count-badge').textContent()) || '0');
+      const facePackBtn = page.locator('#collection-packs [data-pack="face_visual"]');
+      if ((await facePackBtn.count()) > 0) {
+        await facePackBtn.click();
+        await page.waitForTimeout(80);
+      }
+      const savedAfterPack = Number((await page.locator('#saved-count-badge').textContent()) || '0');
+      await page.click('#filter-saved-toggle');
+      await page.waitForTimeout(80);
+      const savedFilteredRows = await page.locator('#catalog-list > .catalog-item').count();
+      await page.click('#copy-collection-script');
+      await page.waitForTimeout(80);
+      const batchScript = await page.evaluate(() => (window.__zthCopied || [])[window.__zthCopied.length - 1] || '');
+      await page.click('#clear-collection');
+      await page.waitForTimeout(80);
+      const savedAfterClear = Number((await page.locator('#saved-count-badge').textContent()) || '0');
+      record(
+        'e2e',
+        'catalog_collection_shelf',
+        savedAfterOne === 1 &&
+          savedAfterPack >= savedAfterOne &&
+          savedFilteredRows === savedAfterPack &&
+          /CodeModels Saved Collection/.test(batchScript) &&
+          savedAfterClear === 0,
+        { savedAfterOne, savedAfterPack, savedFilteredRows, scriptLen: batchScript.length, savedAfterClear }
+      );
+
+      // Model Card <dialog> inspector open + screenshot + Escape close
+      await page.locator('#catalog').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(80);
+      await page.locator('#catalog-list .catalog-detail-btn').first().click();
+      await page.waitForTimeout(100);
+      const modelDrawerOpen = await page.$eval('#model-card-drawer', (d) => d.open === true);
+      const modelDrawerTitle = (await page.locator('#model-drawer-title').textContent()) || '';
+      if (screenshotsDir) {
+        const drawerShot = path.join(screenshotsDir, 'catalog-model-card-1440.png');
+        await page.screenshot({ path: drawerShot, fullPage: false });
+        savedShots.push(drawerShot);
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(80);
+      const modelDrawerClosed = await page.$eval('#model-card-drawer', (d) => d.open === false);
+      record('e2e', 'model_card_inspector_dialog', modelDrawerOpen && modelDrawerTitle.trim().length > 0 && modelDrawerClosed, { modelDrawerOpen, modelDrawerTitle: modelDrawerTitle.trim(), modelDrawerClosed });
 
       // 3h. Keyboard focus ring check on first tab stops
       await page.evaluate(() => {
