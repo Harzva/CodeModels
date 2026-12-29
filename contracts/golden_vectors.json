@@ -1,0 +1,396 @@
+{
+  "schema": "codemodels.golden_vectors.v1",
+  "generated_from": [
+    "benchmarks/artifacts/bin_packing_policy.py",
+    "benchmarks/artifacts/cartpole_policy.py",
+    "benchmarks/artifacts/feynman_formula.py"
+  ],
+  "bin_packing": {
+    "score_bin_cases": [
+      {
+        "item": 45.0,
+        "rem": 45.5,
+        "expected": 999.5
+      },
+      {
+        "item": 30.0,
+        "rem": 40.0,
+        "expected": -1010.0
+      },
+      {
+        "item": 20.0,
+        "rem": 65.0,
+        "expected": -0.0
+      },
+      {
+        "item": 15.0,
+        "rem": 90.0,
+        "expected": -30.0
+      },
+      {
+        "item": 50.0,
+        "rem": 51.0,
+        "expected": 999.0
+      },
+      {
+        "item": 12.0,
+        "rem": 29.9,
+        "expected": -1017.9
+      }
+    ],
+    "select_bin_cases": [
+      {
+        "item": 40.0,
+        "bins": [
+          55.0,
+          40.5,
+          85.0,
+          30.0
+        ],
+        "expected": 1
+      },
+      {
+        "item": 25.0,
+        "bins": [
+          35.0,
+          70.0,
+          95.0
+        ],
+        "expected": 1
+      },
+      {
+        "item": 90.0,
+        "bins": [
+          50.0,
+          89.9
+        ],
+        "expected": -1
+      }
+    ],
+    "evaluate_smoke_seeds": [
+      {
+        "seed": 0,
+        "expected": {
+          "bins_used": 42.0,
+          "lower_bound": 38.88279999999998,
+          "excess_bins_pct": 8.016912362278488,
+          "valid": 1.0
+        }
+      },
+      {
+        "seed": 1,
+        "expected": {
+          "bins_used": 43.0,
+          "lower_bound": 39.515700000000024,
+          "excess_bins_pct": 8.817507977841652,
+          "valid": 1.0
+        }
+      },
+      {
+        "seed": 2,
+        "expected": {
+          "bins_used": 41.0,
+          "lower_bound": 38.546699999999994,
+          "excess_bins_pct": 6.3644877512212625,
+          "valid": 1.0
+        }
+      },
+      {
+        "seed": 7,
+        "expected": {
+          "bins_used": 46.0,
+          "lower_bound": 42.081900000000005,
+          "excess_bins_pct": 9.310653748998963,
+          "valid": 1.0
+        }
+      },
+      {
+        "seed": 42,
+        "expected": {
+          "bins_used": 44.0,
+          "lower_bound": 39.5188,
+          "excess_bins_pct": 11.339413140075107,
+          "valid": 1.0
+        }
+      },
+      {
+        "seed": 99,
+        "expected": {
+          "bins_used": 46.0,
+          "lower_bound": 42.34680000000001,
+          "excess_bins_pct": 8.626862006101973,
+          "valid": 1.0
+        }
+      }
+    ]
+  },
+  "cartpole": {
+    "act_cases": [
+      {
+        "x": 0.0,
+        "x_dot": 0.0,
+        "theta": 0.05,
+        "theta_dot": 0.01,
+        "expected": 1
+      },
+      {
+        "x": 0.0,
+        "x_dot": 0.0,
+        "theta": -0.05,
+        "theta_dot": -0.01,
+        "expected": 0
+      },
+      {
+        "x": 1.2,
+        "x_dot": 0.5,
+        "theta": -0.04,
+        "theta_dot": 0.1,
+        "expected": 1
+      },
+      {
+        "x": -1.5,
+        "x_dot": -0.8,
+        "theta": 0.03,
+        "theta_dot": -0.2,
+        "expected": 0
+      },
+      {
+        "x": 0.0,
+        "x_dot": 0.0,
+        "theta": 0.0,
+        "theta_dot": 0.0,
+        "expected": 0
+      }
+    ],
+    "evaluate_smoke_seeds": [
+      {
+        "seed": 0,
+        "expected": {
+          "steps": 500.0,
+          "solved": 1.0,
+          "final_abs_theta": 0.005071140466616029
+        }
+      },
+      {
+        "seed": 1,
+        "expected": {
+          "steps": 500.0,
+          "solved": 1.0,
+          "final_abs_theta": 0.0048169085890262305
+        }
+      },
+      {
+        "seed": 2,
+        "expected": {
+          "steps": 500.0,
+          "solved": 1.0,
+          "final_abs_theta": 0.002025776803871969
+        }
+      },
+      {
+        "seed": 7,
+        "expected": {
+          "steps": 500.0,
+          "solved": 1.0,
+          "final_abs_theta": 0.0008118215544238045
+        }
+      },
+      {
+        "seed": 42,
+        "expected": {
+          "steps": 500.0,
+          "solved": 1.0,
+          "final_abs_theta": 0.00459276550402127
+        }
+      },
+      {
+        "seed": 99,
+        "expected": {
+          "steps": 500.0,
+          "solved": 1.0,
+          "final_abs_theta": 0.0033828672257730486
+        }
+      }
+    ]
+  },
+  "feynman": {
+    "predict_cases": [
+      {
+        "x1": 3.0,
+        "x2": 4.0,
+        "theta1": 0.0,
+        "theta2": 1.5707963267948966,
+        "expected": 5.0
+      },
+      {
+        "x1": 2.5,
+        "x2": 2.5,
+        "theta1": 0.0,
+        "theta2": 3.141592653589793,
+        "expected": 0.0
+      },
+      {
+        "x1": 2.5,
+        "x2": 2.5,
+        "theta1": 1.0,
+        "theta2": 1.0,
+        "expected": 5.0
+      },
+      {
+        "x1": 1.7,
+        "x2": 4.3,
+        "theta1": 0.7,
+        "theta2": 2.4,
+        "expected": 4.415460733989085
+      },
+      {
+        "x1": 0.0,
+        "x2": 5.0,
+        "theta1": 1.2,
+        "theta2": 0.3,
+        "expected": 5.0
+      }
+    ],
+    "evaluate_smoke_seeds": [
+      {
+        "seed": 0,
+        "expected": {
+          "mse": 4.609231839404752e-31,
+          "r2": 1.0,
+          "max_abs_err": 1.7763568394002505e-15
+        }
+      },
+      {
+        "seed": 1,
+        "expected": {
+          "mse": 4.559639143336781e-31,
+          "r2": 1.0,
+          "max_abs_err": 1.7763568394002505e-15
+        }
+      },
+      {
+        "seed": 2,
+        "expected": {
+          "mse": 4.984788178560263e-31,
+          "r2": 1.0,
+          "max_abs_err": 1.7763568394002505e-15
+        }
+      },
+      {
+        "seed": 7,
+        "expected": {
+          "mse": 4.487898252908356e-31,
+          "r2": 1.0,
+          "max_abs_err": 1.7763568394002505e-15
+        }
+      },
+      {
+        "seed": 42,
+        "expected": {
+          "mse": 3.2683031156251392e-31,
+          "r2": 1.0,
+          "max_abs_err": 1.7763568394002505e-15
+        }
+      },
+      {
+        "seed": 99,
+        "expected": {
+          "mse": 4.337194234760055e-31,
+          "r2": 1.0,
+          "max_abs_err": 1.7763568394002505e-15
+        }
+      }
+    ]
+  },
+  "alphadev_sort": {
+    "sort3_permutations_count": 6,
+    "sort4_permutations_count": 24,
+    "sample_cases": [
+      {
+        "input": [
+          9,
+          3,
+          7
+        ],
+        "expected": [
+          3,
+          7,
+          9
+        ]
+      },
+      {
+        "input": [
+          5,
+          1,
+          5
+        ],
+        "expected": [
+          1,
+          5,
+          5
+        ]
+      },
+      {
+        "input": [
+          42,
+          -7,
+          13,
+          0
+        ],
+        "expected": [
+          -7,
+          0,
+          13,
+          42
+        ]
+      },
+      {
+        "input": [
+          4,
+          3,
+          2,
+          1
+        ],
+        "expected": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "explicit_rules": {
+    "description": "Deterministic 68-point parametric facial geometry projection & shallow explicit rule-tree scorer (0 weights, 0 tokens)",
+    "rule_cases": [
+      {
+        "smile": 0.8,
+        "brow_raise": 0.2,
+        "jaw_open": 0.1,
+        "head_yaw": 0.0,
+        "expected_label": "positive_open"
+      },
+      {
+        "smile": -0.6,
+        "brow_raise": -0.5,
+        "jaw_open": 0.0,
+        "head_yaw": 0.0,
+        "expected_label": "focused_tense"
+      },
+      {
+        "smile": 0.1,
+        "brow_raise": 0.75,
+        "jaw_open": 0.65,
+        "head_yaw": 0.0,
+        "expected_label": "surprised"
+      },
+      {
+        "smile": 0.0,
+        "brow_raise": 0.0,
+        "jaw_open": 0.0,
+        "head_yaw": 0.0,
+        "expected_label": "neutral"
+      }
+    ]
+  }
+}

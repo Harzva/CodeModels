@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "iteration": "v3-model-plaza",
+  "scope": "CodeModels v3 full architectural overhaul from a vertical benchmark landing page into a Hub-First Hugging Face / ModelScope caliber Pure-Code Model Plaza with 52px topbar, 36px mission/evidence strip, 1440x900 above-the-fold 3-column model grid (12 complete cards visible at zero scroll), sticky left Cross-Facet filter tree, 2+1 dynamic-tab Model Card slide-over drawer, 5 deterministic 0-Token in-browser runnable Playgrounds verified against Golden Test Vectors, 4-model Compare Tray & Modal, Zero-Backend GitHub Submit Drawer, and lossless migration of M1 Max Arena (+ 9-Domain/14-Benchmark Matrix), ROI Calculator, and Firewall into zero-build native ES Modules.",
+  "problem_evidence": [
+    "Direct user review of https://harzva.github.io/CodeModels/ identified that the v2 portal felt like a long vertical landing page burying all 38 models in section #4 under an academic label rather than presenting a real Model Plaza up front.",
+    "Pure-code models' signature advantage — executing natively in-browser at microsecond speeds with 0 neural weights and 0 API tokens — was missing; cards were static metadata only.",
+    "docs/app.js had grown into a 139 KB monolith; refactoring into zero-build native ES Modules with strict CSS prefix isolation enabled 6 parallel SuperSwarm SSS v2 slices without conflicts.",
+    "Initial 320x568 mobile audit caught 2 real issues (card title display:flex breaking ellipsis clipping and topbar language/theme buttons shrinking to 36-40px width below the 44px touch minimum), both resolved and re-verified to 0 failures and 0 warnings across all 4 routes x 5 viewports."
+  ],
+  "components": [
+    {
+      "library": "Other",
+      "component": "Codex Pure-White & Neutral Charcoal Hub-First App Shell + Borderless Facet Sidebar (we-media-colors.css + design-workflow.md)",
+      "source": "ui-kb/assets/codex-tones/we-media-colors.css",
+      "version": "1.5",
+      "mode": "adapted",
+      "mechanism": "52px single-row sticky topbar with 4 primary view tabs mapping 1:1 to historical anchors (#catalog, #arena, #roi, #firewall), 36px factual mission strip, 240px sticky Cross-Facet filter tree with native <details> folding for Era and Benchmarks, and 3-col->2-col->1-col hairline cards with zero box-shadows, zero 999px pills, and borderless controls.",
+      "implementation": [
+        "docs/index.html",
+        "docs/css/tokens.css",
+        "docs/css/shell.css",
+        "docs/css/plaza.css",
+        "docs/js/main.js",
+        "docs/js/views/plaza.js"
+      ],
+      "reason": "Delivers ModelScope / Hugging Face / Linear scannability (12 full model cards visible above the fold at 1440x900, firstCardTop=148px) while preserving 0 minimal_ui violations and 0 forbidden hues."
+    },
+    {
+      "library": "Other",
+      "component": "Single-Overlay Mutex FSM (2+1 Model Card Drawer, 4-Model Compare Tray/Modal, Zero-Backend Submit Validator)",
+      "source": "ui-kb/references/design-workflow.md",
+      "version": "1.5",
+      "mode": "adapted",
+      "mechanism": "Centralized activeOverlay mutex in core/state.js with keyboard focus trap, Escape close, focus restoration, conditional 3rd tab (0-Token Playground mounted only when model.runnable===true), auto-hiding 44px compare tray when any overlay opens, and inline-explained Firewall guardrail checklist.",
+      "implementation": [
+        "docs/js/core/state.js",
+        "docs/js/core/dom.js",
+        "docs/js/components/drawer.js",
+        "docs/js/components/compare.js",
+        "docs/js/components/submit-modal.js",
+        "docs/css/overlays.css"
+      ],
+      "reason": "Eliminates mobile overlay stacking and disabled fake-tab stubs while providing complete model inspection, side-by-side comparison, and community submission without backend servers."
+    },
+    {
+      "library": "Other",
+      "component": "0-Token Deterministic In-Browser Playground Runtime (5 Golden-Vector Verified Kernels)",
+      "source": "benchmarks/artifacts/{bin_packing_policy,cartpole_policy,feynman_formula}.py",
+      "version": "3.0",
+      "mode": "adapted",
+      "mechanism": "Pure synchronous bounded JS kernels registered via registerPlaygroundHost with <=16ms batched microsecond benchmarking, cancelable rAF + ResizeObserver synchronous canvas redraw, honest port disclosure headers, and 37/37 Golden Test Vector parity checks.",
+      "implementation": [
+        "docs/js/playground/registry.js",
+        "docs/js/playground/bin-packing.js",
+        "docs/js/playground/cartpole.js",
+        "docs/js/playground/feynman.js",
+        "docs/js/playground/alphadev-sort.js",
+        "docs/js/playground/explicit-rules.js",
+        "docs/css/playground.css",
+        "tests/test_playground_golden.mjs"
+      ],
+      "reason": "Demonstrates pure-code models' core engineering advantage directly in the browser with 0 neural weights, 0 API tokens, and zero external CDN or WASM bloat."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 1,
+      "after": 2,
+      "evidence": "Model Plaza opens immediately at y=88px below 52px topbar + 36px factual mission strip; 12 complete model cards render above the fold on 1440x900 with firstCardTop=148px."
+    },
+    {
+      "dimension": "density_and_alignment",
+      "before": 1,
+      "after": 2,
+      "evidence": "Responsive 3-col (>1200px) -> 2-col (768-1200px) -> 1-col (<640px) grid with sticky 240px left facet tree (>1024px) and slide-over filter drawer (<=1024px); 320px titles wrap cleanly with zero horizontal clipping."
+    },
+    {
+      "dimension": "color_and_contrast",
+      "before": 2,
+      "after": 2,
+      "evidence": "Pure #FFFFFF / #F9F9F9 light surfaces and #111315 / #181B1F neutral charcoal dark surfaces; warm amber accent strictly for runnable badges, bookmarks, and caveats; 0 forbidden green or dark-blue hues."
+    },
+    {
+      "dimension": "interaction_and_accessibility",
+      "before": 2,
+      "after": 2,
+      "evidence": "Single visible search box with '/' focus shortcut, keyboard focus trap & Escape restoration on all overlays, >=44px touch targets on mobile including 320px topbar controls, and 0 minimal_ui or compact_layout failures."
+    },
+    {
+      "dimension": "honesty_and_evidence",
+      "before": 2,
+      "after": 2,
+      "evidence": "All 5 live playgrounds display explicit port statements and batched microsecond telemetry; Arena leaderboard explicitly shows neural wins on CamVid and NYU Depth V2; zero fabricated download or popularity counters."
+    }
+  ],
+  "verification": [
+    {
+      "check": "ui-kb audit --url <subpath>/{,#arena,#roi,#firewall} --viewports 1440x900,1024x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "All 4 routes x 5 viewports (20 runtime passes) exited 0 with 0 hard failures and 0 warnings."
+    },
+    {
+      "check": "node tests/test_playground_golden.mjs",
+      "status": "PASS",
+      "evidence": "37/37 checks passed (0.00e+0 error on bin-packing & cartpole seeds, 1.78e-15 max abs error on Feynman, 30/30 AlphaDev Sort-3/Sort-4 permutations, 4/4 explicit rules, <1.82ms extreme stress bounds)."
+    },
+    {
+      "check": "node tests/qa_portal.mjs --strict-live",
+      "status": "PASS",
+      "evidence": "Full 5-gate subpath QA covering static privacy/subpath/CDN/color/legacy-retirement, 8 viewport-theme passes, above-fold geometry, 5 live Playgrounds, 2+1 Drawer, Compare/Submit overlays, and secondary views."
+    }
+  ],
+  "limitations": [
+    "ES Modules require serving docs/ over HTTP/HTTPS (GitHub Pages or local python3 -m http.server); opening docs/index.html directly via file:// displays an inline local-server instruction banner instead of a blank page.",
+    "Browser microsecond telemetry uses <=16ms batched execution averages in JS and is explicitly labeled as JS engine timing distinct from native Apple M1 Max Python receipts."
+  ]
+}

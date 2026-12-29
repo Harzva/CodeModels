@@ -1,0 +1,154 @@
+name: "Submit Code Model / 提交纯代码模型"
+description: "Propose an auditable pure-code model (L1_artifact) or offline code-model factory (L2_factory) with 0 runtime neural weights, 0 API tokens, and 0 external network calls."
+title: "[Model Submission] "
+labels:
+  - "model-submission"
+  - "needs-audit"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## CodeModels Admission Standard / 收录准入红线
+
+        **Compile-Time AI, Runtime Pure Code — 0 Weights · 0 API Tokens**
+        离线借 AI 炼出纯代码模型，上线 0 权重 · 0 Token 推理
+
+        Every submission must prove a strict separation between offline compile/search time and runtime deployment:
+        - **0 runtime neural weights** (no `.pt`, `.pth`, `.safetensors`, `.gguf`, `.onnx`, `.bin`, `.tflite`, `.npz`, `.npy`, or hardcoded neural float arrays)
+        - **0 runtime API tokens & 0 external network calls** (runs fully offline with no hidden LLM fallback router)
+        - **Publicly inspectable standalone pure-code source** (human-auditable code, closed-form symbolic formulas, or compact explicit rule trees — not black-box binaries, massive GBDT ensembles, `>64KB` exact lookup caches, raw RL simulators, or uncompiled prompt/agent templates)
+
+        Before submitting, review `README.md`, `CONTRIBUTING.md`, `data/disqualified.json`, and `contracts/catalog.schema.json` in this repository. Do not include local absolute paths, usernames, API keys, or tokens.
+
+  - type: input
+    id: model_name
+    attributes:
+      label: "Model Name / 模型名称"
+      description: "Display name for the model artifact or offline factory."
+      placeholder: "e.g., FunSearch Discovered Heuristics"
+    validations:
+      required: true
+
+  - type: input
+    id: repo_url
+    attributes:
+      label: "Repository URL / 仓库地址"
+      description: "Public GitHub repository URL (`https://github.com/<owner>/<repo>`)."
+      placeholder: "https://github.com/owner/repo"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tier
+    attributes:
+      label: "Tier / 收录层级"
+      description: "Select `L1_artifact` for directly deployable pure-code models or `L2_factory` for offline build-time frameworks that export standalone L1 pure-code artifacts."
+      options:
+        - "L1_artifact (Pure-Code Artifact / 纯代码模型成品)"
+        - "L2_factory (Offline Code-Model Factory / 离线代码模型工厂)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: domain
+    attributes:
+      label: "Domain / 能力领域"
+      description: "Primary task domain matching the CodeModels plaza taxonomy."
+      options:
+        - "face_visual (Face & Vision Code / 人脸与视觉图像)"
+        - "chat_rules (Chat & Explicit Rules / 对话与显式规则)"
+        - "control_games (Games & Robotics Control / 游戏与机器人控制)"
+        - "math_algo (Math & Systems Algos / 数学与系统算法)"
+        - "evo_factory (Evolutionary Codegen / 离线代码进化)"
+        - "symbolic_eq (Symbolic & Tree Distill / 符号方程与树蒸馏)"
+        - "world_trace (World & Trace Compilers / 世界与轨迹编译)"
+    validations:
+      required: true
+
+  - type: input
+    id: debut
+    attributes:
+      label: "Debut Date (YYYY-MM) / 首发月份"
+      description: "First public release or paper debut month in `YYYY-MM` format."
+      placeholder: "e.g., 2026-12"
+    validations:
+      required: true
+
+  - type: textarea
+    id: benchmark_proof
+    attributes:
+      label: "Public Benchmark Proof / 公开基准与复现证据"
+      description: "Provide dataset/split, exact metric(s), baseline comparison (including any neural net gap or weakness), and a reproducible offline command."
+      placeholder: |
+        Dataset / split: e.g., Online 1D bin packing (OR-Library, 10,000 instances)
+        Metric & score: e.g., mean excess bins 3.8%, median 0.26 us/step on CPU
+        Baseline comparison: e.g., vs. First-Fit / Best-Fit / PyTorch MLP
+        Reproducible command:
+        git clone https://github.com/owner/repo && cd repo && <offline command>
+    validations:
+      required: true
+
+  - type: input
+    id: core_loc_language
+    attributes:
+      label: "Core LOC & Language / 核心代码行数与语言"
+      description: "Estimated lines of code (LOC) of the runtime pure-code artifact or exported output, plus implementation language(s)."
+      placeholder: "e.g., ~44 LOC · Python (stdlib only)"
+    validations:
+      required: true
+
+  - type: input
+    id: artifact_entrypoint_url
+    attributes:
+      label: "Artifact Entrypoint URL / 锁定源码入口链接"
+      description: "Exact pinned commit SHA or tag URL pointing to the standalone pure-code file or directory (`https://github.com/<owner>/<repo>/blob/<40-char-sha>/<path>` or `/tree/<sha>/<path>`). Do not submit a bare repo root or mutable branch (`main`)."
+      placeholder: "https://github.com/owner/repo/blob/<commit-sha>/path/to/artifact.py"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: artifact_format
+    attributes:
+      label: "Artifact Format / 产物格式 (Optional)"
+      description: "Matches the `artifact_format` enum in `contracts/catalog.schema.json`."
+      options:
+        - "python (Python)"
+        - "c_cpp (C / C++)"
+        - "assembly (Assembly / 汇编)"
+        - "symbolic_formula (Symbolic Formula / 符号公式)"
+        - "rule_tree (Rule Tree / 显式规则树)"
+        - "asp_logic (ASP Logic / ASP 逻辑程序)"
+        - "multi_lang (Multi-language / 多语言)"
+    validations:
+      required: false
+
+  - type: textarea
+    id: optional_metadata
+    attributes:
+      label: "Optional Metadata & Honest Caveats / 可选元信息与诚实披露"
+      description: "Add license (SPDX ID), subcategory (`1A_chat_nlp_rules`, `1B_vision_control_games`, `1C_systems_math_heuristics`, `2A_evolutionary_llm`, `2B_symbolic_tree_distill`, `2C_world_trace_compiler`), artifact format details, `runtime_caveat`, `static_lookup_note`, honest weaknesses, tags, or local reproduction notes."
+      placeholder: |
+        License (SPDX): e.g., Apache-2.0 / MIT / BSD-3-Clause / Unlicensed
+        Subcategory: e.g., 1C_systems_math_heuristics
+        Artifact format notes: e.g., single standalone Python module, zero third-party deps
+        Static lookup note (if any): exact byte size, mathematical structure, 0 neural layers / 0 gradient descent
+        Runtime caveat / honest weakness: e.g., fails on out-of-distribution inputs, optional offline LLM repair mode excluded from runtime
+        Suggested tags: e.g., bin-packing, heuristic, pure-python
+        Local reproduction notes: e.g., Python 3.11+, tested on CPU in <2s with network disabled
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: firewall_checks
+    attributes:
+      label: "Mandatory Firewall Verification / 必选核验红线"
+      description: "All four checks are required. Submissions violating any item in `data/disqualified.json` will be closed."
+      options:
+        - label: "Zero runtime neural weights: the deployed artifact loads no `.pt`, `.pth`, `.safetensors`, `.gguf`, `.onnx`, `.bin`, `.tflite`, `.npz`, `.npy`, or disguised float weight arrays. (运行期零神经网络权重)"
+          required: true
+        - label: "Zero runtime API tokens & zero external network calls: the deployed artifact executes fully offline with no LLM fallback router or remote tool calls. (运行期零 API Token、零外网请求)"
+          required: true
+        - label: "Publicly inspectable standalone pure-code source: not a black-box binary, massive opaque GBDT ensemble, `>64KB` exact lookup cache, raw RL simulator, or uncompiled prompt-only wrapper. (公开可审计的独立纯代码源码)"
+          required: true
+        - label: "Accurate metadata & reproducible proof: tier (`L1_artifact`/`L2_factory`), LOC, domain, debut date, pinned entrypoint URL, benchmark numbers, and any caveats/weaknesses are verified with no fabricated claims. (层级、行数、领域、首发时间与基准证据真实可复现)"
+          required: true

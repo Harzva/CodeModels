@@ -1,0 +1,40 @@
+{
+  "schema": "codemodels.artifact_sources.v1",
+  "artifacts": {
+    "funsearch": {
+      "runner": "bin-packing",
+      "path": "benchmarks/artifacts/bin_packing_policy.py",
+      "language": "python",
+      "loc": 45,
+      "source": "# L1 Pure-Code Artifact: Online Weibull(3,45) bin-packing gap-fit policy\nimport math\nfrom typing import Dict, List\n\nCAPACITY: float = 100.0\nTIGHT_GAP: float = 1.0\nDEAD_GAP_MAX: float = 18.0\nTARGET_GAP: float = 45.0\n\n\ndef score_bin(item_size: float, bin_remaining: float) -> float:\n    gap = bin_remaining - item_size\n    if gap <= TIGHT_GAP:\n        return 1000.0 - gap\n    if gap < DEAD_GAP_MAX:\n        return -1000.0 - gap\n    return -abs(gap - TARGET_GAP)\n\n\ndef select_bin(item_size: float, bins_remaining: List[float]) -> int:\n    best_idx = -1\n    best_score = -1e300\n    for idx, rem in enumerate(bins_remaining):\n        if rem >= item_size:\n            sc = score_bin(item_size, rem)\n            if sc > best_score:\n                best_score = sc\n                best_idx = idx\n    return best_idx\n\n\ndef _lcg_next(state: int) -> tuple:\n    state = (state * 1664525 + 1013904223) & 0xFFFFFFFF\n    return state, ((state >> 8) + 0.5) / 16777216.0\n\n\ndef evaluate_smoke(seed: int = 0) -> Dict[str, float]:\n    s = (seed * 747796405 + 2891336453) & 0xFFFFFFFF\n    bins: List[float] = []\n    total = 0.0\n    valid = 1.0\n    for _ in range(100):\n        s, u = _lcg_next(s)\n        item = min(CAPACITY, max(1.0, round(45.0 * ((-math.log(u)) ** (1.0 / 3.0)), 2)))\n        total += item\n        idx = select_bin(item, bins)\n        if idx >= 0:\n            bins[idx] -= item\n            valid = valid if bins[idx] >= -1e-9 else 0.0\n        else:\n            bins.append(CAPACITY - item)\n    lb = total / CAPACITY\n    excess = (len(bins) - lb) / lb * 100.0 if lb > 0.0 else 0.0\n    return {\"bins_used\": float(len(bins)), \"lower_bound\": lb, \"excess_bins_pct\": excess, \"valid\": valid}\n"
+    },
+    "pi-prl": {
+      "runner": "cartpole",
+      "path": "benchmarks/artifacts/cartpole_policy.py",
+      "language": "python",
+      "loc": 43,
+      "source": "# L1 Pure-Code Artifact: CartPole-v1 closed-form DARE-LQR policy\nimport math\nfrom typing import Dict\n\nW_X: float = 0.0391\nW_X_DOT: float = 0.0851\nW_THETA: float = 1.0\nW_THETA_DOT: float = 0.2565\n\n\ndef act(x: float, x_dot: float, theta: float, theta_dot: float) -> int:\n    u = W_X * x + W_X_DOT * x_dot + W_THETA * theta + W_THETA_DOT * theta_dot\n    return 1 if u > 0.0 else 0\n\n\ndef _lcg_uniform(state: int, lo: float, hi: float) -> tuple:\n    state = (state * 1664525 + 1013904223) & 0xFFFFFFFF\n    u = ((state >> 8) + 0.5) / 16777216.0\n    return state, lo + (hi - lo) * u\n\n\ndef evaluate_smoke(seed: int = 0) -> Dict[str, float]:\n    s = (seed * 747796405 + 2891336453) & 0xFFFFFFFF\n    s, x = _lcg_uniform(s, -0.05, 0.05)\n    s, x_dot = _lcg_uniform(s, -0.05, 0.05)\n    s, theta = _lcg_uniform(s, -0.05, 0.05)\n    s, theta_dot = _lcg_uniform(s, -0.05, 0.05)\n    theta_limit = 12.0 * 2.0 * math.pi / 360.0\n    steps = 0\n    for _ in range(500):\n        force = 10.0 if act(x, x_dot, theta, theta_dot) == 1 else -10.0\n        costheta = math.cos(theta)\n        sintheta = math.sin(theta)\n        temp = (force + 0.05 * theta_dot * theta_dot * sintheta) / 1.1\n        thetaacc = (9.8 * sintheta - costheta * temp) / (\n            0.5 * (4.0 / 3.0 - 0.1 * costheta * costheta / 1.1)\n        )\n        xacc = temp - 0.05 * thetaacc * costheta / 1.1\n        x += 0.02 * x_dot\n        x_dot += 0.02 * xacc\n        theta += 0.02 * theta_dot\n        theta_dot += 0.02 * thetaacc\n        steps += 1\n        if abs(x) > 2.4 or abs(theta) > theta_limit:\n            break\n    return {\n        \"steps\": float(steps),\n        \"solved\": 1.0 if steps == 500 else 0.0,\n        \"final_abs_theta\": abs(theta),\n    }\n"
+    },
+    "pysr": {
+      "runner": "feynman",
+      "path": "benchmarks/artifacts/feynman_formula.py",
+      "language": "python",
+      "loc": 36,
+      "source": "# L1 Pure-Code Artifact: Feynman Eq. I.29.16 symbolic law\nimport math\nfrom typing import Dict\n\n\ndef predict(x1: float, x2: float, theta1: float, theta2: float) -> float:\n    return math.sqrt(max(0.0, x1 * x1 + x2 * x2 + 2.0 * x1 * x2 * math.cos(theta1 - theta2)))\n\n\ndef _lcg_next(state: int) -> tuple:\n    state = (state * 1664525 + 1013904223) & 0xFFFFFFFF\n    return state, ((state >> 8) + 0.5) / 16777216.0\n\n\ndef evaluate_smoke(seed: int = 0) -> Dict[str, float]:\n    s = (seed * 747796405 + 2891336453) & 0xFFFFFFFF\n    n = 64\n    targets = []\n    sq_err = 0.0\n    max_err = 0.0\n    for _ in range(n):\n        s, u1 = _lcg_next(s)\n        s, u2 = _lcg_next(s)\n        s, u3 = _lcg_next(s)\n        s, u4 = _lcg_next(s)\n        x1 = 1.0 + 4.0 * u1\n        x2 = 1.0 + 4.0 * u2\n        t1 = 2.0 * math.pi * u3\n        t2 = 2.0 * math.pi * u4\n        dx = x1 * math.cos(t1) + x2 * math.cos(t2)\n        dy = x1 * math.sin(t1) + x2 * math.sin(t2)\n        ref = math.hypot(dx, dy)\n        err = abs(predict(x1, x2, t1, t2) - ref)\n        targets.append(ref)\n        sq_err += err * err\n        if err > max_err:\n            max_err = err\n    mean_y = sum(targets) / float(n)\n    ss_tot = sum((y - mean_y) * (y - mean_y) for y in targets)\n    mse = sq_err / float(n)\n    r2 = 1.0 - (sq_err / ss_tot) if ss_tot > 0.0 else 1.0\n    return {\"mse\": mse, \"r2\": r2, \"max_abs_err\": max_err}\n"
+    },
+    "alphadev": {
+      "runner": "alphadev-sort",
+      "path": "docs/js/playground/alphadev-sort.js",
+      "language": "c++ / x86-64 cmov (JS port)",
+      "loc": 24,
+      "source": "// AlphaDev Published Branchless Sort-3 & Sort-4 Comparator Network\n// Zero conditional jumps (cmov / min-max swap registers only)\nvoid sort3_branchless(int &a, int &b, int &c) {\n  int tmp;\n  // Stage 1: compare-swap (a, c)\n  tmp = a; a = (a < c) ? a : c; c = (tmp < c) ? c : tmp;\n  // Stage 2: compare-swap (a, b)\n  tmp = a; a = (a < b) ? a : b; b = (tmp < b) ? b : tmp;\n  // Stage 3: compare-swap (b, c)\n  tmp = b; b = (b < c) ? b : c; c = (tmp < c) ? c : tmp;\n}\n\nvoid sort4_branchless(int &a, int &b, int &c, int &d) {\n  // 5-comparator optimal sorting network (0 branches)\n  cmov_swap(a, b); cmov_swap(c, d);\n  cmov_swap(a, c); cmov_swap(b, d);\n  cmov_swap(b, c);\n}\n"
+    },
+    "dlib-face-trees": {
+      "runner": "explicit-rules",
+      "path": "docs/js/playground/explicit-rules.js",
+      "language": "explicit geometry + shallow rule tree",
+      "loc": 32,
+      "source": "// Explicit White-Box 68-Point Parametric Face & Shallow Decision Tree\n// Zero neural weights, zero external runtime dependencies\nfunction classifyExpression(smile, browRaise, jawOpen) {\n  if (browRaise >= 0.55 && jawOpen >= 0.45) return 'surprised';\n  if (smile >= 0.35 && browRaise >= -0.25) return 'positive_open';\n  if (smile <= -0.30 || browRaise <= -0.35) return 'focused_tense';\n  return 'neutral';\n}\n// 68 landmarks generated deterministically from closed-form ellipses\n// (jawline 0..16, brows 17..26, nose 27..35, eyes 36..47, mouth 48..67)\n"
+    }
+  }
+}

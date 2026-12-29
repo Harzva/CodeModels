@@ -1,0 +1,1300 @@
+/* CodeModels v3 — 0-Token Playground Stylesheet (Codex Neutral Minimal UI)
+ * Strict isolation: EVERY selector is prefixed with .pg- (no global resets/leaks).
+ * Strict palette: uses CSS custom properties from tokens.css exclusively.
+ */
+
+/* ---------- Shell, Runner Wrapper & Header ---------- */
+.pg-shell,
+.pg-runner,
+.pg-runner-alphadev,
+.pg-runner-explicit,
+.pg-root,
+.pg-panel,
+.pg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pg-shell {
+  color: var(--text-body);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pg-shell *,
+.pg-shell *::before,
+.pg-shell *::after {
+  box-sizing: border-box;
+}
+
+.pg-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-header {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-hairline);
+  min-width: 0;
+}
+
+.pg-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.pg-header-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.pg-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-heading);
+  min-width: 0;
+}
+
+.pg-port-statement,
+.pg-statement {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.pg-honest-note,
+.pg-note,
+.pg-hint,
+.pg-status-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.pg-note-box {
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border-left: 2px solid var(--line-strong);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-body);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pg-note-amber {
+  background: var(--bg-amber-soft);
+  border-left-color: var(--accent-amber-bar);
+  color: var(--text-heading);
+}
+
+/* ---------- Badges, Tags & Bench Telemetry Strip ---------- */
+.pg-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-selected);
+  color: var(--text-heading);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-badge-golden {
+  background: var(--bg-surface);
+  color: var(--text-heading);
+  border: 1px solid var(--line-hairline);
+}
+
+.pg-badge-zero {
+  background: var(--bg-selected);
+  color: var(--text-body);
+}
+
+.pg-badge-amber {
+  background: var(--bg-amber-soft);
+  color: var(--accent-amber);
+}
+
+.pg-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pg-tag-neutral {
+  background: var(--bg-surface);
+  color: var(--text-muted);
+}
+
+.pg-tag-amber {
+  background: var(--bg-amber-soft);
+  color: var(--accent-amber);
+}
+
+.pg-bench-strip,
+.pg-bench {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 7px 10px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  min-width: 0;
+}
+
+.pg-bench-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pg-bench-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-bench-meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Error State ---------- */
+.pg-error {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--bg-danger-soft);
+  border-left: 3px solid var(--accent-danger);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  color: var(--text-heading);
+  min-width: 0;
+}
+
+.pg-error-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-danger);
+}
+
+.pg-error-detail {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Controls & Minimal UI Buttons ---------- */
+.pg-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pg-controls-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pg-toolbar,
+.pg-row,
+.pg-control-row,
+.pg-scrubber {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.pg-control-row {
+  justify-content: space-between;
+}
+
+.pg-control-group,
+.pg-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pg-group-label,
+.pg-control-label,
+.pg-field-label,
+.pg-scrubber-label,
+.pg-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.pg-seg,
+.pg-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pg-btn,
+.pg-seed-btn,
+.pg-preset-btn,
+.pg-mode-btn,
+.pg-seg-btn,
+.pg-step-btn,
+.pg-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  color: var(--text-body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-codex), color var(--dur-fast) var(--ease-codex);
+}
+
+.pg-seg .pg-seg-btn,
+.pg-seg .pg-mode-btn,
+.pg-segmented .pg-seg-btn,
+.pg-segmented .pg-mode-btn {
+  background: transparent;
+}
+
+.pg-btn:hover,
+.pg-seed-btn:hover,
+.pg-preset-btn:hover,
+.pg-mode-btn:hover,
+.pg-seg-btn:hover,
+.pg-step-btn:hover,
+.pg-toggle-btn:hover {
+  border: 0;
+  box-shadow: none;
+  background: var(--bg-hover);
+  color: var(--text-heading);
+}
+
+.pg-btn.pg-active,
+.pg-btn.pg-is-active,
+.pg-btn.is-active,
+.pg-btn[aria-pressed="true"],
+.pg-seed-btn.pg-active,
+.pg-seed-btn.pg-is-active,
+.pg-seed-btn.is-active,
+.pg-seed-btn[aria-pressed="true"],
+.pg-preset-btn.pg-active,
+.pg-preset-btn.pg-is-active,
+.pg-preset-btn.is-active,
+.pg-preset-btn[aria-pressed="true"],
+.pg-mode-btn.pg-active,
+.pg-mode-btn.pg-is-active,
+.pg-mode-btn.is-active,
+.pg-mode-btn[aria-pressed="true"],
+.pg-seg-btn.pg-active,
+.pg-seg-btn.pg-is-active,
+.pg-seg-btn.is-active,
+.pg-seg-btn[aria-pressed="true"],
+.pg-step-btn.pg-active,
+.pg-step-btn.pg-is-active,
+.pg-step-btn.is-active,
+.pg-step-btn[aria-pressed="true"],
+.pg-toggle-btn.pg-active,
+.pg-toggle-btn.pg-is-active,
+.pg-toggle-btn.is-active,
+.pg-toggle-btn[aria-pressed="true"] {
+  border: 0;
+  box-shadow: none;
+  background: var(--bg-selected);
+  color: var(--text-heading);
+  font-weight: 600;
+}
+
+.pg-seed-btn,
+.pg-step-btn {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  min-width: 32px;
+  padding: 4px 8px;
+}
+
+.pg-btn-quiet {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.pg-btn-quiet:hover {
+  background: var(--bg-hover);
+  color: var(--text-heading);
+}
+
+.pg-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--radius-xs);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-codex);
+}
+
+.pg-btn-primary:hover,
+.pg-btn-primary.pg-active,
+.pg-btn-primary.pg-is-active,
+.pg-btn-primary.is-active,
+.pg-btn-primary[aria-pressed="true"] {
+  background: var(--cta-hover);
+  color: var(--cta-ink);
+  border: 0;
+  box-shadow: none;
+}
+
+.pg-btn:disabled,
+.pg-btn-primary:disabled,
+.pg-seed-btn:disabled,
+.pg-preset-btn:disabled {
+  cursor: not-allowed;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+}
+
+/* ---------- Inputs, Selects & Sliders ---------- */
+.pg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.pg-control-row > .pg-field,
+.pg-row > .pg-field,
+.pg-input-row > .pg-field {
+  flex: 1 1 180px;
+  width: auto;
+}
+
+.pg-field-inline,
+.pg-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pg-input-row > .pg-input {
+  flex: 1 1 180px;
+}
+
+.pg-input,
+.pg-num-input,
+.pg-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 9px;
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-xs);
+  background: var(--bg-elevated);
+  color: var(--text-heading);
+  font-size: 12px;
+  line-height: 1.4;
+  transition: border-color var(--dur-fast) var(--ease-codex);
+}
+
+.pg-input-mono,
+.pg-num-input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-num-input {
+  width: 72px;
+  text-align: right;
+  padding: 4px 6px;
+}
+
+.pg-input:hover,
+.pg-num-input:hover,
+.pg-select:hover {
+  border-color: var(--line-hover);
+}
+
+.pg-input:focus-visible,
+.pg-num-input:focus-visible,
+.pg-select:focus-visible,
+.pg-slider:focus-visible,
+.pg-range:focus-visible,
+.pg-btn:focus-visible,
+.pg-btn-primary:focus-visible,
+.pg-seed-btn:focus-visible,
+.pg-preset-btn:focus-visible,
+.pg-mode-btn:focus-visible,
+.pg-seg-btn:focus-visible,
+.pg-step-btn:focus-visible,
+.pg-toggle-btn:focus-visible,
+.pg-wire-gate:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pg-sliders,
+.pg-slider-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pg-slider-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pg-slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Dual layout: supports [label, slider, val] AND [.pg-slider-meta, .pg-range] */
+.pg-slider-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pg-slider-row > .pg-slider-meta,
+.pg-slider-row > .pg-range {
+  grid-column: 1 / -1;
+}
+
+.pg-slider-head,
+.pg-slider-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pg-slider-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-body);
+  white-space: nowrap;
+}
+
+.pg-slider-val,
+.pg-slider-value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pg-slider,
+.pg-range {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  height: 20px;
+  accent-color: var(--text-heading);
+  cursor: pointer;
+}
+
+.pg-input-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pg-input-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pg-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-body);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* ---------- KPI / Metric Readout Strip ---------- */
+.pg-kpis,
+.pg-kpi-grid,
+.pg-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pg-kpi,
+.pg-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.pg-kpi-label,
+.pg-metric-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pg-kpi-value,
+.pg-kpi-val,
+.pg-metric-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.pg-kpi-sub,
+.pg-metric-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-kpi-accent .pg-kpi-value,
+.pg-kpi-accent .pg-kpi-val,
+.pg-kpi-value.pg-is-accent,
+.pg-kpi-val.pg-is-accent,
+.pg-is-accent {
+  color: var(--accent-amber);
+}
+
+/* ---------- Canvas & SVG Visual Frames ---------- */
+.pg-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pg-canvas-wrap,
+.pg-visual-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.pg-canvas-wrap-bars,
+.pg-canvas-bins {
+  height: 256px;
+}
+
+.pg-canvas-wrap-cart,
+.pg-canvas-cartpole {
+  height: 264px;
+}
+
+.pg-canvas-wrap-wave,
+.pg-canvas-wave {
+  height: 256px;
+}
+
+.pg-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+}
+
+.pg-svg-wrap,
+.pg-diagram-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+}
+
+.pg-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.pg-svg-wide,
+.pg-wire-svg {
+  min-width: 480px;
+}
+
+.pg-wire-gate {
+  cursor: pointer;
+}
+
+.pg-wire-gate.pg-is-swapped,
+.pg-wire-gate.pg-is-active {
+  outline: none;
+}
+
+.pg-split,
+.pg-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+/* ---------- Explicit Face Rules Layout ---------- */
+.pg-face-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 236px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.pg-face-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pg-face-svg {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+}
+
+.pg-face-caption {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-face-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* ---------- Legend, Formula & Code ---------- */
+.pg-legend,
+.pg-stage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.pg-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.pg-swatch,
+.pg-legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--bar-pure);
+  flex-shrink: 0;
+}
+
+.pg-swatch-pure,
+.pg-legend-swatch-pure {
+  background: var(--bar-pure);
+}
+
+.pg-swatch-cpu,
+.pg-legend-swatch-cpu {
+  background: var(--bar-cpu);
+}
+
+.pg-swatch-mps,
+.pg-legend-swatch-mps {
+  background: var(--bar-mps);
+}
+
+.pg-swatch-amber,
+.pg-legend-swatch-amber {
+  background: var(--accent-amber-bar);
+}
+
+.pg-swatch-track {
+  background: var(--bar-track);
+  border: 1px solid var(--line-hairline);
+}
+
+.pg-formula,
+.pg-code-line {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--bg-code);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-formula-line {
+  display: block;
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: var(--text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pg-formula-line.pg-active,
+.pg-formula-line.pg-is-active {
+  background: var(--bg-amber-soft);
+  color: var(--text-heading);
+  font-weight: 600;
+}
+
+.pg-code-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  background: var(--bg-code);
+  border-radius: var(--radius-sm);
+}
+
+.pg-code {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-heading);
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* ---------- Comparison Table ---------- */
+.pg-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.pg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 340px;
+}
+
+.pg-table th,
+.pg-table td {
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line-hairline);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pg-table th {
+  background: var(--bg-surface);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.pg-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.pg-table td.pg-num,
+.pg-table th.pg-num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.pg-table tr.is-active td,
+.pg-table tr.pg-row-active td {
+  background: var(--bg-selected);
+  color: var(--text-heading);
+  font-weight: 600;
+}
+
+.pg-runner-alphadev .pg-table tbody tr {
+  cursor: pointer;
+}
+
+.pg-runner-alphadev .pg-table tbody tr:hover td {
+  background: var(--bg-hover);
+}
+
+/* ---------- Sorting Trace & Explicit Rule Tree ---------- */
+.pg-step-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pg-trace-list,
+.pg-rule-list,
+.pg-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.pg-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pg-tree-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.pg-tree-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.pg-tree-result {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-amber-soft);
+  color: var(--accent-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-trace-row,
+.pg-rule-item,
+.pg-tree-node {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 10px;
+  background: var(--bg-surface);
+  border-left: 2px solid transparent;
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  font-size: 12px;
+  color: var(--text-body);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pg-trace-row,
+.pg-rule-item {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.pg-tree-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.pg-trace-row.is-swapped,
+.pg-trace-row.pg-is-swapped,
+.pg-rule-item.is-matched,
+.pg-tree-node.pg-is-active {
+  background: var(--bg-amber-soft);
+  border-left-color: var(--accent-amber-bar);
+  color: var(--text-heading);
+}
+
+.pg-trace-row.is-active,
+.pg-trace-row.pg-is-active {
+  background: var(--bg-selected);
+  border-left-color: var(--text-heading);
+  color: var(--text-heading);
+}
+
+.pg-tree-node.pg-is-reached {
+  border-left-color: var(--line-strong);
+  color: var(--text-body);
+}
+
+.pg-tree-node.pg-is-skipped {
+  color: var(--text-muted);
+}
+
+.pg-rule-id,
+.pg-tree-id {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.pg-rule-item.is-matched .pg-rule-id,
+.pg-tree-node.pg-is-active .pg-tree-id {
+  color: var(--accent-amber);
+}
+
+.pg-rule-cond,
+.pg-tree-cond {
+  flex: 1 1 140px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pg-rule-out,
+.pg-tree-leaf {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.pg-tree-leaf.pg-is-active {
+  color: var(--accent-amber);
+}
+
+.pg-tree-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pg-check-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-check-chip.pg-is-pass {
+  background: var(--bg-selected);
+  color: var(--text-heading);
+  font-weight: 600;
+}
+
+.pg-check-chip.pg-is-fail {
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.pg-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+
+.pg-status-strong {
+  color: var(--text-heading);
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 768px) {
+  .pg-split,
+  .pg-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pg-bench-meta {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .pg-canvas-wrap-bars,
+  .pg-canvas-bins {
+    height: 232px;
+  }
+
+  .pg-canvas-wrap-cart,
+  .pg-canvas-cartpole {
+    height: 236px;
+  }
+
+  .pg-canvas-wrap-wave,
+  .pg-canvas-wave {
+    height: 240px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pg-face-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pg-face-svg {
+    max-width: 220px;
+  }
+
+  .pg-btn,
+  .pg-btn-primary,
+  .pg-seed-btn,
+  .pg-preset-btn,
+  .pg-mode-btn,
+  .pg-seg-btn,
+  .pg-step-btn,
+  .pg-toggle-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .pg-input,
+  .pg-num-input,
+  .pg-select {
+    min-height: 44px;
+  }
+
+  .pg-slider,
+  .pg-range {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pg-sliders,
+  .pg-slider-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pg-slider-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .pg-slider-row > .pg-slider-val {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  .pg-input-grid,
+  .pg-input-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pg-kpis,
+  .pg-kpi-grid,
+  .pg-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pg-kpis > :first-child:nth-last-child(5),
+  .pg-kpi-grid > :first-child:nth-last-child(5),
+  .pg-metrics > :first-child:nth-last-child(5) {
+    grid-column: 1 / -1;
+  }
+
+  .pg-canvas-wrap-bars,
+  .pg-canvas-bins {
+    height: 220px;
+  }
+
+  .pg-canvas-wrap-cart,
+  .pg-canvas-cartpole {
+    height: 224px;
+  }
+
+  /* feynman.js stacks wave + phasor vertically when width < 440px */
+  .pg-canvas-wrap-wave,
+  .pg-canvas-wave {
+    height: 356px;
+  }
+
+  .pg-table {
+    min-width: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-btn,
+  .pg-btn-primary,
+  .pg-seed-btn,
+  .pg-preset-btn,
+  .pg-mode-btn,
+  .pg-seg-btn,
+  .pg-step-btn,
+  .pg-toggle-btn,
+  .pg-input,
+  .pg-num-input,
+  .pg-select {
+    transition: none;
+  }
+}
