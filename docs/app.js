@@ -185,6 +185,17 @@
       bench_tabular_uci: 'UCI / OpenML 表格与量化',
       bench_world_minigrid: 'MiniGrid / Sokoban 世界规划',
       drawer_kv_benchmarks: '覆盖公开榜单',
+      drawer_kv_release: '首发时间 / 代际',
+      filter_era_label: '代际',
+      filter_era_aria: '代际演进筛选',
+      era_gen3_short: '2026 Agent 无限拟合 (9)',
+      era_gen2_short: '2023–25 LLM 函数进化 (17)',
+      era_gen1_short: '2014–22 经典白盒基石 (12)',
+      era_gen3_badge: 'Agent 无限拟合',
+      era_gen2_badge: 'LLM 代码进化',
+      era_gen1_badge: '经典白盒基石',
+      sort_era_hot: '2026 Agent 新范式优先',
+      sort_release: '按首发时间（新→旧）',
       bookmark_add: '收藏',
       bookmark_saved: '已收藏',
       bookmark_add_aria: '收藏模型 ',
@@ -438,6 +449,17 @@
       bench_tabular_uci: 'UCI / OpenML Tabular & Quant',
       bench_world_minigrid: 'MiniGrid / Sokoban Planning',
       drawer_kv_benchmarks: 'Public Benchmarks',
+      drawer_kv_release: 'Debut / Era',
+      filter_era_label: 'Era',
+      filter_era_aria: 'Filter by evolution era',
+      era_gen3_short: '2026 Agent Infinite-Fit (9)',
+      era_gen2_short: '2023–25 LLM Code Evolution (17)',
+      era_gen1_short: '2014–22 Classic White-Box (12)',
+      era_gen3_badge: 'Agent Infinite-Fit',
+      era_gen2_badge: 'LLM Evolution',
+      era_gen1_badge: 'Classic White-Box',
+      sort_era_hot: '2026 Agent Wave First',
+      sort_release: 'Debut Date (Newest)',
       bookmark_add: 'Save',
       bookmark_saved: 'Saved',
       bookmark_add_aria: 'Save model ',
@@ -632,6 +654,53 @@
     'live-svg-vectorization': ['face_svg']
   };
 
+  var ENTRY_TIMELINE = {
+    'agent-humanoid-retargeter': { debut: '2026-12', era: 'gen3_2026' },
+    'beating-neural-nets-imagenet-go': { debut: '2026-12', era: 'gen3_2026' },
+    'beating-neural-nets-cifar100': { debut: '2026-12', era: 'gen3_2026' },
+    'pictor-visual-program': { debut: '2026-12', era: 'gen3_2026' },
+    'pybot': { debut: '2026-11', era: 'gen3_2026' },
+    'llm4ad-next': { debut: '2026-06', era: 'gen3_2026' },
+    'envpool-atari-heuristics': { debut: '2026-05', era: 'gen3_2026' },
+    'evolution-kernel': { debut: '2026-04', era: 'gen3_2026' },
+    'autocompile': { debut: '2026-03', era: 'gen3_2026' },
+    'thetaevolve': { debut: '2025-11', era: 'gen2_llm' },
+    'shinkaevolve': { debut: '2025-09', era: 'gen2_llm' },
+    'symtorch': { debut: '2025-07', era: 'gen2_llm' },
+    'quantevolve': { debut: '2025-05', era: 'gen2_llm' },
+    'openalpha-evolve': { debut: '2025-05', era: 'gen2_llm' },
+    'openevolve': { debut: '2025-05', era: 'gen2_llm' },
+    'poe-world': { debut: '2025-05', era: 'gen2_llm' },
+    'alphaevolve-results': { debut: '2025-05', era: 'gen2_llm' },
+    'worldcoder': { debut: '2024-12', era: 'gen2_llm' },
+    'llm4ad': { debut: '2024-11', era: 'gen2_llm' },
+    'interpreter-py': { debut: '2024-07', era: 'gen2_llm' },
+    'llamea': { debut: '2024-06', era: 'gen2_llm' },
+    'llm-sr': { debut: '2024-04', era: 'gen2_llm' },
+    'eoh': { debut: '2024-03', era: 'gen2_llm' },
+    'funsearch': { debut: '2023-11', era: 'gen2_llm' },
+    'reevo': { debut: '2023-11', era: 'gen2_llm' },
+    'alphadev': { debut: '2023-05', era: 'gen2_llm' },
+    'live-svg-vectorization': { debut: '2022-03', era: 'gen1_classic' },
+    'pi-prl': { debut: '2022-03', era: 'gen1_classic' },
+    'pyoperon': { debut: '2021-12', era: 'gen1_classic' },
+    'pirl': { debut: '2021-05', era: 'gen1_classic' },
+    'pysr': { debut: '2020-09', era: 'gen1_classic' },
+    'dso': { debut: '2020-02', era: 'gen1_classic' },
+    'imodels': { debut: '2019-07', era: 'gen1_classic' },
+    'interpretml-interpret': { debut: '2019-05', era: 'gen1_classic' },
+    'dreamcoder': { debut: '2018-01', era: 'gen1_classic' },
+    'makehuman-parametric-face': { debut: '2017-04', era: 'gen1_classic' },
+    'gplearn': { debut: '2015-03', era: 'gen1_classic' },
+    'dlib-face-trees': { debut: '2014-06', era: 'gen1_classic' }
+  };
+
+  var ERA_RANK = {
+    gen3_2026: 3,
+    gen2_llm: 2,
+    gen1_classic: 1
+  };
+
   var state = {
     lang: 'zh',
     theme: 'light',
@@ -649,13 +718,14 @@
     activePreset: 'startup',
     filters: {
       search: '',
+      era: 'all',
       domain: 'all',
       benchmark: 'all',
       savedOnly: false,
       tier: 'all',
       verify: 'all',
       format: 'all',
-      sort: 'stars'
+      sort: 'era_hot'
     },
     roi: {
       dailyCalls: 50000,
@@ -2272,7 +2342,32 @@
     }
   }
 
+  function resolveEntryTimeline(entry) {
+    if (entry && entry.id && Object.prototype.hasOwnProperty.call(ENTRY_TIMELINE, entry.id)) {
+      return ENTRY_TIMELINE[entry.id];
+    }
+    var p = String((entry && entry.pushed_at) || '').slice(0, 7);
+    if (p >= '2026-01') return { debut: p, era: 'gen3_2026' };
+    if (p >= '2023-01') return { debut: p, era: 'gen2_llm' };
+    return { debut: p || '2022-01', era: 'gen1_classic' };
+  }
+
+  function eraBadgeLabel(era) {
+    if (era === 'gen3_2026') return t('era_gen3_badge');
+    if (era === 'gen2_llm') return t('era_gen2_badge');
+    return t('era_gen1_badge');
+  }
+
   function syncFilterButtons() {
+    if (dom.filterEra) {
+      var eraBtns = dom.filterEra.querySelectorAll('[data-era]');
+      for (var k = 0; k < eraBtns.length; k += 1) {
+        var eBtn = eraBtns[k];
+        var eActive = eBtn.getAttribute('data-era') === state.filters.era;
+        eBtn.classList.toggle('is-active', eActive);
+        eBtn.setAttribute('aria-pressed', eActive ? 'true' : 'false');
+      }
+    }
     if (dom.filterTier) {
       var tierBtns = dom.filterTier.querySelectorAll('[data-tier]');
       for (var i = 0; i < tierBtns.length; i += 1) {
@@ -2308,6 +2403,9 @@
     if (state.filters.search.trim().length > 0) {
       count += 1;
     }
+    if (state.filters.era !== 'all') {
+      count += 1;
+    }
     if (state.filters.domain !== 'all') {
       count += 1;
     }
@@ -2333,6 +2431,9 @@
     var q = state.filters.search.trim().toLowerCase();
     var filtered = entries.filter(function (entry) {
       if (state.filters.savedOnly && !isEntrySaved(entry.id)) {
+        return false;
+      }
+      if (state.filters.era !== 'all' && resolveEntryTimeline(entry).era !== state.filters.era) {
         return false;
       }
       if (state.filters.domain !== 'all' && resolveEntryDomain(entry) !== state.filters.domain) {
@@ -2371,6 +2472,21 @@
 
     var sortKey = state.filters.sort;
     filtered.sort(function (a, b) {
+      var ta = resolveEntryTimeline(a);
+      var tb = resolveEntryTimeline(b);
+      if (sortKey === 'era_hot') {
+        var eraDiff = (ERA_RANK[tb.era] || 0) - (ERA_RANK[ta.era] || 0);
+        if (eraDiff !== 0) return eraDiff;
+        if (tb.era === 'gen3_2026') {
+          var debDiff = String(tb.debut || '').localeCompare(String(ta.debut || ''));
+          if (debDiff !== 0) return debDiff;
+        }
+        return (b.stars || 0) - (a.stars || 0);
+      }
+      if (sortKey === 'release_desc') {
+        var relCmp = String(tb.debut || '').localeCompare(String(ta.debut || ''));
+        return relCmp !== 0 ? relCmp : ((b.stars || 0) - (a.stars || 0));
+      }
       if (sortKey === 'name') {
         return String(a.name || '').localeCompare(String(b.name || ''));
       }
@@ -2439,7 +2555,9 @@
         ? formatText + ' · ' + entry.language
         : (langLower.length >= fmtLower.length ? (entry.language || formatText) : formatText);
 
+      var tl = resolveEntryTimeline(entry);
       dom.modelDrawerBody.appendChild(el('div', { className: 'drawer-contract-strip' },
+        el('span', { className: tl.era === 'gen3_2026' ? 'badge badge-ink tabular-nums' : 'badge badge-slate tabular-nums', text: tl.debut + ' · ' + eraBadgeLabel(tl.era) }),
         el('span', { className: entry.tier === 'L1_artifact' ? 'badge badge-ink' : 'badge badge-slate', text: entry.tier === 'L1_artifact' ? t('tier_l1_badge') : t('tier_l2_badge') }),
         verificationBadge(entry.verification_tier),
         el('span', { className: 'badge badge-slate', text: domainLabel(domainId) }),
@@ -2715,9 +2833,13 @@
         el('div', { className: 'card-head-actions' }, bookmarkBtn)
       );
 
-      // Skill / Capability Badges + Real Benchmark Highlight + Top Tags
+      var tlCard = resolveEntryTimeline(entry);
       var domainText = domainLabel(domainId);
       var badges = el('div', { className: 'catalog-badges' },
+        el('span', {
+          className: tlCard.era === 'gen3_2026' ? 'badge badge-ink tabular-nums' : 'badge badge-slate tabular-nums',
+          text: tlCard.debut + ' · ' + eraBadgeLabel(tlCard.era)
+        }),
         el('span', {
           className: entry.tier === 'L1_artifact' ? 'badge badge-ink' : 'badge badge-slate',
           text: entry.tier === 'L1_artifact' ? t('tier_l1_badge') : t('tier_l2_badge')
@@ -3129,6 +3251,17 @@
     bindLinearPair(dom.roiCompile, dom.roiCompileRange, 'compile', ROI_LIMITS.compileMin, ROI_LIMITS.compileMax, 2);
 
     // Catalog filters
+    if (dom.filterEra) {
+      dom.filterEra.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-era]') : null;
+        if (!btn) {
+          return;
+        }
+        state.filters.era = btn.getAttribute('data-era') || 'all';
+        syncFilterButtons();
+        renderCatalog();
+      });
+    }
     if (dom.filterTier) {
       dom.filterTier.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('[data-tier]') : null;
@@ -3166,6 +3299,7 @@
     if (dom.filtersReset) {
       dom.filtersReset.addEventListener('click', function () {
         state.filters.search = '';
+        state.filters.era = 'all';
         state.filters.domain = 'all';
         state.filters.benchmark = 'all';
         state.filters.savedOnly = false;
@@ -3391,6 +3525,7 @@
     dom.roiAnnualTokens = $('roi-annual-tokens');
     dom.roiCompareBars = $('roi-compare-bars');
     dom.roiFormulaNote = $('roi-formula-note');
+    dom.filterEra = $('filter-era');
     dom.filterTier = $('filter-tier');
     dom.filterVerify = $('filter-verify');
     dom.filterFormat = $('filter-format');

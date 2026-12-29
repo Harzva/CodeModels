@@ -354,6 +354,18 @@
         <div class="filter-strip" aria-label="目录筛选工具条">
           <div class="filter-row">
             <div class="filter-group">
+              <span class="filter-group-label" data-i18n="filter_era_label">代际</span>
+              <div id="filter-era" class="segmented-bar" role="group" aria-label="代际演进筛选" data-i18n-aria="filter_era_aria">
+                <button class="seg-btn is-active" type="button" data-era="all" aria-pressed="true" data-i18n="filter_all">全部</button>
+                <button class="seg-btn" type="button" data-era="gen3_2026" aria-pressed="false" data-i18n="era_gen3_short">2026 Agent 无限拟合 (9)</button>
+                <button class="seg-btn" type="button" data-era="gen2_llm" aria-pressed="false" data-i18n="era_gen2_short">2023–25 LLM 函数进化 (17)</button>
+                <button class="seg-btn" type="button" data-era="gen1_classic" aria-pressed="false" data-i18n="era_gen1_short">2014–22 经典白盒基石 (12)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-row filter-row-secondary">
+            <div class="filter-group">
               <span class="filter-group-label" data-i18n="filter_tier_label">层级</span>
               <div id="filter-tier" class="segmented-bar" role="group" aria-label="层级筛选">
                 <button class="seg-btn is-active" type="button" data-tier="all" aria-pressed="true" data-i18n="filter_all">全部</button>
@@ -384,8 +396,10 @@
             <div class="select-group">
               <label class="select-label" for="filter-sort" data-i18n="filter_sort_label">排序</label>
               <select id="filter-sort" class="select-control">
+                <option value="era_hot" data-i18n="sort_era_hot">2026 Agent 新范式优先</option>
+                <option value="release_desc" data-i18n="sort_release">按首发时间（新→旧）</option>
                 <option value="stars" data-i18n="sort_stars">按 Star 降序</option>
-                <option value="pushed_at" data-i18n="sort_pushed">按最近更新</option>
+                <option value="pushed_at" data-i18n="sort_pushed">按最近提交</option>
                 <option value="verification" data-i18n="sort_verify">按核验等级</option>
                 <option value="name" data-i18n="sort_name">按名称 A–Z</option>
               </select>

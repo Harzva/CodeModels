@@ -1087,6 +1087,19 @@ async function runBrowserChecks(pw, serverInfo, liveState, record, shotsOut) {
       }
       record('e2e', 'catalog_benchmark_leaderboard_facets', benchOk, { benchCount, totalRows });
 
+      const eraBtn = page.locator('#filter-era [data-era="gen3_2026"]');
+      let eraOk = false;
+      let gen3Count = 0;
+      if ((await eraBtn.count()) > 0) {
+        await eraBtn.click();
+        await page.waitForTimeout(80);
+        gen3Count = await page.locator('#catalog-list > .catalog-item').count();
+        eraOk = gen3Count > 0 && gen3Count < totalRows;
+        await page.click('#filter-era [data-era="all"]');
+        await page.waitForTimeout(80);
+      }
+      record('e2e', 'catalog_era_timeline_filter', eraOk, { gen3Count, totalRows });
+
       // Bookmark single card + starter pack + saved filter + batch script copy + clear
       await page.locator('#catalog-list .bookmark-btn').first().click();
       await page.waitForTimeout(80);
