@@ -18,6 +18,7 @@ import {
   resetFilters,
   navigateView,
   setViewMode,
+  safeStorage,
   DEFAULT_FILTERS,
   MAX_COMPARE,
 } from '../core/state.js';
@@ -63,7 +64,10 @@ const LOCAL_COPY = {
     saved_toggle: '收藏',
     saved_toggle_aria: '仅看已收藏模型',
     filter_open: '筛选',
-    filter_open_aria: '打开筛选面板',
+    filter_open_aria: '展开或收起筛选侧边栏',
+    filter_sidebar_title: '筛选条件',
+    filter_collapse: '收起',
+    filter_collapse_aria: '收起左侧筛选栏',
     filter_drawer_title: '筛选与快捷收藏包',
     filter_drawer_close: '关闭筛选面板',
     filter_drawer_apply: '查看 {n} 项结果',
@@ -188,7 +192,10 @@ const LOCAL_COPY = {
     saved_toggle: 'Saved',
     saved_toggle_aria: 'Show saved models only',
     filter_open: 'Filters',
-    filter_open_aria: 'Open filter panel',
+    filter_open_aria: 'Toggle filter sidebar',
+    filter_sidebar_title: 'Filters',
+    filter_collapse: 'Hide',
+    filter_collapse_aria: 'Collapse filter sidebar',
     filter_drawer_title: 'Filters & Starter Packs',
     filter_drawer_close: 'Close filter panel',
     filter_drawer_apply: 'Show {n} results',
@@ -2151,8 +2158,9 @@ function buildModelCard(m, state, lang, cardIdx = 0) {
   const summary = el('p', { className: 'plaza-card-summary', text: summaryText });
 
   /* 5) Bottom telemetry & actions row (incl. validated live demo pill) */
+  const verifiedDemoUrl = safeUrl(m.live_demo_url);
   const statParts = [];
-  if (isRunnable && m.debut) statParts.push(m.debut);
+  if (isRunnable && m.debut && !verifiedDemoUrl) statParts.push(m.debut);
   const fmtText = formatShortLabel(m.artifact_format, lang);
   if (fmtText) statParts.push(fmtText);
   if (typeof m.stars === 'number' && Number.isFinite(m.stars)) {
@@ -2166,7 +2174,6 @@ function buildModelCard(m, state, lang, cardIdx = 0) {
     exactParts.push(`★ ${formatInt(m.stars)}`);
   }
 
-  const verifiedDemoUrl = safeUrl(m.live_demo_url);
   const demoPill = verifiedDemoUrl
     ? el('a', {
         className: 'plaza-demo-pill',
@@ -2256,6 +2263,33 @@ let drawerFocusTrapCleanup = null;
 let isComposing = false;
 let lastSyncedQuery = '';
 let lastLang = null;
+let desktopSidebarOpen = safeStorage.getLocal('codemodels-sidebar-open') === '1';
+
+function isDesktopViewport() {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(min-width: 1025px)').matches
+    : true;
+}
+
+function applyDesktopSidebarState() {
+  if (!refs) return;
+  const open = Boolean(desktopSidebarOpen);
+  refs.layout.classList.toggle('is-sidebar-collapsed', !open);
+  refs.desktopFacets.hidden = !open;
+  if (isDesktopViewport()) {
+    refs.filterTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    refs.filterTrigger.classList.toggle('is-active', open);
+  } else {
+    refs.filterTrigger.setAttribute('aria-expanded', getState().activeOverlay === 'filter-drawer' ? 'true' : 'false');
+    refs.filterTrigger.classList.remove('is-active');
+  }
+}
+
+function setDesktopSidebarOpen(nextOpen) {
+  desktopSidebarOpen = Boolean(nextOpen);
+  safeStorage.setLocal('codemodels-sidebar-open', desktopSidebarOpen ? '1' : '0');
+  applyDesktopSidebarState();
+}
 
 function ensureDrawerHost() {
   const overlayRoot = document.getElementById('overlay-root');
@@ -2408,11 +2442,24 @@ export function mountPlaza(containerEl) {
     missionLink
   );
 
-  /* (b) Left desktop facets (240px sticky) */
+  /* (b) Left desktop facets (240px sticky, collapsed by default for full-width matrix) */
   const desktopFacetTree = buildFacetTree(true);
+  const sidebarTitle = el('span', { className: 'plaza-facets-title' });
+  const sidebarCollapseBtn = el('button', {
+    className: 'plaza-facets-collapse',
+    type: 'button',
+    onClick: () => setDesktopSidebarOpen(false),
+  });
+  const sidebarHeader = el('div', { className: 'plaza-facets-head' }, sidebarTitle, sidebarCollapseBtn);
   const desktopFacets = el(
     'aside',
-    { className: 'plaza-facets plaza-facets-desktop', 'aria-label': '模型筛选' },
+    {
+      id: 'plaza-sidebar',
+      className: 'plaza-facets plaza-facets-desktop',
+      'aria-label': '模型筛选',
+      hidden: !desktopSidebarOpen,
+    },
+    sidebarHeader,
     ...desktopFacetTree.sections
   );
 
@@ -2527,9 +2574,18 @@ export function mountPlaza(containerEl) {
   const filterTrigger = el(
     'button',
     {
+      id: 'plaza-filter-toggle',
       className: 'plaza-filter-trigger',
       type: 'button',
-      onClick: (e) => openOverlay('filter-drawer', e.currentTarget),
+      'aria-controls': 'plaza-sidebar',
+      'aria-expanded': desktopSidebarOpen ? 'true' : 'false',
+      onClick: (e) => {
+        if (isDesktopViewport()) {
+          setDesktopSidebarOpen(!desktopSidebarOpen);
+        } else {
+          openOverlay('filter-drawer', e.currentTarget);
+        }
+      },
     },
     makeFilterIcon(),
     filterTriggerLabel,
@@ -2575,9 +2631,10 @@ export function mountPlaza(containerEl) {
   const toolbar = el(
     'div',
     { className: 'plaza-toolbar' },
+    filterTrigger,
     searchWrap,
     presets,
-    el('div', { className: 'plaza-toolbar-right' }, savedToggle, filterTrigger, statusEl, sortWrap, viewSwitch)
+    el('div', { className: 'plaza-toolbar-right' }, savedToggle, statusEl, sortWrap, viewSwitch)
   );
 
   /* Active filter strip */
@@ -2659,7 +2716,12 @@ export function mountPlaza(containerEl) {
   const grid = el('div', { id: 'catalog-list', className: 'plaza-grid' });
 
   const mainCol = el('div', { className: 'plaza-main' }, toolbar, activeBar, collectionBar, stateBox, emptyBox, grid);
-  const layout = el('div', { className: 'plaza-layout' }, desktopFacets, mainCol);
+  const layout = el(
+    'div',
+    { className: `plaza-layout${desktopSidebarOpen ? '' : ' is-sidebar-collapsed'}` },
+    desktopFacets,
+    mainCol
+  );
   const root = el('div', { className: 'plaza-root' }, mission, layout);
 
   clearNode(containerEl);
@@ -2673,6 +2735,8 @@ export function mountPlaza(containerEl) {
     missionSep,
     missionStats,
     missionLink,
+    sidebarTitle,
+    sidebarCollapseBtn,
     desktopFacets,
     desktopFacetTree,
     searchWrap,
@@ -2838,6 +2902,10 @@ export function updatePlaza(state) {
   refs.viewListBtn.title = pl('view_list', lang);
 
   /* (c) Patch desktop left facets (preserves <details> open/closed state) */
+  refs.sidebarTitle.textContent = pl('filter_sidebar_title', lang);
+  refs.sidebarCollapseBtn.textContent = `${pl('filter_collapse', lang)} ×`;
+  refs.sidebarCollapseBtn.setAttribute('aria-label', pl('filter_collapse_aria', lang));
+  applyDesktopSidebarState();
   patchFacetTree(refs.desktopFacetTree, models, queryRes, st);
 
   /* (d) Active filter bar */
