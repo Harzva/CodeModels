@@ -7,6 +7,7 @@ const LIVE_PATHS = Object.freeze({
   disqualified: './data/disqualified.json',
   receipt: './data/m1max_receipt.json',
   sources: './data/artifact_sources.json',
+  colabReceipt: './data/colab_x86_receipt.json',
 });
 
 const MOCK_FALLBACK_PATHS = Object.freeze({
@@ -930,11 +931,75 @@ async function fetchOptionalSources(fetchFn, livePath) {
   }
 }
 
+function normalizeColabReceipt(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.entries)) {
+    return null;
+  }
+  const entries = raw.entries
+    .filter((item) => item && typeof item === 'object' && typeof item.id === 'string' && item.id.trim().length > 0)
+    .map((item) => ({
+      ...item,
+      id: item.id.trim(),
+    }));
+  const hw = raw.hardware && typeof raw.hardware === 'object' ? { ...raw.hardware } : {};
+  const rawSummary = raw.summary && typeof raw.summary === 'object' ? raw.summary : {};
+  const passed = Number.isFinite(rawSummary.passed)
+    ? rawSummary.passed
+    : entries.filter((e) => e.status === 'passed').length;
+  const partial = Number.isFinite(rawSummary.partial)
+    ? rawSummary.partial
+    : entries.filter((e) => e.status === 'partial').length;
+  const blocked = Number.isFinite(rawSummary.blocked)
+    ? rawSummary.blocked
+    : entries.filter((e) => e.status === 'blocked').length;
+  const l1Entries = entries.filter((e) => e.tier === 'L1_artifact');
+  const l2Entries = entries.filter((e) => e.tier === 'L2_factory');
+
+  return {
+    schema: typeof raw.schema === 'string' ? raw.schema : 'codemodels.colab_x86_receipt.v1',
+    is_mock: Boolean(raw.is_mock),
+    generated_at: typeof raw.generated_at === 'string' ? raw.generated_at : '',
+    session_name: typeof raw.session_name === 'string' ? raw.session_name : '',
+    keep_alive: Boolean(raw.keep_alive),
+    hardware: hw,
+    summary: {
+      target_count: Number.isFinite(rawSummary.target_count) ? rawSummary.target_count : entries.length,
+      passed,
+      partial,
+      blocked,
+      l1_passed: Number.isFinite(rawSummary.l1_passed)
+        ? rawSummary.l1_passed
+        : l1Entries.filter((e) => e.status === 'passed').length,
+      l1_total: Number.isFinite(rawSummary.l1_total) ? rawSummary.l1_total : l1Entries.length,
+      l2_passed: Number.isFinite(rawSummary.l2_passed)
+        ? rawSummary.l2_passed
+        : l2Entries.filter((e) => e.status === 'passed').length,
+      l2_total: Number.isFinite(rawSummary.l2_total) ? rawSummary.l2_total : l2Entries.length,
+    },
+    entries,
+  };
+}
+
+async function fetchOptionalColabReceipt(fetchFn, livePath) {
+  try {
+    const res = await fetchFn(livePath, { cache: 'no-cache' });
+    if (!res || !res.ok) {
+      return null;
+    }
+    const data = await res.json();
+    return normalizeColabReceipt(data);
+  } catch {
+    return null;
+  }
+}
+
 let cachedBundle = null;
 let cachedModels = Object.freeze([]);
 let cachedModelMap = new Map();
 let cachedDisqualified = null;
 let cachedReceipt = null;
+let cachedColabReceipt = null;
+let cachedColabEntryMap = new Map();
 let cachedSources = Object.freeze({});
 let inflightLoad = null;
 
@@ -953,11 +1018,12 @@ export async function loadAllData(options = {}) {
   }
 
   const task = (async () => {
-    const [catRes, disRes, recRes, rawSources] = await Promise.all([
+    const [catRes, disRes, recRes, rawSources, rawColabReceipt] = await Promise.all([
       fetchJsonWithFallback(fetchFn, LIVE_PATHS.catalog, MOCK_FALLBACK_PATHS.catalog),
       fetchJsonWithFallback(fetchFn, LIVE_PATHS.disqualified, MOCK_FALLBACK_PATHS.disqualified),
       fetchJsonWithFallback(fetchFn, LIVE_PATHS.receipt, MOCK_FALLBACK_PATHS.receipt),
       fetchOptionalSources(fetchFn, LIVE_PATHS.sources),
+      fetchOptionalColabReceipt(fetchFn, LIVE_PATHS.colabReceipt),
     ]);
 
     if (!catRes.data || !Array.isArray(catRes.data.entries)) {
@@ -975,6 +1041,7 @@ export async function loadAllData(options = {}) {
     const frozenModels = deepFreeze(enrichedModels);
     const frozenDisqualified = deepFreeze(disRes.data);
     const frozenReceipt = deepFreeze(recRes.data);
+    const frozenColabReceipt = rawColabReceipt ? deepFreeze(rawColabReceipt) : null;
     const frozenSources = deepFreeze(rawSources);
 
     const usedFallback = Boolean(catRes.fromFallback || disRes.fromFallback || recRes.fromFallback);
@@ -986,6 +1053,7 @@ export async function loadAllData(options = {}) {
       models: frozenModels,
       disqualified: frozenDisqualified,
       receipt: frozenReceipt,
+      colabReceipt: frozenColabReceipt,
       sources: frozenSources,
       dataSource,
       usedFallback,
@@ -999,10 +1067,21 @@ export async function loadAllData(options = {}) {
       }
     }
 
+    const nextColabMap = new Map();
+    if (frozenColabReceipt && Array.isArray(frozenColabReceipt.entries)) {
+      for (const entry of frozenColabReceipt.entries) {
+        if (entry && entry.id) {
+          nextColabMap.set(entry.id, entry);
+        }
+      }
+    }
+
     cachedModels = frozenModels;
     cachedModelMap = nextMap;
     cachedDisqualified = frozenDisqualified;
     cachedReceipt = frozenReceipt;
+    cachedColabReceipt = frozenColabReceipt;
+    cachedColabEntryMap = nextColabMap;
     cachedSources = frozenSources;
     cachedBundle = bundle;
     return bundle;
@@ -1040,4 +1119,13 @@ export function getDisqualified() {
 
 export function getReceipt() {
   return cachedReceipt;
+}
+
+export function getColabReceipt() {
+  return cachedColabReceipt;
+}
+
+export function getColabEntryById(id) {
+  if (typeof id !== 'string' || !id) return null;
+  return cachedColabEntryMap.get(id) || null;
 }

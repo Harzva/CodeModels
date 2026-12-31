@@ -30,12 +30,15 @@ import {
   el,
   formatInt,
   formatLatencyUs,
+  formatMb,
   isFiniteNum,
   safeUrl,
   showToast,
 } from '../core/dom.js';
 import {
   getArtifactSource,
+  getColabEntryById,
+  getColabReceipt,
   getModelById,
 } from '../data/models.js';
 
@@ -76,8 +79,27 @@ const COPY = {
     tierL1: '可直接运行',
     tierL2: '离线生成工具',
     verifyM1: '✓ M1 Max 实测',
-    verifySmoke: '冒烟复现',
+    verifySmoke: '✓ 实测复现',
     verifyAudit: '代码审计',
+    colabCardTitle: 'Colab T4 · x86_64 实测回执',
+    colabStatusPassed: '实测通过',
+    colabStatusPartial: '部分通过',
+    colabStatusBlocked: '环境受阻',
+    colabGpuBadge: 'T4 GPU',
+    colabKvMode: '运行环境',
+    colabKvLatency: '延迟 P50',
+    colabKvRss: '峰值 RSS',
+    colabKvCommit: '实测 Commit',
+    colabKvZero: '零权零 Token',
+    colabKvHardware: '硬件平台',
+    colabZeroOk: '0 Token · 0 权重',
+    colabZeroWarn: '需核验',
+    colabDeterministic: '确定性',
+    colabColdPrefix: '冷启动 ',
+    colabMetricLabel: '核心实测指标',
+    colabErrorTitle: '部分通过 / 环境受阻原因',
+    colabReproLabel: 'Colab 复现命令',
+    colabReproCopied: '已复制 Colab 复现命令',
     eraGen3: '2026 Agent 无限拟合',
     eraGen2: '2023–25 LLM 函数进化',
     eraGen1: '2014–22 经典白盒基石',
@@ -174,8 +196,27 @@ const COPY = {
     tierL1: 'Ready to Run',
     tierL2: 'Offline Generator',
     verifyM1: '✓ M1 Max Benchmarked',
-    verifySmoke: 'Smoke Reproduced',
+    verifySmoke: '✓ Smoke Reproduced',
     verifyAudit: 'Code Audited',
+    colabCardTitle: 'Colab T4 · x86_64 Verification Receipt',
+    colabStatusPassed: 'Passed',
+    colabStatusPartial: 'Partial',
+    colabStatusBlocked: 'Blocked',
+    colabGpuBadge: 'T4 GPU',
+    colabKvMode: 'Execution Mode',
+    colabKvLatency: 'P50 Latency',
+    colabKvRss: 'Peak RSS',
+    colabKvCommit: 'Verified Commit',
+    colabKvZero: '0-Token / 0-Weight',
+    colabKvHardware: 'Hardware',
+    colabZeroOk: '0 Tokens · 0 Weights',
+    colabZeroWarn: 'Audit Needed',
+    colabDeterministic: 'Deterministic',
+    colabColdPrefix: 'Cold ',
+    colabMetricLabel: 'Key Verified Metric',
+    colabErrorTitle: 'Partial / Blocked Reason',
+    colabReproLabel: 'Colab Repro Command',
+    colabReproCopied: 'Copied Colab repro command',
     eraGen3: '2026 Agent Fitting',
     eraGen2: '2023–25 LLM Evolution',
     eraGen1: '2014–22 Classic White-Box',
@@ -464,6 +505,7 @@ function getV4Fingerprint(model) {
   if (!model) return '';
   const ledger = model.ledger && typeof model.ledger === 'object' ? model.ledger : null;
   const preview = model.preview && typeof model.preview === 'object' ? model.preview : null;
+  const colabEntry = model.id ? getColabEntryById(model.id) : null;
   const compiledById = typeof model.compiled_by === 'string' ? model.compiled_by.trim() : '';
   const compiledTarget = compiledById ? getModelById(compiledById) : null;
   const axesCount = ledger && Array.isArray(ledger.intrinsic_edit_axes) ? ledger.intrinsic_edit_axes.length : 0;
@@ -482,7 +524,165 @@ function getV4Fingerprint(model) {
     String(axesCount),
     preview && preview.src ? String(preview.src) : '',
     preview && preview.metric_value ? String(preview.metric_value) : '',
+    colabEntry
+      ? `${colabEntry.status || ''}:${colabEntry.latency_p50_ms ?? ''}:${colabEntry.peak_rss_mb ?? ''}:${colabEntry.verified_commit || ''}`
+      : '',
   ].join('~');
+}
+
+function formatColabLatencyMs(ms) {
+  if (!isFiniteNum(ms)) return '—';
+  if (ms < 0.001) {
+    const ns = ms * 1e6;
+    return `${ns < 10 ? ns.toFixed(1) : Math.round(ns)} ns`;
+  }
+  if (ms < 1) {
+    const us = ms * 1000;
+    const text = us < 10
+      ? us.toFixed(2).replace(/0$/, '')
+      : (us < 100 ? us.toFixed(1) : Math.round(us).toString());
+    return `${text} µs`;
+  }
+  if (ms < 1000) {
+    const text = ms < 10
+      ? ms.toFixed(2)
+      : (ms < 100 ? ms.toFixed(1) : Math.round(ms).toLocaleString('en-US'));
+    return `${text} ms`;
+  }
+  return `${(ms / 1000).toFixed(2)} s`;
+}
+
+function buildColabReceiptCard(model, lang, copy) {
+  const entry = model && model.id ? getColabEntryById(model.id) : null;
+  if (!entry) return null;
+
+  const receipt = getColabReceipt();
+  const hw = receipt && receipt.hardware ? receipt.hardware : {};
+
+  const statusText = entry.status === 'passed'
+    ? copy.colabStatusPassed
+    : (entry.status === 'partial' ? copy.colabStatusPartial : copy.colabStatusBlocked);
+  const statusCls = entry.status === 'passed'
+    ? 'ov-tag ov-colab-status--pass'
+    : 'ov-tag ov-tag--amber';
+
+  const badgeGroup = el(
+    'div',
+    { className: 'ov-colab-badges' },
+    el('span', { className: statusCls, text: statusText }),
+    entry.used_gpu === true
+      ? el('span', { className: 'ov-tag ov-tag--mono', text: copy.colabGpuBadge })
+      : null
+  );
+
+  const latText = formatColabLatencyMs(entry.latency_p50_ms);
+  const latNode = isFiniteNum(entry.cold_start_ms)
+    ? el(
+        'div',
+        { className: 'ov-colab-kv-stack tabular-nums' },
+        el('span', { text: latText }),
+        el('span', {
+          className: 'ov-ledger-sub',
+          text: `${copy.colabColdPrefix}${formatColabLatencyMs(entry.cold_start_ms)}`,
+        })
+      )
+    : latText;
+
+  const rssText = isFiniteNum(entry.peak_rss_mb) ? formatMb(entry.peak_rss_mb) : '—';
+  const commitShort = entry.verified_commit ? String(entry.verified_commit).trim().slice(0, 12) : '—';
+  const commitNode = entry.verified_commit
+    ? el('code', { className: 'ov-sha tabular-nums', text: commitShort })
+    : '—';
+
+  const zeroClean = Number(entry.runtime_tokens || 0) === 0 && entry.runtime_nn_weights === false;
+  const zeroLabel = zeroClean
+    ? (entry.deterministic === true ? `${copy.colabZeroOk} · ${copy.colabDeterministic}` : copy.colabZeroOk)
+    : copy.colabZeroWarn;
+
+  const hwParts = [hw.gpu_name || 'Tesla T4', hw.arch || 'x86_64'].filter(Boolean);
+  const hwLabel = hwParts.join(' · ');
+
+  const grid = el(
+    'div',
+    { className: 'ov-colab-grid' },
+    buildKvCell(copy.colabKvMode, entry.execution_mode || '—'),
+    buildKvCell(copy.colabKvLatency, latNode),
+    buildKvCell(copy.colabKvRss, rssText),
+    buildKvCell(copy.colabKvCommit, commitNode),
+    buildKvCell(copy.colabKvZero, zeroLabel),
+    buildKvCell(copy.colabKvHardware, hwLabel)
+  );
+
+  const metricText = lang === 'en'
+    ? (entry.key_metric_en || entry.key_metric_zh || '')
+    : (entry.key_metric_zh || entry.key_metric_en || '');
+  const metricNode = metricText
+    ? el(
+        'div',
+        { className: 'ov-colab-metric' },
+        el('span', { className: 'ov-kv-label', text: copy.colabMetricLabel }),
+        el('div', { className: 'ov-colab-metric-val', text: metricText })
+      )
+    : null;
+
+  const errText = typeof entry.error_reason === 'string' ? entry.error_reason.trim() : '';
+  const errorNode = errText
+    ? el(
+        'div',
+        { className: 'ov-notice ov-notice--amber ov-colab-error' },
+        el('span', { className: 'ov-notice-title', text: copy.colabErrorTitle }),
+        document.createTextNode(errText)
+      )
+    : null;
+
+  const reproCmd = typeof entry.repro_cmd === 'string' ? entry.repro_cmd.trim() : '';
+  let reproNode = null;
+  if (reproCmd) {
+    const copyBtn = el('button', {
+      className: 'ov-copy-btn',
+      type: 'button',
+      text: copy.copyCmd,
+      onClick: () => copyText(reproCmd, copyBtn, copy.colabReproCopied, copy.copiedShort),
+    });
+    reproNode = el(
+      'div',
+      { className: 'ov-colab-repro' },
+      el(
+        'div',
+        { className: 'ov-colab-repro-head' },
+        el('span', { className: 'ov-kv-label', text: copy.colabReproLabel }),
+        copyBtn
+      ),
+      el(
+        'div',
+        { className: 'ov-code-wrap' },
+        el(
+          'pre',
+          { className: 'ov-code-pre ov-code-pre--plain ov-colab-repro-pre' },
+          el('code', { text: reproCmd })
+        )
+      )
+    );
+  }
+
+  return el(
+    'section',
+    {
+      className: 'ov-colab-card',
+      'data-colab-status': entry.status || '',
+      'aria-label': copy.colabCardTitle,
+    },
+    el(
+      'div',
+      { className: 'ov-colab-head' },
+      el('h3', { className: 'ov-section-title ov-ledger-title', text: copy.colabCardTitle }),
+      badgeGroup
+    ),
+    grid,
+    metricNode,
+    errorNode,
+    reproNode
+  );
 }
 
 function buildPreviewBanner(model, lang, copy) {
@@ -1309,6 +1509,11 @@ function renderOverviewTab(model, lang, copy) {
       el('span', { className: 'ov-highlight-label', text: copy.highlightLabel }),
       el('span', { className: 'ov-highlight-value tabular-nums', text: highlight })
     ));
+  }
+
+  const colabCard = buildColabReceiptCard(model, lang, copy);
+  if (colabCard) {
+    frag.appendChild(colabCard);
   }
 
   const ledgerCard = buildDualLedgerCard(model, lang, copy);

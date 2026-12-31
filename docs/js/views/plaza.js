@@ -49,7 +49,8 @@ const LOCAL_COPY = {
     mission_sep: '·',
     mission_loading: '正在加载纯代码模型目录…',
     mission_verified: '项核验',
-    mission_ready: '可直接运行',
+    mission_reproduced: '真机实测',
+    mission_ready: '直接运行',
     mission_generators: '生成工具',
     mission_runnable: '可试跑',
     mission_boundaries: '查看核验红线 →',
@@ -107,7 +108,7 @@ const LOCAL_COPY = {
     tier_l2_short: '离线生成工具',
     runnable_only: '可浏览器直跑',
     verify_benchmarked_m1max: 'M1 Max 实测',
-    verify_smoke_reproduced: '冒烟复现',
+    verify_smoke_reproduced: '实测复现',
     verify_code_audited: '代码审计',
     format_python: 'Python',
     format_c_cpp: 'C / C++',
@@ -177,7 +178,8 @@ const LOCAL_COPY = {
     mission_sep: '·',
     mission_loading: 'Loading verified pure-code catalog…',
     mission_verified: 'verified',
-    mission_ready: 'ready to run',
+    mission_reproduced: 'live-tested',
+    mission_ready: 'ready',
     mission_generators: 'generators',
     mission_runnable: 'live demos',
     mission_boundaries: 'Inclusion Boundaries →',
@@ -1266,18 +1268,22 @@ function getMissionStatsText(models, lang) {
   let l1 = 0;
   let l2 = 0;
   let runnable = 0;
+  let reproduced = 0;
   for (const m of list) {
     if (!m) continue;
     if (m.tier === 'L1_artifact') l1 += 1;
     else if (m.tier === 'L2_factory') l2 += 1;
     if (m.runnable === true) runnable += 1;
+    if (m.verification_tier === 'benchmarked_m1max' || m.verification_tier === 'smoke_reproduced') {
+      reproduced += 1;
+    }
   }
   const sep = ` ${pl('mission_sep', lang)} `;
 
   return [
     `${list.length} ${pl('mission_verified', lang)}`,
+    `${reproduced} ${pl('mission_reproduced', lang)}`,
     `${l1} ${pl('mission_ready', lang)}`,
-    `${l2} ${pl('mission_generators', lang)}`,
     `${runnable} ${pl('mission_runnable', lang)}`,
   ].join(sep);
 }

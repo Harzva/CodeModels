@@ -12,6 +12,7 @@ import {
 import {
   el,
   clearNode,
+  copyText,
   safeUrl,
   clamp,
   isFiniteNum,
@@ -24,7 +25,7 @@ import {
   formatMb,
 } from '../core/dom.js';
 import { t as i18nT } from '../data/i18n.js';
-import { getReceipt, getModelById } from '../data/models.js';
+import { getReceipt, getColabReceipt, getModelById } from '../data/models.js';
 import { CROSS_DOMAIN_LEADERBOARD } from '../data/benchmarks.js';
 
 const ROI_ARENA_LIMITS = Object.freeze({
@@ -40,12 +41,13 @@ const ROI_ARENA_LIMITS = Object.freeze({
 
 const FALLBACK_COPY = {
   zh: {
-    arena_title: 'Apple M1 Max 三方实测擂台',
-    arena_lead: '对比纯代码产物、PyTorch CPU、PyTorch MPS 与云端 LLM API 的冷启动、单次延迟、隔离峰值 RSS 与质量指标。',
+    arena_title: 'M1 Max & Colab T4 实测擂台',
+    arena_lead: '对比纯代码产物、PyTorch CPU/MPS 与云端 API 在 Apple M1 Max 的实测指标，并公开 Google Colab T4 x86_64 真机多模型复现回执。',
     arena_unavailable: '未能加载实测回执数据，请检查 ./data/m1max_receipt.json。',
     arena_loading: '正在读取 M1 Max 实测回执与 64MB RSS 校准记录…',
     arena_tabs_aria: '实测赛道切换',
     arena_pybot_tab: 'PyBot 586K 探针',
+    arena_colab_tab: 'Colab T4 · x86_64 实测 ({count})',
     arena_load_roi: '导入回本测算器',
     arena_roi_loaded: '已导入当前擂台参数至回本测算器',
     arena_roi_unavailable: '当前赛道缺少可用于测算的成本参数',
@@ -56,7 +58,7 @@ const FALLBACK_COPY = {
     arena_cold_title: '冷启动 P50（ms）',
     arena_rss_title: '隔离峰值 RSS（MB）',
     arena_cost_title: '每 10,000 次调用成本',
-    arena_pure_label: 'Pure Code（L1 纯代码）',
+    arena_pure_label: 'Pure Code（纯代码）',
     arena_cpu_label: 'PyTorch CPU',
     arena_mps_label: 'PyTorch MPS',
     arena_cloud_label: 'Cloud LLM API',
@@ -104,6 +106,48 @@ const FALLBACK_COPY = {
     meta_err: '误差',
     meta_passed: '通过',
     meta_failed: '未通过',
+    meta_colab_label: 'Colab T4',
+    meta_colab_passed_tpl: '{passed}/{total} 实测通过',
+    colab_title: 'Google Colab T4 · x86_64 真机实测回执',
+    colab_desc: '在真实 Linux x86_64 + Tesla T4 环境下独立克隆、编译并执行全部 22 项核心纯代码模型与离线编译工具；环境受阻或部分通过项均如实披露。',
+    colab_passed_badge: '{passed} / {total} 实测通过',
+    colab_hw_gpu: 'GPU',
+    colab_hw_cpu: 'CPU / 内存',
+    colab_hw_os: '系统',
+    colab_hw_toolchain: '工具链',
+    colab_hw_updated: '实测时间',
+    colab_kpi_passed: '实测通过',
+    colab_kpi_partial: '部分通过',
+    colab_kpi_blocked: '环境受阻',
+    colab_kpi_zero_check: '0 Token · 0 权重校验',
+    colab_breakdown_tpl: '直接运行 {ready}/{readyTotal} · 编译工具 {comp}/{compTotal}',
+    colab_filter_aria: '按实测状态筛选',
+    colab_filter_all: '全部',
+    colab_filter_passed: '实测通过',
+    colab_filter_partial: '部分通过',
+    colab_filter_blocked: '环境受阻',
+    colab_col_model: '模型',
+    colab_col_status: '实测状态',
+    colab_col_mode: '运行环境',
+    colab_col_latency: '延迟 P50',
+    colab_col_rss: '峰值 RSS',
+    colab_col_zero: '零权零 Token',
+    colab_col_metric: '核心实测指标',
+    colab_col_repro: '复现命令',
+    colab_status_passed: '实测通过',
+    colab_status_partial: '部分通过',
+    colab_status_blocked: '环境受阻',
+    colab_cat_ready: '直接运行',
+    colab_cat_compiler: '编译工具',
+    colab_gpu_badge: 'T4 GPU',
+    colab_det_badge: '确定性',
+    colab_cold_prefix: '冷启动 ',
+    colab_zero_ok: '0T · 0W',
+    colab_zero_check_fail: '需核验',
+    colab_copy_repro: '复制',
+    colab_repro_copied: '已复制 Colab 复现命令',
+    colab_empty_filter: '当前筛选状态下暂无模型条目。',
+    copied_short: '✓ 已复制',
     lb_title: '跨领域公开榜单胜负矩阵',
     lb_lead: '按结构化算法、控制、符号公式与稠密像素/深度任务如实对照：纯代码在可显式建模领域胜出或追平，在稠密像素与深度估计上仍落后神经网络。',
     lb_legend_aria: '胜负图例',
@@ -127,12 +171,13 @@ const FALLBACK_COPY = {
     lb_summary_tpl: '{domains} 个领域 · {rows} 项榜单（纯代码胜 {wins} · 追平 {ties} · 神经网络占优 {nn}）',
   },
   en: {
-    arena_title: 'Apple M1 Max 3-Way Benchmark Arena',
-    arena_lead: 'Comparing pure-code artifacts, PyTorch CPU, PyTorch MPS, and Cloud LLM APIs on cold start, latency, isolated peak RSS, and task quality.',
+    arena_title: 'Benchmark Arena · M1 Max & Colab T4',
+    arena_lead: 'Comparing pure-code artifacts against PyTorch CPU/MPS and Cloud LLM APIs on Apple M1 Max, alongside live Google Colab T4 x86_64 verification receipts.',
     arena_unavailable: 'Could not load benchmark receipt. Check ./data/m1max_receipt.json.',
     arena_loading: 'Loading M1 Max benchmark receipt and 64MB RSS calibration…',
     arena_tabs_aria: 'Benchmark tracks',
     arena_pybot_tab: 'PyBot 586K Probe',
+    arena_colab_tab: 'Colab T4 · x86_64 ({count})',
     arena_load_roi: 'Load into ROI Calculator',
     arena_roi_loaded: 'Loaded active arena parameters into ROI calculator',
     arena_roi_unavailable: 'This track has no cost parameters to load into ROI',
@@ -143,7 +188,7 @@ const FALLBACK_COPY = {
     arena_cold_title: 'Cold Start P50 (ms)',
     arena_rss_title: 'Isolated Peak RSS (MB)',
     arena_cost_title: 'Cost per 10,000 Calls',
-    arena_pure_label: 'Pure Code (L1)',
+    arena_pure_label: 'Pure Code',
     arena_cpu_label: 'PyTorch CPU',
     arena_mps_label: 'PyTorch MPS',
     arena_cloud_label: 'Cloud LLM API',
@@ -191,6 +236,48 @@ const FALLBACK_COPY = {
     meta_err: 'err',
     meta_passed: 'passed',
     meta_failed: 'failed',
+    meta_colab_label: 'Colab T4',
+    meta_colab_passed_tpl: '{passed}/{total} passed',
+    colab_title: 'Google Colab T4 · x86_64 Live Verification Receipt',
+    colab_desc: 'Genuine clones, native builds, and execution benchmarks across 22 core pure-code models and offline compilers on Linux x86_64 + Tesla T4; partial and blocked runs are reported honestly.',
+    colab_passed_badge: '{passed} / {total} Passed',
+    colab_hw_gpu: 'GPU',
+    colab_hw_cpu: 'CPU / RAM',
+    colab_hw_os: 'OS',
+    colab_hw_toolchain: 'Toolchain',
+    colab_hw_updated: 'Verified',
+    colab_kpi_passed: 'Passed',
+    colab_kpi_partial: 'Partial',
+    colab_kpi_blocked: 'Blocked',
+    colab_kpi_zero_check: '0 Tokens · 0 Weights',
+    colab_breakdown_tpl: 'Ready {ready}/{readyTotal} · Compilers {comp}/{compTotal}',
+    colab_filter_aria: 'Filter verification rows by status',
+    colab_filter_all: 'All',
+    colab_filter_passed: 'Passed',
+    colab_filter_partial: 'Partial',
+    colab_filter_blocked: 'Blocked',
+    colab_col_model: 'Model',
+    colab_col_status: 'Status',
+    colab_col_mode: 'Runtime Mode',
+    colab_col_latency: 'P50 Latency',
+    colab_col_rss: 'Peak RSS',
+    colab_col_zero: '0 Tok / 0 W',
+    colab_col_metric: 'Key Verified Metric',
+    colab_col_repro: 'Repro Cmd',
+    colab_status_passed: 'Passed',
+    colab_status_partial: 'Partial',
+    colab_status_blocked: 'Blocked',
+    colab_cat_ready: 'Ready to Run',
+    colab_cat_compiler: 'Compiler',
+    colab_gpu_badge: 'T4 GPU',
+    colab_det_badge: 'Deterministic',
+    colab_cold_prefix: 'Cold ',
+    colab_zero_ok: '0T · 0W',
+    colab_zero_check_fail: 'Audit',
+    colab_copy_repro: 'Copy',
+    colab_repro_copied: 'Copied Colab repro command',
+    colab_empty_filter: 'No verification entries match this status filter.',
+    copied_short: '✓ Copied',
     lb_title: 'Cross-Domain Public Leaderboard Matrix',
     lb_lead: 'Honest comparison across structured algorithms, control, symbolic laws, and dense pixel/depth tasks: pure code beats or ties neural nets where structure is explicit, while still trailing on dense vision and depth.',
     lb_legend_aria: 'Verdict legend',
@@ -484,11 +571,52 @@ function normalizeLeaderboard(raw, lang) {
   return { rows: flat, domains };
 }
 
-function getTabCount(receipt) {
-  if (!receipt) return 0;
-  const arenas = Array.isArray(receipt.arenas) ? receipt.arenas : [];
-  const probes = Array.isArray(receipt.flagship_repo_probes) ? receipt.flagship_repo_probes : [];
-  return arenas.length + (probes.length > 0 ? 1 : 0);
+function formatColabLatencyMs(ms) {
+  if (!isFiniteNum(ms)) return '—';
+  if (ms < 0.001) {
+    const ns = ms * 1e6;
+    return (ns < 10 ? ns.toFixed(1) : Math.round(ns).toString()) + ' ns';
+  }
+  if (ms < 1) {
+    const us = ms * 1000;
+    const text = us < 10
+      ? us.toFixed(2).replace(/0$/, '')
+      : (us < 100 ? us.toFixed(1) : Math.round(us).toString());
+    return text + ' µs';
+  }
+  if (ms < 1000) {
+    const text = ms < 10
+      ? ms.toFixed(2)
+      : (ms < 100 ? ms.toFixed(1) : Math.round(ms).toLocaleString('en-US'));
+    return text + ' ms';
+  }
+  return (ms / 1000).toFixed(2) + ' s';
+}
+
+function formatColabTimestamp(iso) {
+  if (typeof iso !== 'string' || !iso.trim()) return '';
+  const match = iso.trim().match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+  if (match) return match[1] + ' ' + match[2] + ' UTC';
+  return iso.trim().slice(0, 16);
+}
+
+function formatVramMb(mb) {
+  if (!isFiniteNum(mb) || mb <= 0) return '';
+  if (mb >= 1024) {
+    const gb = mb / 1024;
+    return (Math.abs(gb - Math.round(gb)) < 0.05 ? Math.round(gb).toString() : gb.toFixed(1)) + ' GB';
+  }
+  return Math.round(mb) + ' MB';
+}
+
+function hasColabEntries(colabReceipt) {
+  return Boolean(colabReceipt && Array.isArray(colabReceipt.entries) && colabReceipt.entries.length > 0);
+}
+
+function getTabCount(receipt, colabReceipt) {
+  const arenas = receipt && Array.isArray(receipt.arenas) ? receipt.arenas : [];
+  const probes = receipt && Array.isArray(receipt.flagship_repo_probes) ? receipt.flagship_repo_probes : [];
+  return arenas.length + (probes.length > 0 ? 1 : 0) + (hasColabEntries(colabReceipt) ? 1 : 0);
 }
 
 /* Module-local DOM handles & lightweight render cache */
@@ -507,6 +635,7 @@ const refs = {
   lbBody: null,
 };
 let activeLbDomain = 'all';
+let activeColabFilter = 'all';
 let pendingFocusTabIdx = null;
 let lastRenderKey = '';
 
@@ -575,89 +704,109 @@ function buildBarGroup(title, items, formatter, lang) {
   return group;
 }
 
-function renderMeta(receipt, state) {
+function renderMeta(receipt, colabReceipt, state) {
   if (!refs.meta) return;
   clearNode(refs.meta);
   const lang = state.lang;
 
-  if (!receipt) {
+  if (!receipt && !hasColabEntries(colabReceipt)) {
     const msg = state.dataStatus === 'loading' ? tr('arena_loading', lang) : tr('arena_unavailable', lang);
     refs.meta.appendChild(el('span', { className: 'sec-meta-chip', text: msg }));
     return;
   }
 
-  const hw = receipt.hardware || {};
-  const cal = receipt.rss_calibration || {};
+  if (receipt) {
+    const hw = receipt.hardware || {};
+    const cal = receipt.rss_calibration || {};
 
-  const chipParts = [hw.chip, hw.arch, isFiniteNum(hw.ram_gb) ? hw.ram_gb.toFixed(0) + ' GB' : ''].filter(Boolean);
-  refs.meta.appendChild(
-    el(
-      'span',
-      { className: 'sec-meta-chip' },
-      el('span', { text: tr('meta_hardware', lang) + ': ' }),
-      el('strong', { text: chipParts.join(' · ') || '—' })
-    )
-  );
-
-  if (hw.python_stdlib) {
+    const chipParts = [hw.chip, hw.arch, isFiniteNum(hw.ram_gb) ? hw.ram_gb.toFixed(0) + ' GB' : ''].filter(Boolean);
     refs.meta.appendChild(
       el(
         'span',
         { className: 'sec-meta-chip' },
-        el('span', { text: tr('meta_stdlib', lang) + ': ' }),
-        el('strong', { className: 'tabular-nums', text: 'Python ' + hw.python_stdlib })
+        el('span', { text: tr('meta_hardware', lang) + ': ' }),
+        el('strong', { text: chipParts.join(' · ') || '—' })
       )
     );
-  }
 
-  if (hw.torch_version || hw.python_torch) {
-    const torchDesc = [hw.torch_version || '', hw.python_torch ? 'Py ' + hw.python_torch : ''].filter(Boolean).join(' · ');
-    refs.meta.appendChild(
-      el(
-        'span',
-        { className: 'sec-meta-chip' },
-        el('span', { text: tr('meta_torch', lang) + ': ' }),
-        el('strong', { className: 'tabular-nums', text: torchDesc })
-      )
-    );
-  }
-
-  refs.meta.appendChild(
-    el(
-      'span',
-      { className: 'sec-meta-chip' },
-      el('span', { text: tr('meta_mps', lang) + ': ' }),
-      el('strong', { text: tr(hw.mps_available ? 'meta_mps_on' : 'meta_mps_off', lang) })
-    )
-  );
-
-  if (isFiniteNum(cal.delta_rss_mb)) {
-    let calText = 'Δ ' + cal.delta_rss_mb.toFixed(1) + ' MB';
-    if (isFiniteNum(cal.relative_error_pct)) {
-      calText += ' (' + cal.relative_error_pct.toFixed(2) + '% ' + tr('meta_err', lang) + ')';
+    if (hw.python_stdlib) {
+      refs.meta.appendChild(
+        el(
+          'span',
+          { className: 'sec-meta-chip' },
+          el('span', { text: tr('meta_stdlib', lang) + ': ' }),
+          el('strong', { className: 'tabular-nums', text: 'Python ' + hw.python_stdlib })
+        )
+      );
     }
-    calText += ' · ' + tr(cal.passed === true ? 'meta_passed' : 'meta_failed', lang);
+
+    if (hw.torch_version || hw.python_torch) {
+      const torchDesc = [hw.torch_version || '', hw.python_torch ? 'Py ' + hw.python_torch : ''].filter(Boolean).join(' · ');
+      refs.meta.appendChild(
+        el(
+          'span',
+          { className: 'sec-meta-chip' },
+          el('span', { text: tr('meta_torch', lang) + ': ' }),
+          el('strong', { className: 'tabular-nums', text: torchDesc })
+        )
+      );
+    }
+
     refs.meta.appendChild(
       el(
         'span',
         { className: 'sec-meta-chip' },
-        el('span', { text: tr('meta_rss_cal', lang) + ': ' }),
-        el('strong', { className: 'tabular-nums', text: calText })
+        el('span', { text: tr('meta_mps', lang) + ': ' }),
+        el('strong', { text: tr(hw.mps_available ? 'meta_mps_on' : 'meta_mps_off', lang) })
+      )
+    );
+
+    if (isFiniteNum(cal.delta_rss_mb)) {
+      let calText = 'Δ ' + cal.delta_rss_mb.toFixed(1) + ' MB';
+      if (isFiniteNum(cal.relative_error_pct)) {
+        calText += ' (' + cal.relative_error_pct.toFixed(2) + '% ' + tr('meta_err', lang) + ')';
+      }
+      calText += ' · ' + tr(cal.passed === true ? 'meta_passed' : 'meta_failed', lang);
+      refs.meta.appendChild(
+        el(
+          'span',
+          { className: 'sec-meta-chip' },
+          el('span', { text: tr('meta_rss_cal', lang) + ': ' }),
+          el('strong', { className: 'tabular-nums', text: calText })
+        )
+      );
+    }
+  }
+
+  if (hasColabEntries(colabReceipt)) {
+    const sum = colabReceipt.summary || {};
+    const total = isFiniteNum(sum.target_count) ? sum.target_count : colabReceipt.entries.length;
+    const passed = isFiniteNum(sum.passed)
+      ? sum.passed
+      : colabReceipt.entries.filter((e) => e.status === 'passed').length;
+    const colabText = tr('meta_colab_passed_tpl', lang)
+      .replace('{passed}', String(passed))
+      .replace('{total}', String(total));
+    refs.meta.appendChild(
+      el(
+        'span',
+        { className: 'sec-meta-chip' },
+        el('span', { text: tr('meta_colab_label', lang) + ': ' }),
+        el('strong', { className: 'tabular-nums', text: colabText })
       )
     );
   }
 }
 
-function renderTabs(receipt, activeIdx, lang) {
+function renderTabs(receipt, colabReceipt, activeIdx, lang) {
   if (!refs.tabs) return 'arena-tab-0';
   clearNode(refs.tabs);
   refs.tabs.setAttribute('aria-label', tr('arena_tabs_aria', lang));
 
-  if (!receipt) return '';
-
-  const arenas = Array.isArray(receipt.arenas) ? receipt.arenas : [];
-  const probes = Array.isArray(receipt.flagship_repo_probes) ? receipt.flagship_repo_probes : [];
-  const totalTabs = arenas.length + (probes.length > 0 ? 1 : 0);
+  const arenas = receipt && Array.isArray(receipt.arenas) ? receipt.arenas : [];
+  const probes = receipt && Array.isArray(receipt.flagship_repo_probes) ? receipt.flagship_repo_probes : [];
+  const hasColab = hasColabEntries(colabReceipt);
+  const totalTabs = arenas.length + (probes.length > 0 ? 1 : 0) + (hasColab ? 1 : 0);
   if (totalTabs === 0) return '';
 
   const clampedIdx = activeIdx >= 0 && activeIdx < totalTabs ? activeIdx : 0;
@@ -708,6 +857,32 @@ function renderTabs(receipt, activeIdx, lang) {
           if (probeIdx === clampedIdx) return;
           pendingFocusTabIdx = probeIdx;
           setArenaTab(probeIdx);
+        },
+      })
+    );
+  }
+
+  if (hasColab) {
+    const colabIdx = arenas.length + (probes.length > 0 ? 1 : 0);
+    const colabActive = clampedIdx === colabIdx;
+    const id = 'arena-tab-colab';
+    if (colabActive) activeTabId = id;
+    const colabTotal = colabReceipt.entries.length;
+    refs.tabs.appendChild(
+      el('button', {
+        id,
+        className: 'sec-tab' + (colabActive ? ' is-active' : ''),
+        type: 'button',
+        role: 'tab',
+        'data-arena-tab': 'colab',
+        'aria-selected': colabActive ? 'true' : 'false',
+        'aria-controls': 'arena-panel',
+        tabindex: colabActive ? '0' : '-1',
+        text: tr('arena_colab_tab', lang).replace('{count}', String(colabTotal)),
+        onClick: () => {
+          if (colabIdx === clampedIdx) return;
+          pendingFocusTabIdx = colabIdx;
+          setArenaTab(colabIdx);
         },
       })
     );
@@ -841,6 +1016,384 @@ function renderProbePanel(probes, lang) {
   refs.panel.appendChild(list);
 }
 
+function renderColabPanel(colabReceipt, lang) {
+  if (!refs.panel || !hasColabEntries(colabReceipt)) return;
+
+  const entries = colabReceipt.entries;
+  const hw = colabReceipt.hardware || {};
+  const sum = colabReceipt.summary || {};
+
+  const totalCount = isFiniteNum(sum.target_count) ? sum.target_count : entries.length;
+  const passedCount = isFiniteNum(sum.passed) ? sum.passed : entries.filter((e) => e.status === 'passed').length;
+  const partialCount = isFiniteNum(sum.partial) ? sum.partial : entries.filter((e) => e.status === 'partial').length;
+  const blockedCount = isFiniteNum(sum.blocked) ? sum.blocked : entries.filter((e) => e.status === 'blocked').length;
+  const readyPassed = isFiniteNum(sum.l1_passed)
+    ? sum.l1_passed
+    : entries.filter((e) => e.tier === 'L1_artifact' && e.status === 'passed').length;
+  const readyTotal = isFiniteNum(sum.l1_total)
+    ? sum.l1_total
+    : entries.filter((e) => e.tier === 'L1_artifact').length;
+  const compPassed = isFiniteNum(sum.l2_passed)
+    ? sum.l2_passed
+    : entries.filter((e) => e.tier === 'L2_factory' && e.status === 'passed').length;
+  const compTotal = isFiniteNum(sum.l2_total)
+    ? sum.l2_total
+    : entries.filter((e) => e.tier === 'L2_factory').length;
+  const zeroCheckedCount = entries.filter(
+    (e) => Number(e.runtime_tokens || 0) === 0 && e.runtime_nn_weights === false
+  ).length;
+
+  const passedBadgeText = tr('colab_passed_badge', lang)
+    .replace('{passed}', String(passedCount))
+    .replace('{total}', String(totalCount));
+
+  refs.panel.appendChild(
+    el(
+      'div',
+      { className: 'sec-arena-summary' },
+      el(
+        'div',
+        { className: 'sec-arena-headline' },
+        el('div', { className: 'sec-arena-title', text: tr('colab_title', lang) }),
+        el('div', { className: 'sec-arena-sub', text: tr('colab_desc', lang) })
+      ),
+      el('span', { className: 'sec-speedup-badge tabular-nums', text: passedBadgeText })
+    )
+  );
+
+  // Colab Hardware & Toolchain Strip
+  const hwStrip = el('div', { className: 'sec-meta-row sec-colab-hw' });
+  const gpuParts = [
+    hw.gpu_name || '',
+    formatVramMb(hw.gpu_vram_mb),
+    hw.cuda_version ? 'CUDA ' + hw.cuda_version : '',
+  ].filter(Boolean);
+  if (gpuParts.length > 0) {
+    hwStrip.appendChild(
+      el(
+        'span',
+        { className: 'sec-meta-chip' },
+        el('span', { text: tr('colab_hw_gpu', lang) + ': ' }),
+        el('strong', { className: 'tabular-nums', text: gpuParts.join(' · ') })
+      )
+    );
+  }
+
+  const cpuParts = [
+    hw.arch || '',
+    hw.cpu_model ? String(hw.cpu_model).replace(/\s+/g, ' ').trim() : '',
+    isFiniteNum(hw.cpu_cores) ? hw.cpu_cores + ' vCPU' : '',
+    isFiniteNum(hw.ram_gb) ? hw.ram_gb.toFixed(1) + ' GB RAM' : '',
+  ].filter(Boolean);
+  if (cpuParts.length > 0) {
+    hwStrip.appendChild(
+      el(
+        'span',
+        { className: 'sec-meta-chip' },
+        el('span', { text: tr('colab_hw_cpu', lang) + ': ' }),
+        el('strong', { className: 'tabular-nums', text: cpuParts.join(' · ') })
+      )
+    );
+  }
+
+  if (hw.os) {
+    hwStrip.appendChild(
+      el(
+        'span',
+        { className: 'sec-meta-chip' },
+        el('span', { text: tr('colab_hw_os', lang) + ': ' }),
+        el('strong', { text: String(hw.os) })
+      )
+    );
+  }
+
+  const gccShort = hw.gcc_version
+    ? ((String(hw.gcc_version).match(/\b(\d+\.\d+(?:\.\d+)?)\b/) || [])[1] || String(hw.gcc_version).trim())
+    : '';
+  const nodeShort = hw.node_version ? String(hw.node_version).trim().replace(/^v/i, '') : '';
+  const toolParts = [
+    hw.python_version ? 'Python ' + String(hw.python_version).trim() : '',
+    gccShort ? 'GCC ' + gccShort : '',
+    nodeShort ? 'Node ' + nodeShort : '',
+  ].filter(Boolean);
+  if (toolParts.length > 0) {
+    hwStrip.appendChild(
+      el(
+        'span',
+        { className: 'sec-meta-chip' },
+        el('span', { text: tr('colab_hw_toolchain', lang) + ': ' }),
+        el('strong', { className: 'tabular-nums', text: toolParts.join(' · ') })
+      )
+    );
+  }
+
+  const tsText = formatColabTimestamp(colabReceipt.generated_at);
+  if (tsText) {
+    hwStrip.appendChild(
+      el(
+        'span',
+        { className: 'sec-meta-chip' },
+        el('span', { text: tr('colab_hw_updated', lang) + ': ' }),
+        el('strong', { className: 'tabular-nums', text: tsText })
+      )
+    );
+  }
+  if (hwStrip.childNodes.length > 0) {
+    refs.panel.appendChild(hwStrip);
+  }
+
+  // 4-KPI Summary Grid
+  const breakdownText = tr('colab_breakdown_tpl', lang)
+    .replace('{ready}', String(readyPassed))
+    .replace('{readyTotal}', String(readyTotal))
+    .replace('{comp}', String(compPassed))
+    .replace('{compTotal}', String(compTotal));
+
+  refs.panel.appendChild(
+    el(
+      'div',
+      { className: 'sec-probe-metrics sec-colab-kpis' },
+      el(
+        'div',
+        { className: 'sec-probe-metric' },
+        el('span', { className: 'sec-probe-metric-label', text: tr('colab_kpi_passed', lang) }),
+        el('strong', { className: 'sec-probe-metric-value tabular-nums', text: `${passedCount} / ${totalCount}` }),
+        el('span', { className: 'sec-colab-kpi-sub tabular-nums', text: breakdownText })
+      ),
+      el(
+        'div',
+        { className: 'sec-probe-metric' },
+        el('span', { className: 'sec-probe-metric-label', text: tr('colab_kpi_partial', lang) }),
+        el('strong', { className: 'sec-probe-metric-value tabular-nums', text: String(partialCount) })
+      ),
+      el(
+        'div',
+        { className: 'sec-probe-metric' },
+        el('span', { className: 'sec-probe-metric-label', text: tr('colab_kpi_blocked', lang) }),
+        el('strong', { className: 'sec-probe-metric-value tabular-nums', text: String(blockedCount) })
+      ),
+      el(
+        'div',
+        { className: 'sec-probe-metric' },
+        el('span', { className: 'sec-probe-metric-label', text: tr('colab_kpi_zero_check', lang) }),
+        el('strong', { className: 'sec-probe-metric-value tabular-nums', text: `${zeroCheckedCount} / ${totalCount}` })
+      )
+    )
+  );
+
+  // Status Filter Bar (borderless .sec-tab buttons)
+  if (
+    activeColabFilter !== 'all' &&
+    activeColabFilter !== 'passed' &&
+    activeColabFilter !== 'partial' &&
+    activeColabFilter !== 'blocked'
+  ) {
+    activeColabFilter = 'all';
+  }
+  const filterItems = [
+    { id: 'all', label: tr('colab_filter_all', lang), count: entries.length },
+    { id: 'passed', label: tr('colab_filter_passed', lang), count: passedCount },
+    { id: 'partial', label: tr('colab_filter_partial', lang), count: partialCount },
+    { id: 'blocked', label: tr('colab_filter_blocked', lang), count: blockedCount },
+  ];
+  const filterBar = el('div', {
+    className: 'sec-lb-filters sec-colab-filters',
+    role: 'group',
+    'aria-label': tr('colab_filter_aria', lang),
+  });
+  for (const fi of filterItems) {
+    const isActive = activeColabFilter === fi.id;
+    filterBar.appendChild(
+      el('button', {
+        className: 'sec-tab' + (isActive ? ' is-active' : ''),
+        type: 'button',
+        'data-colab-filter': fi.id,
+        'aria-pressed': isActive ? 'true' : 'false',
+        text: `${fi.label} (${fi.count})`,
+        onClick: () => {
+          if (activeColabFilter === fi.id) return;
+          activeColabFilter = fi.id;
+          lastRenderKey = '';
+          updateArena(getState());
+        },
+      })
+    );
+  }
+  refs.panel.appendChild(filterBar);
+
+  // Filterable Table of all 22 models
+  const visibleEntries = activeColabFilter === 'all'
+    ? entries
+    : entries.filter((e) => e.status === activeColabFilter);
+
+  if (visibleEntries.length === 0) {
+    refs.panel.appendChild(el('p', { className: 'sec-fallback', text: tr('colab_empty_filter', lang) }));
+    return;
+  }
+
+  const tbody = el('tbody');
+  for (const entry of visibleEntries) {
+    const modelObj = getModelById(entry.id);
+    const displayName = (modelObj && modelObj.name) || entry.id;
+    const catLabel = entry.tier === 'L2_factory'
+      ? tr('colab_cat_compiler', lang)
+      : tr('colab_cat_ready', lang);
+    const shortSha = entry.verified_commit ? String(entry.verified_commit).slice(0, 8) : '';
+
+    const modelBtn = el('button', {
+      className: 'sec-model-link',
+      type: 'button',
+      'aria-label': tr('lb_open_model_aria', lang) + displayName,
+      text: displayName,
+      onClick: () => openModelDrawer(entry.id, 'overview', modelBtn),
+    });
+
+    const metaParts = [entry.repo_full_name || '', shortSha, catLabel].filter(Boolean);
+    const modelCell = el(
+      'td',
+      null,
+      modelBtn,
+      metaParts.length > 0
+        ? el('div', { className: 'sec-colab-sub tabular-nums', text: metaParts.join(' · ') })
+        : null
+    );
+
+    const statusKey = entry.status === 'passed'
+      ? 'colab_status_passed'
+      : (entry.status === 'partial' ? 'colab_status_partial' : 'colab_status_blocked');
+    const statusCls = entry.status === 'passed'
+      ? 'sec-badge sec-badge-ink'
+      : 'sec-badge sec-badge-amber';
+
+    const statusCell = el(
+      'td',
+      null,
+      el(
+        'div',
+        { className: 'sec-colab-badges' },
+        el('span', { className: statusCls, text: tr(statusKey, lang) }),
+        entry.used_gpu === true
+          ? el('span', { className: 'sec-badge sec-badge-slate', text: tr('colab_gpu_badge', lang) })
+          : null
+      )
+    );
+
+    const modeCell = el(
+      'td',
+      null,
+      el('div', { className: 'sec-colab-mode', text: entry.execution_mode || '—' }),
+      entry.deterministic === true
+        ? el('div', { className: 'sec-colab-sub', text: tr('colab_det_badge', lang) })
+        : null
+    );
+
+    const latCell = el(
+      'td',
+      { className: 'tabular-nums' },
+      el('div', { text: formatColabLatencyMs(entry.latency_p50_ms) }),
+      isFiniteNum(entry.cold_start_ms)
+        ? el('div', {
+            className: 'sec-colab-sub tabular-nums',
+            text: tr('colab_cold_prefix', lang) + formatColabLatencyMs(entry.cold_start_ms),
+          })
+        : null
+    );
+
+    const rssCell = el('td', {
+      className: 'tabular-nums',
+      text: isFiniteNum(entry.peak_rss_mb) ? formatMb(entry.peak_rss_mb) : '—',
+    });
+
+    const isZeroClean = Number(entry.runtime_tokens || 0) === 0 && entry.runtime_nn_weights === false;
+    const zeroCell = el(
+      'td',
+      null,
+      el('span', {
+        className: 'sec-badge ' + (isZeroClean ? 'sec-badge-slate' : 'sec-badge-amber'),
+        text: isZeroClean ? tr('colab_zero_ok', lang) : tr('colab_zero_check_fail', lang),
+      })
+    );
+
+    const metricText = lang === 'en'
+      ? (entry.key_metric_en || entry.key_metric_zh || '—')
+      : (entry.key_metric_zh || entry.key_metric_en || '—');
+    const metricCell = el(
+      'td',
+      null,
+      el('div', { className: 'sec-colab-metric', text: metricText }),
+      entry.error_reason
+        ? el('div', { className: 'sec-colab-err', text: String(entry.error_reason) })
+        : null
+    );
+
+    const reproCmd = typeof entry.repro_cmd === 'string' ? entry.repro_cmd.trim() : '';
+    let reproCell;
+    if (reproCmd) {
+      const copyBtn = el('button', {
+        className: 'sec-btn-ghost sec-colab-copy',
+        type: 'button',
+        text: tr('colab_copy_repro', lang),
+        onClick: () => copyText(reproCmd, copyBtn, tr('colab_repro_copied', lang), tr('copied_short', lang)),
+      });
+      reproCell = el(
+        'td',
+        null,
+        el(
+          'div',
+          { className: 'sec-colab-repro' },
+          el('code', { className: 'sec-colab-cmd', title: reproCmd, text: reproCmd }),
+          copyBtn
+        )
+      );
+    } else {
+      reproCell = el('td', { text: '—' });
+    }
+
+    tbody.appendChild(
+      el(
+        'tr',
+        { 'data-colab-id': entry.id, 'data-colab-status': entry.status || '' },
+        modelCell,
+        statusCell,
+        modeCell,
+        latCell,
+        rssCell,
+        zeroCell,
+        metricCell,
+        reproCell
+      )
+    );
+  }
+
+  refs.panel.appendChild(
+    el(
+      'div',
+      { className: 'sec-table-scroll' },
+      el(
+        'table',
+        { className: 'sec-table sec-colab-table' },
+        el(
+          'thead',
+          null,
+          el(
+            'tr',
+            null,
+            el('th', { scope: 'col', text: tr('colab_col_model', lang) }),
+            el('th', { scope: 'col', text: tr('colab_col_status', lang) }),
+            el('th', { scope: 'col', text: tr('colab_col_mode', lang) }),
+            el('th', { scope: 'col', text: tr('colab_col_latency', lang) }),
+            el('th', { scope: 'col', text: tr('colab_col_rss', lang) }),
+            el('th', { scope: 'col', text: tr('colab_col_zero', lang) }),
+            el('th', { scope: 'col', text: tr('colab_col_metric', lang) }),
+            el('th', { scope: 'col', text: tr('colab_col_repro', lang) })
+          )
+        ),
+        tbody
+      )
+    )
+  );
+}
+
 function latTriple(obj) {
   if (!obj) return '—';
   const p50 = formatLatencyUs(obj.latency_p50_us);
@@ -849,7 +1402,7 @@ function latTriple(obj) {
   return p50 + ' / ' + p95 + ' / ' + p99;
 }
 
-function renderArenaPanel(receipt, activeIdx, activeTabId, state) {
+function renderArenaPanel(receipt, colabReceipt, activeIdx, activeTabId, state) {
   if (!refs.panel) return;
   clearNode(refs.panel);
   if (activeTabId) {
@@ -859,7 +1412,12 @@ function renderArenaPanel(receipt, activeIdx, activeTabId, state) {
   }
 
   const lang = state.lang;
-  if (!receipt) {
+  const arenas = receipt && Array.isArray(receipt.arenas) ? receipt.arenas : [];
+  const probes = receipt && Array.isArray(receipt.flagship_repo_probes) ? receipt.flagship_repo_probes : [];
+  const hasColab = hasColabEntries(colabReceipt);
+  const totalTabs = arenas.length + (probes.length > 0 ? 1 : 0) + (hasColab ? 1 : 0);
+
+  if (totalTabs === 0) {
     refs.panel.appendChild(
       el('p', {
         className: 'sec-fallback',
@@ -869,16 +1427,15 @@ function renderArenaPanel(receipt, activeIdx, activeTabId, state) {
     return;
   }
 
-  const arenas = Array.isArray(receipt.arenas) ? receipt.arenas : [];
-  const probes = Array.isArray(receipt.flagship_repo_probes) ? receipt.flagship_repo_probes : [];
-  const totalTabs = arenas.length + (probes.length > 0 ? 1 : 0);
-  if (totalTabs === 0) {
-    refs.panel.appendChild(el('p', { className: 'sec-fallback', text: tr('arena_unavailable', lang) }));
+  const clampedIdx = activeIdx >= 0 && activeIdx < totalTabs ? activeIdx : 0;
+  const probeIdx = probes.length > 0 ? arenas.length : -1;
+  const colabIdx = hasColab ? arenas.length + (probes.length > 0 ? 1 : 0) : -1;
+
+  if (hasColab && clampedIdx === colabIdx) {
+    renderColabPanel(colabReceipt, lang);
     return;
   }
-
-  const clampedIdx = activeIdx >= 0 && activeIdx < totalTabs ? activeIdx : 0;
-  if (clampedIdx >= arenas.length && probes.length > 0) {
+  if (probes.length > 0 && clampedIdx === probeIdx) {
     renderProbePanel(probes, lang);
     return;
   }
@@ -1268,7 +1825,8 @@ function renderLeaderboard(lang) {
 
 function handleTabKeydown(e) {
   const receipt = getReceipt();
-  const total = getTabCount(receipt);
+  const colabReceipt = getColabReceipt();
+  const total = getTabCount(receipt, colabReceipt);
   if (total === 0) return;
 
   const current = getState().arenaTab;
@@ -1355,6 +1913,7 @@ export function updateArena(state) {
   const st = state || getState();
   const lang = st.lang === 'en' ? 'en' : 'zh';
   const receipt = getReceipt();
+  const colabReceipt = getColabReceipt();
   const lbLen = Array.isArray(CROSS_DOMAIN_LEADERBOARD)
     ? CROSS_DOMAIN_LEADERBOARD.length
     : (CROSS_DOMAIN_LEADERBOARD && typeof CROSS_DOMAIN_LEADERBOARD === 'object' ? 1 : 0);
@@ -1364,8 +1923,10 @@ export function updateArena(state) {
     st.dataStatus || '',
     st.arenaTab,
     receipt ? (receipt.receipt_sha256 || 'ok') : 'none',
+    colabReceipt ? (colabReceipt.generated_at || String(colabReceipt.entries.length)) : 'none',
     lbLen,
     activeLbDomain,
+    activeColabFilter,
   ].join('|');
 
   if (renderKey === lastRenderKey && pendingFocusTabIdx === null) {
@@ -1375,8 +1936,8 @@ export function updateArena(state) {
 
   refs.heading.textContent = tr('arena_title', lang);
   refs.subtitle.textContent = tr('arena_lead', lang);
-  renderMeta(receipt, st);
-  const activeTabId = renderTabs(receipt, st.arenaTab, lang);
-  renderArenaPanel(receipt, st.arenaTab, activeTabId, st);
+  renderMeta(receipt, colabReceipt, st);
+  const activeTabId = renderTabs(receipt, colabReceipt, st.arenaTab, lang);
+  renderArenaPanel(receipt, colabReceipt, st.arenaTab, activeTabId, st);
   renderLeaderboard(lang);
 }

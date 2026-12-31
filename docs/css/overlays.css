@@ -1137,6 +1137,103 @@
   overflow-wrap: anywhere;
 }
 
+/* Colab T4 x86_64 Verification Telemetry Card (.ov-colab-*) */
+.ov-colab-card {
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ov-colab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-hairline);
+  background: var(--bg-surface);
+  min-width: 0;
+}
+
+.ov-colab-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ov-colab-status--pass {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-weight: 600;
+}
+
+.ov-colab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line-hairline);
+  min-width: 0;
+}
+
+.ov-colab-kv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ov-colab-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line-hairline);
+  background: var(--bg-surface);
+  min-width: 0;
+}
+
+.ov-colab-metric-val {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-heading);
+  overflow-wrap: anywhere;
+}
+
+.ov-colab-error {
+  margin: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line-hairline);
+}
+
+.ov-colab-repro {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line-hairline);
+  background: var(--bg-code);
+  min-width: 0;
+}
+
+.ov-colab-repro-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px 5px 12px;
+  border-bottom: 1px solid var(--line-hairline);
+  background: var(--bg-surface);
+}
+
+.ov-colab-repro-pre {
+  padding: 8px 12px;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
 /* Tab 2: Code & Repro */
 .ov-code-card,
 .ov-preview {
@@ -1872,7 +1969,8 @@
 }
 
 @media (max-width: 520px) {
-  .ov-telemetry-grid {
+  .ov-telemetry-grid,
+  .ov-colab-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1937,7 +2035,8 @@
     font-size: 16px;
   }
 
-  .ov-telemetry-grid {
+  .ov-telemetry-grid,
+  .ov-colab-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1985,6 +2084,8 @@
   .ov-preview-frame,
   .ov-ledger-card,
   .ov-ledger-grid,
+  .ov-colab-card,
+  .ov-colab-grid,
   .ov-dlr-bar,
   .ov-v4-badge--pillar,
   .ov-v4-badge--factory,
@@ -1996,11 +2097,15 @@
     border: 1px solid CanvasText;
   }
 
-  .ov-ledger-head {
+  .ov-ledger-head,
+  .ov-colab-head,
+  .ov-colab-repro-head {
     border-bottom: 1px solid CanvasText;
   }
 
-  .ov-ledger-foot {
+  .ov-ledger-foot,
+  .ov-colab-metric,
+  .ov-colab-repro {
     border-top: 1px solid CanvasText;
   }
 

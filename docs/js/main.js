@@ -45,13 +45,13 @@ const SHELL_COPY = Object.freeze({
     repoFooter: 'GitHub 仓库',
     nav: Object.freeze({
       plaza: '模型广场',
-      arena: 'M1 Max 实测',
+      arena: '实测擂台',
       roi: '回本测算',
       firewall: '核验红线',
     }),
     footerNav: Object.freeze({
       plaza: '模型广场',
-      arena: 'M1 Max 实测',
+      arena: '实测擂台',
       firewall: '核验红线',
     }),
     mockBadge: '预览数据',
