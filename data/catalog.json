@@ -48,14 +48,16 @@
         "audit_ref": "https://github.com/huggingface/pybot/blob/7d63c7fbebb44c7e466e5c8b5c1f341ab767929e/pybot.py"
       },
       "preview": {
-        "kind": "metric-flow",
-        "src": "",
-        "alt": "PyBot pure-stdlib multi-module chatbot flow",
+        "kind": "thumb",
+        "src": "./assets/thumbs/pybot.webp",
+        "alt": "HuggingFaceTB/pybot official monochrome code-wall banner: No Weights, No Training, Just Rules",
         "caption_zh": "528 个纯标准库 Python 模块实现零权重对话",
         "caption_en": "528 pure-stdlib modules: 0-weight dialogue",
         "snippet": "prompt -> 528 stdlib rules -> reply",
         "metric_label": "RSS",
-        "metric_value": "167.3 MB"
+        "metric_value": "167.3 MB",
+        "credit_zh": "HuggingFaceTB/pybot 官方纯代码规则墙视觉图 (Apache-2.0)",
+        "credit_en": "Official code-wall banner from HuggingFaceTB/pybot (Apache-2.0)"
       }
     },
     {
@@ -274,14 +276,16 @@
         "audit_ref": "https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/bin_packing/bin_packing.ipynb"
       },
       "preview": {
-        "kind": "metric-flow",
-        "src": "",
-        "alt": "FunSearch Weibull bin-packing priority heuristic flow",
+        "kind": "thumb",
+        "src": "./assets/thumbs/funsearch.webp",
+        "alt": "FunSearch live 0-token bin-packing browser canvas comparing pure code vs First-Fit and Best-Fit",
         "caption_zh": "Nature 2023 在线装箱启发式（M1 Max 0.26µs）",
         "caption_en": "Nature 2023 online bin-packing heuristic",
         "snippet": "score = 1000-gap if gap<=1 else -|g-45|",
         "metric_label": "M1 P50",
-        "metric_value": "0.26 µs"
+        "metric_value": "0.26 µs",
+        "credit_zh": "站内 0-Token 浏览器试跑台实渲快照 (bin-packing.js · 0 权重)",
+        "credit_en": "Live in-browser 0-token playground capture (bin-packing.js · 0 weights)"
       }
     },
     {
@@ -328,14 +332,16 @@
         "audit_ref": "https://github.com/google-deepmind/alphadev/blob/709dfb1b36f8efa6134145f0563bfb4cb3f8f923/sort_functions_test.cc"
       },
       "preview": {
-        "kind": "metric-flow",
-        "src": "",
-        "alt": "AlphaDev branchless x86-64 Sort3 network flow",
+        "kind": "thumb",
+        "src": "./assets/thumbs/alphadev.webp",
+        "alt": "AlphaDev live 0-token branchless Sort-4 comparator network visualization",
         "caption_zh": "无分支 x86-64 汇编排序网络（Sort3 仅 17 条指令）",
         "caption_en": "Branchless x86-64 sort network (17 instr)",
         "snippet": "cmov_swap(a,c); cmov_swap(a,b); swap(b,c)",
         "metric_label": "Sort3",
-        "metric_value": "17 instr"
+        "metric_value": "17 instr",
+        "credit_zh": "站内 0-Token 浏览器试跑台实渲快照 (alphadev-sort.js · 0 权重)",
+        "credit_en": "Live in-browser 0-token playground capture (alphadev-sort.js · 0 weights)"
       }
     },
     {
@@ -543,13 +549,15 @@
       },
       "preview": {
         "kind": "thumb",
-        "src": "./assets/thumbs/pi-prl.svg",
-        "alt": "CartPole inverted pendulum schematic with velocity vector",
+        "src": "./assets/thumbs/pi-prl.webp",
+        "alt": "PI-PRL live 0-token CartPole inverted pendulum controller browser canvas",
         "caption_zh": "无预言机连续控制符号策略（M1 Max 0.32µs）",
         "caption_en": "Oracle-free symbolic control policy (0.32µs M1 Max)",
         "snippet": "",
         "metric_label": "P50",
-        "metric_value": "0.32 µs"
+        "metric_value": "0.32 µs",
+        "credit_zh": "站内 0-Token 浏览器试跑台实渲快照 (cartpole.js · 0 权重)",
+        "credit_en": "Live in-browser 0-token playground capture (cartpole.js · 0 weights)"
       }
     },
     {
@@ -596,14 +604,16 @@
         "audit_ref": "https://github.com/csinva/imodels/blob/9486bdd56c426d2db5ff58092384d0da91afb334/imodels/rule_list/greedy_rule_list.py"
       },
       "preview": {
-        "kind": "metric-flow",
-        "src": "",
-        "alt": "imodels concise greedy rule list classification flow",
+        "kind": "thumb",
+        "src": "./assets/thumbs/imodels.webp",
+        "alt": "imodels official Rule Set, Rule List, and Rule Tree interpretable white-box diagram",
         "caption_zh": "兼容 sklearn 的浅层规则表与 FIGS 可解释模型",
         "caption_en": "Concise sklearn rule lists & FIGS trees",
         "snippet": "if c0: y=1 elif c1: y=0 else: y=p",
         "metric_label": "Format",
-        "metric_value": "Rule List"
+        "metric_value": "Rule List",
+        "credit_zh": "imodels 官方 Rule Set / Rule List / Rule Tree 原理图 (MIT)",
+        "credit_en": "Official Rule Set / Rule List / Rule Tree diagram from imodels (MIT)"
       }
     },
     {
@@ -705,14 +715,16 @@
         "audit_ref": "https://github.com/interpretml/interpret/blob/973ce933b16a6d5a87e731f11d4d0d7b8e273a7c/python/interpret-core/interpret/glassbox/_ebm.py"
       },
       "preview": {
-        "kind": "metric-flow",
-        "src": "",
-        "alt": "InterpretML EBM additive bin-score table flow",
+        "kind": "thumb",
+        "src": "./assets/thumbs/interpretml-interpret.webp",
+        "alt": "InterpretML official Explainable Boosting Machine (EBM) Age shape function and density chart",
         "caption_zh": "白盒可解释提升机（EBM）加性分箱查表推理",
         "caption_en": "EBM additive 1D/2D bin-score table sum",
         "snippet": "y = b + sum_i f_i(bin(x_i))",
         "metric_label": "Stars",
-        "metric_value": "7,015"
+        "metric_value": "7,015",
+        "credit_zh": "InterpretML 官方 EBM 分箱白盒特征响应图 (MIT)",
+        "credit_en": "Official EBM white-box shape function chart from InterpretML (MIT)"
       }
     },
     {
@@ -757,14 +769,16 @@
         "audit_ref": "https://github.com/algorithmicsuperintelligence/openevolve/blob/e01390d5de247f74ad12d83c147a063e5819f632/openevolve/controller.py"
       },
       "preview": {
-        "kind": "metric-flow",
-        "src": "",
-        "alt": "OpenEvolve MAP-Elites offline evolution flow",
+        "kind": "thumb",
+        "src": "./assets/thumbs/openevolve.webp",
+        "alt": "OpenEvolve official evolved Circle Packing n=26 geometric solution diagram",
         "caption_zh": "开源 AlphaEvolve MAP-Elites 多语言进化工厂",
         "caption_en": "Open AlphaEvolve MAP-Elites code factory",
         "snippet": "seed -> mutate -> eval -> archive -> best",
         "metric_label": "Stars",
-        "metric_value": "8,148"
+        "metric_value": "8,148",
+        "credit_zh": "OpenEvolve 官方 Circle Packing n=26 进化结果图 (Apache-2.0)",
+        "credit_en": "Official Circle Packing n=26 evolved diagram from OpenEvolve (Apache-2.0)"
       }
     },
     {
@@ -1337,14 +1351,16 @@
         "audit_ref": "https://github.com/astroautomata/PySR/blob/a306393b1888d72fefab6c44b8ba3246a7c8fa67/pysr/export.py"
       },
       "preview": {
-        "kind": "equation",
-        "src": "",
-        "alt": "PySR closed-form symbolic regression law preview",
+        "kind": "thumb",
+        "src": "./assets/thumbs/pysr.webp",
+        "alt": "PySR live 0-token Feynman closed-form harmonic wave and phasor diagram",
         "caption_zh": "多群进化符号回归导出闭式 SymPy/NumPy 方程",
         "caption_en": "Multi-pop evolutionary symbolic regression to SymPy",
         "snippet": "sqrt(x1^2 + x2^2 + 2*x1*x2*cos(t1-t2))",
         "metric_label": "M1 P50",
-        "metric_value": "0.48 µs"
+        "metric_value": "0.48 µs",
+        "credit_zh": "站内 0-Token 浏览器试跑台实渲快照 (feynman.js · 0 权重)",
+        "credit_en": "Live in-browser 0-token playground capture (feynman.js · 0 weights)"
       }
     },
     {
@@ -1706,14 +1722,16 @@
         "audit_ref": "https://github.com/haotang1995/WorldCoder/blob/9d9fc8d55b7537e2cc1e667a13185a0f2c9d9404/worldcoder/agent/agent.py"
       },
       "preview": {
-        "kind": "memory-pipe",
-        "src": "",
-        "alt": "WorldCoder transition trace to Python world model pipeline",
+        "kind": "thumb",
+        "src": "./assets/thumbs/worldcoder.webp",
+        "alt": "WorldCoder live 5x5 BFS trajectory-to-reflex compiler and token ledger capture",
         "caption_zh": "交互轨迹编译为可执行 Python 世界模型 + MCTS",
         "caption_en": "Traces compiled to Python world model + MCTS",
         "snippet": "tau -> synthesize(T, R) -> act(MCTS)",
         "metric_label": "Frozen",
-        "metric_value": "0 Token"
+        "metric_value": "0 Token",
+        "credit_zh": "站内 0-Token 浏览器试跑台实渲快照 (memory-reflex.js · 0 权重)",
+        "credit_en": "Live in-browser 0-token playground capture (memory-reflex.js · 0 weights)"
       }
     },
     {
@@ -1812,14 +1830,16 @@
         "audit_ref": "https://github.com/mirkokiefer/autocompile/blob/b168d6760213b489e2fb2f5571f5d4e6d648dee8/rules/mine_patterns.lp"
       },
       "preview": {
-        "kind": "memory-pipe",
-        "src": "",
-        "alt": "autocompile ASP Clingo trace mining pipeline",
+        "kind": "thumb",
+        "src": "./assets/thumbs/autocompile.webp",
+        "alt": "AutoCompile official compiled robotic tabletop task scene render",
         "caption_zh": "ASP/Clingo 纯符号挖掘轨迹并行组与确定性规格",
         "caption_en": "Clingo ASP mines traces into deterministic specs",
         "snippet": "traces.lp -> clingo -> job_spec.json",
         "metric_label": "Miner",
-        "metric_value": "0 LLM"
+        "metric_value": "0 LLM",
+        "credit_zh": "AutoCompile 官方 LeRobot 任务编译场景实拍图 (MIT)",
+        "credit_en": "Official compiled tabletop task render from AutoCompile (MIT)"
       }
     },
     {
@@ -1871,13 +1891,15 @@
       },
       "preview": {
         "kind": "thumb",
-        "src": "./assets/thumbs/dlib-face-trees.svg",
-        "alt": "68-point facial landmark constellation and regression tree inset",
+        "src": "./assets/thumbs/dlib-face-trees.webp",
+        "alt": "68-point parametric face geometry and shallow explicit rule tree live browser capture",
         "caption_zh": "HOG 积分图与 68 点像素差回归树集成",
         "caption_en": "HOG detector + 68-pt shallow regression tree ensemble",
         "snippet": "",
         "metric_label": "Latency",
-        "metric_value": "~1ms CPU"
+        "metric_value": "~1ms CPU",
+        "credit_zh": "站内 0-Token 浏览器试跑台实渲快照 (explicit-rules.js · 0 权重)",
+        "credit_en": "Live in-browser 0-token playground capture (explicit-rules.js · 0 weights)"
       }
     },
     {
@@ -1982,13 +2004,15 @@
       },
       "preview": {
         "kind": "thumb",
-        "src": "./assets/thumbs/pictor-visual-program.svg",
-        "alt": "Split code lines to geometric portrait canvas illustration",
+        "src": "./assets/thumbs/pictor-visual-program.webp",
+        "alt": "Pictor official pure JS/Canvas synthesized four-scene vector visual programs",
         "caption_zh": "离线 VLM 将提示词编译为独立 JS/Canvas/SVG 程序",
         "caption_en": "Offline VLM compiles prompts into JS/Canvas/SVG code",
         "snippet": "",
         "metric_label": "Runtime",
-        "metric_value": "0 Decoder"
+        "metric_value": "0 Decoder",
+        "credit_zh": "Pictor 官方纯 JS/Canvas 视觉程序渲染样例 (Apache-2.0)",
+        "credit_en": "Official pure JS/Canvas visual program samples from Pictor (Apache-2.0)"
       }
     },
     {
@@ -2097,13 +2121,15 @@
       },
       "preview": {
         "kind": "thumb",
-        "src": "./assets/thumbs/nobody-webgpu.svg",
-        "alt": "Parametric WebGPU human face wireframe and subsurface schematic",
+        "src": "./assets/thumbs/nobody-webgpu.webp",
+        "alt": "EddizEge/nobody official WebGPU real-time pure-code human render across ages 8, 24, 58, and 90",
         "caption_zh": "165K 顶点网格 + 51,855 个 480Hz 软组织单元与实测先验表",
         "caption_en": "165K-vertex mesh, 51,855 480Hz units & measured priors",
         "snippet": "",
         "metric_label": "DLR",
-        "metric_value": "0.33 · 3.3MB"
+        "metric_value": "0.33 · 3.3MB",
+        "credit_zh": "EddizEge/nobody 官方 WebGPU 实渲染图 (MIT · docs/ages.jpg)",
+        "credit_en": "Official WebGPU render from EddizEge/nobody (MIT · docs/ages.jpg)"
       }
     },
     {
@@ -2152,13 +2178,15 @@
       },
       "preview": {
         "kind": "thumb",
-        "src": "./assets/thumbs/photoskin-skill.svg",
-        "alt": "Offline photo-to-WGSL procedural skin material split diagram",
+        "src": "./assets/thumbs/photoskin-skill.webp",
+        "alt": "EddizEge/photoskin official procedural WebGPU burning and frosted oak shield shader render",
         "caption_zh": "参考图离线拆解为程序化 WGSL 法线/反照率/毛孔层",
         "caption_en": "Photo decomposed offline into procedural WGSL skin layers",
         "snippet": "",
         "metric_label": "Output",
-        "metric_value": "WGSL"
+        "metric_value": "WGSL",
+        "credit_zh": "EddizEge/photoskin 官方程序化着色器实渲染图 (MIT · docs/shield.jpg)",
+        "credit_en": "Official procedural shader render from EddizEge/photoskin (MIT · docs/shield.jpg)"
       }
     },
     {
@@ -2212,13 +2240,15 @@
       },
       "preview": {
         "kind": "thumb",
-        "src": "./assets/thumbs/mote-living-planet.svg",
-        "alt": "Procedural WebGL living planet sphere with terminator arc",
+        "src": "./assets/thumbs/mote-living-planet.webp",
+        "alt": "EddizEge/mote official WebGL2 procedural living planet meteor impact render",
         "caption_zh": "纯代码生成的行星地形、大气散射与晨昏光照",
         "caption_en": "Pure-code terrain, atmosphere scatter & solar terminator",
         "snippet": "",
         "metric_label": "Runtime",
-        "metric_value": "0W WebGL"
+        "metric_value": "0W WebGL",
+        "credit_zh": "EddizEge/mote 官方 WebGL2 活体星球实渲染图 (MIT · docs/impact.jpg)",
+        "credit_en": "Official WebGL2 living-planet render from EddizEge/mote (MIT · docs/impact.jpg)"
       }
     },
     {
@@ -2272,13 +2302,15 @@
       },
       "preview": {
         "kind": "thumb",
-        "src": "./assets/thumbs/let-me-paper-world.svg",
-        "alt": "Layered procedural origami paper diorama strata diagram",
+        "src": "./assets/thumbs/let-me-paper-world.webp",
+        "alt": "EddizEge/let-me official WebGL2 procedural paper planet under warm desk lamp",
         "caption_zh": "纯代码分层折纸微缩场景与材质肌理",
         "caption_en": "Pure-code layered folded-paper diorama & grain",
         "snippet": "",
         "metric_label": "Runtime",
-        "metric_value": "0W WebGL"
+        "metric_value": "0W WebGL",
+        "credit_zh": "EddizEge/let-me 官方 WebGL2 纸艺星球实渲染图 (MIT · docs/let-me.jpg)",
+        "credit_en": "Official WebGL2 paper-world render from EddizEge/let-me (MIT · docs/let-me.jpg)"
       }
     },
     {

@@ -955,12 +955,16 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  max-height: 142px;
+  max-height: 196px;
   flex: 0 0 auto;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--line-hairline);
   overflow: hidden;
   min-width: 0;
+}
+
+.plaza-card-preview[data-thumb-format="webp"] {
+  background: var(--bg-page);
 }
 
 .plaza-thumb-img {
@@ -989,7 +993,7 @@
   right: 5px;
   max-width: calc(100% - 10px);
   padding: 1px 5px;
-  border: 1px solid var(--line-subtle);
+  border: 0;
   box-shadow: none;
   border-radius: var(--radius-xs);
   background: var(--bg-elevated);

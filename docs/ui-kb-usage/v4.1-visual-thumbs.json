@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "iteration": "v4.1-visual-thumbs",
+  "scope": "Upgrade CodeModels v4 Model Plaza thumbnails from placeholder wireframe SVGs to 16 locally hosted 640x360 (16:9) real WebP visuals (10 verified MIT/Apache-2.0 official repository renders + 6 live Chromium captures of the in-browser 0-Token Playgrounds) totaling 267.8 KB, backed by a SHA-256 and license-verified MANIFEST.json in audit_purity.py, unobstructed photo framing on Plaza cards, full 16:9 preview + source attribution in Model Card Drawer, and compact 16:9 thumbnails in Compare Modal headers.",
+  "problem_evidence": [
+    "Visual inspection of v4 screenshots (v4_catalog_1440_light.png) showed high-impact visual pure-code models (EddizEge/nobody, PhotoSkin, Mote, Let Me, Pictor) displaying synthetic wireframe SVGs instead of their authentic MIT/Apache-2.0 pure-code renders, and the live 0-Token Playgrounds (FunSearch, PI-PRL, PySR, AlphaDev, dlib 68-pt, WorldCoder) lacked real visual snapshots on Plaza cards.",
+    "The initial v4 card preview cap (max-height: 142px) clipped 16:9 photographic faces and diagrams at 1440px width, while top-right .plaza-preview-corner badges duplicated the ledger badge already shown beneath the title and triggered 27 minimal_ui nestedFrames advisories due to a 1px border inside bordered cards.",
+    "Setting loading='lazy' on below-the-fold cards caused 10-17 images to stay unloaded during zero-scroll strict verification; switching to eager + decoding='async' with fetchpriority='high' on the first 3 cards achieved 23/23 complete && naturalWidth > 0 immediately while keeping the entire thumbs/ directory at 307.4 KB (well under the 1.5 MB budget)."
+  ],
+  "components": [
+    {
+      "library": "Other",
+      "component": "Two-Tier Real Local WebP Thumbnail System + Cryptographic MANIFEST Purity Gate",
+      "source": "docs/assets/thumbs/MANIFEST.json + scripts/audit_purity.py",
+      "version": "4.1",
+      "mode": "adapted",
+      "mechanism": "10 Tier-A permissive MIT/Apache-2.0 official renders (Nobody 8/24/58/90, PhotoSkin oak shield, Mote impact, Let Me paper world, Pictor 4 scenes, PyBot code wall, OpenEvolve circle packing, InterpretML EBM, AutoCompile scene, imodels rule diagrams) + 6 Tier-B live Chromium captures of our 0-Token Playgrounds encoded at exact 640x360 WebP (<=45 KB each, 267.8 KB total), validated in Python stdlib for RIFF/WEBP dimensions, byte caps, SHA-256 integrity, and permissive licenses.",
+      "implementation": [
+        "docs/assets/thumbs/MANIFEST.json",
+        "data/catalog.json",
+        "docs/data/catalog.json",
+        "contracts/catalog.schema.json",
+        "scripts/audit_purity.py",
+        "tests/test_purity_gate.py"
+      ],
+      "reason": "Delivers ModelScope / Hugging Face / JustAgent gallery impact with 100% local zero-CDN hosting, honest license provenance, and zero fabricated wireframes."
+    },
+    {
+      "library": "Other",
+      "component": "Unobstructed True-16:9 Plaza Framing, Drawer License Credit & Compare Header Thumbs",
+      "source": "ui-kb/references/design-workflow.md",
+      "version": "1.5",
+      "mode": "adapted",
+      "mechanism": "Raised .plaza-card-preview max-height to 196px (preserving all 6 complete above-fold cards at 1440x900 without clipping 16:9 faces), omitted redundant corner overlays on photographic WebP renders while making SVG corner badges borderless (eliminating all 27 minimal_ui nestedFrames warnings), surfaced honest preview.credit_zh/en attribution inside Model Card Drawer, and added 72x40 16:9 thumbnails in Compare Modal headers.",
+      "implementation": [
+        "docs/js/data/models.js",
+        "docs/js/views/plaza.js",
+        "docs/css/plaza.css",
+        "docs/js/components/drawer.js",
+        "docs/js/components/compare.js",
+        "docs/css/overlays.css"
+      ],
+      "reason": "Maintains Codex pure-white minimalism and zero hard UI audit failures across 1440/1024/768/390/320 viewports in light and dark themes."
+    }
+  ],
+  "aesthetic_review": [
+    {
+      "dimension": "hierarchy",
+      "before": 1,
+      "after": 2,
+      "evidence": "1440x900 first screen displays 6 complete cards with unobstructed true-16:9 photorealistic renders (Nobody, PhotoSkin, Mote, Let Me) and architectural SVGs; Runnable-7 view shows real live playground visualizations for all 7 runnable models."
+    },
+    {
+      "dimension": "density_and_alignment",
+      "before": 2,
+      "after": 2,
+      "evidence": "Zero horizontal overflow across 1440/1280/1024/768/390/375/320 viewports; Compare Modal column headers align 72x40 16:9 thumbnails cleanly alongside titles without pushing cells out of bounds."
+    },
+    {
+      "dimension": "color_and_contrast",
+      "before": 2,
+      "after": 2,
+      "evidence": "Pure #FFFFFF light / #111315 neutral charcoal dark surfaces; pure-white diagram WebPs sit seamlessly on --bg-page; 0 forbidden dark-blue or green hues in CSS/SVG."
+    },
+    {
+      "dimension": "interaction_and_accessibility",
+      "before": 2,
+      "after": 2,
+      "evidence": "Removing 1px border on .plaza-preview-corner eliminated all 27 minimal_ui nestedFrames advisories on / and #model/nobody-webgpu; all 23/23 local thumbnails load complete with descriptive alt text and 0 external requests."
+    },
+    {
+      "dimension": "honesty_and_evidence",
+      "before": 2,
+      "after": 2,
+      "evidence": "Every Tier-A render is verified MIT or Apache-2.0 from the upstream repository with explicit credit in Drawer Overview and SHA-256 + commit recorded in MANIFEST.json; unlicensed upstream repos remain clean architectural SVGs."
+    }
+  ],
+  "verification": [
+    {
+      "check": "python3 scripts/audit_purity.py && python3 -m unittest discover -s tests -p 'test_*.py'",
+      "status": "PASS",
+      "evidence": "CodeModels v4 Purity Gate PASS (43 entries, 23 thumbnails checked incl. 16 WebP RIFF/640x360/<=45KB/MANIFEST SHA-256 verification, 307.4 KB total <= 1.5 MB); all unit tests pass."
+    },
+    {
+      "check": "node tests/qa_portal.mjs --strict-live && node tests/v4_cold_gate.mjs",
+      "status": "PASS",
+      "evidence": "qa_portal.mjs 105/105 PASS (23/23 thumbs complete across 10 viewport/theme matrices, 0 external requests) and v4_cold_gate.mjs 16/16 PASS."
+    },
+    {
+      "check": "ui-kb audit --url <subpath>/{,#arena,#roi,#firewall,#model/nobody-webgpu} --viewports 1440x900,1024x900,768x900,390x844,320x568 --style-advisory",
+      "status": "PASS",
+      "evidence": "All 5 routes x 5 viewports (25 runtime passes) exit 0 with 0 hard failures and 0 minimal_ui nestedFrames warnings on Plaza & Drawer."
+    }
+  ],
+  "limitations": [
+    "Only upstream repositories with verified permissive licenses (MIT / Apache-2.0) were included as Tier-A renders; unlicensed repositories (e.g. Trinkle23897/beating-neural-nets) and custom-licensed repos intentionally retain original architectural SVG diagrams.",
+    "43 catalog items in a 3-column desktop grid leave 1 trailing card on the last row (43 mod 3 = 1), surfaced as a non-blocking grid_orphan style advisory."
+  ]
+}

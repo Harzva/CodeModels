@@ -502,6 +502,58 @@ class PurityTaxonomyAndSvgTests(unittest.TestCase):
         self.assertTrue(py_res["passed"], f"Unexpected violations: {py_res['violations']}")
         self.assertEqual(py_res["classification"], "tier-a-symbolic")
 
+    def test_webp_thumbnail_header_size_and_manifest_gates(self) -> None:
+        import hashlib, json, struct
+
+        def _make_vp8x_webp(width: int, height: int, pad: int = 0) -> bytes:
+            payload = (
+                b"\x00\x00\x00\x00"
+                + (width - 1).to_bytes(3, "little")
+                + (height - 1).to_bytes(3, "little")
+                + (b"\x00" * pad)
+            )
+            chunk = b"VP8X" + struct.pack("<I", len(payload)) + payload
+            return b"RIFF" + struct.pack("<I", 4 + len(chunk)) + b"WEBP" + chunk
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            thumbs_dir = root / "docs" / "assets" / "thumbs"
+            thumbs_dir.mkdir(parents=True, exist_ok=True)
+
+            good_bytes = _make_vp8x_webp(640, 360)
+            (thumbs_dir / "demo.webp").write_bytes(good_bytes)
+            manifest = {
+                "schema": "codemodels.thumbs.manifest.v1",
+                "items": {
+                    "demo": {
+                        "id": "demo",
+                        "file": "demo.webp",
+                        "license": "MIT",
+                        "bytes": len(good_bytes),
+                        "sha256": hashlib.sha256(good_bytes).hexdigest(),
+                    }
+                },
+            }
+            (thumbs_dir / "MANIFEST.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+            entry = _make_entry("demo", preview_overrides={"kind": "thumb", "src": "./assets/thumbs/demo.webp"})
+            res_ok = pg.validate_catalog_entries({"entries": [entry]}, repo_root=root)
+            self.assertTrue(res_ok["ok"], f"Unexpected WebP errors: {res_ok['errors']}")
+
+            # Wrong dimensions rejected
+            bad_dim = _make_vp8x_webp(320, 240)
+            (thumbs_dir / "bad-dim.webp").write_bytes(bad_dim)
+            self.assertTrue(pg.validate_webp_thumbnail(thumbs_dir / "bad-dim.webp"))
+
+            # Oversized (>45 KB) rejected
+            oversized = _make_vp8x_webp(640, 360, pad=50000)
+            (thumbs_dir / "big.webp").write_bytes(oversized)
+            self.assertTrue(any("limit" in e for e in pg.validate_webp_thumbnail(thumbs_dir / "big.webp")))
+
+            # Corrupt magic bytes rejected
+            (thumbs_dir / "corrupt.webp").write_bytes(b"NOT_A_WEBP_FILE_000000000000000000")
+            self.assertTrue(any("invalid" in e for e in pg.validate_webp_thumbnail(thumbs_dir / "corrupt.webp")))
+
 
 if __name__ == "__main__":
     unittest.main()

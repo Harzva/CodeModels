@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, deque
+import hashlib
 import json
 import math
 from pathlib import Path
 import re
+import struct
 import sys
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 import xml.etree.ElementTree as ET
@@ -48,7 +50,16 @@ REQUIRED_LEDGER_KEYS: Tuple[str, ...] = (
 MAX_COMPILE_BADGE_LEN_EXCLUSIVE = 14
 MAX_RUNTIME_LABEL_LEN_EXCLUSIVE = 18
 MAX_THUMB_BYTES = 15360
+MAX_WEBP_THUMB_BYTES = 46080
+MAX_THUMBS_TOTAL_BYTES = 1572864
 EXPECTED_THUMB_VIEWBOX = "0 0 320 180"
+EXPECTED_WEBP_SIZE: Tuple[int, int] = (640, 360)
+ALLOWED_WEBP_LICENSES: Set[str] = {
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "CodeModels-Live-Playground",
+}
 ALLOWED_SVG_XMLNS = "http://www.w3.org/2000/svg"
 
 TIER_A_DLR_LIMIT = 0.15
@@ -632,6 +643,90 @@ def validate_svg_thumbnail(svg_path: Path, display_label: Optional[str] = None) 
             seen.add(msg)
             deduped.append(msg)
     return deduped
+
+
+def parse_webp_dimensions(raw: bytes) -> Optional[Tuple[int, int]]:
+    """Parse (width, height) from a RIFF WEBP bitstream using Python stdlib only."""
+    if len(raw) < 30 or raw[0:4] != b"RIFF" or raw[8:12] != b"WEBP":
+        return None
+    chunk = raw[12:16]
+    if chunk == b"VP8X" and len(raw) >= 30:
+        w = 1 + int.from_bytes(raw[24:27], "little")
+        h = 1 + int.from_bytes(raw[27:30], "little")
+        return w, h
+    if chunk == b"VP8 " and len(raw) >= 30 and raw[23:26] == b"\x9d\x01\x2a":
+        w_raw, h_raw = struct.unpack_from("<HH", raw, 26)
+        return w_raw & 0x3FFF, h_raw & 0x3FFF
+    if chunk == b"VP8L" and len(raw) >= 25 and raw[20] == 0x2F:
+        bits = struct.unpack_from("<I", raw, 21)[0]
+        w = (bits & 0x3FFF) + 1
+        h = ((bits >> 14) & 0x3FFF) + 1
+        return w, h
+    return None
+
+
+def _load_thumb_manifest(thumbs_dir: Path) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    manifest_path = thumbs_dir / "MANIFEST.json"
+    if not manifest_path.is_file():
+        return None, ["thumbnails: missing docs/assets/thumbs/MANIFEST.json for WebP attribution"]
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return None, [f"thumbnails: invalid MANIFEST.json: {exc}"]
+    if not isinstance(data, dict) or not isinstance(data.get("items"), dict):
+        return None, ["thumbnails: MANIFEST.json must contain an 'items' object"]
+    return data["items"], []
+
+
+def validate_webp_thumbnail(
+    webp_path: Path,
+    manifest_items: Optional[Dict[str, Any]] = None,
+    display_label: Optional[str] = None,
+) -> List[str]:
+    """Validate a local 16:9 WebP thumbnail against size, bitstream, and manifest gates."""
+    label = display_label or webp_path.name
+    errors: List[str] = []
+    if not webp_path.is_file():
+        return [f"{label}: missing WebP thumbnail file"]
+
+    try:
+        raw = webp_path.read_bytes()
+    except OSError as exc:
+        return [f"{label}: unreadable WebP file: {exc}"]
+
+    if len(raw) == 0:
+        return [f"{label}: empty WebP file"]
+    if len(raw) > MAX_WEBP_THUMB_BYTES:
+        errors.append(
+            f"{label}: WebP size {len(raw)} bytes > limit {MAX_WEBP_THUMB_BYTES} bytes (45 KB)"
+        )
+
+    dims = parse_webp_dimensions(raw)
+    if dims is None:
+        errors.append(f"{label}: invalid RIFF/WEBP bitstream header")
+    elif dims != EXPECTED_WEBP_SIZE:
+        errors.append(
+            f"{label}: WebP dimensions {dims[0]}x{dims[1]} != expected {EXPECTED_WEBP_SIZE[0]}x{EXPECTED_WEBP_SIZE[1]}"
+        )
+
+    if manifest_items is not None:
+        stem = webp_path.stem
+        rec = manifest_items.get(stem)
+        if not isinstance(rec, dict):
+            errors.append(f"{label}: missing entry {stem!r} in MANIFEST.json")
+        else:
+            if rec.get("file") != webp_path.name:
+                errors.append(f"{label}: MANIFEST.json file mismatch ({rec.get('file')!r})")
+            lic = rec.get("license")
+            if lic not in ALLOWED_WEBP_LICENSES:
+                errors.append(f"{label}: disallowed license {lic!r} in MANIFEST.json")
+            actual_sha = hashlib.sha256(raw).hexdigest()
+            if rec.get("sha256") != actual_sha:
+                errors.append(f"{label}: MANIFEST.json sha256 mismatch")
+            if rec.get("bytes") != len(raw):
+                errors.append(f"{label}: MANIFEST.json bytes mismatch ({rec.get('bytes')} != {len(raw)})")
+
+    return errors
 
 
 def _strip_comments_and_collect_strings(
@@ -1566,27 +1661,39 @@ def validate_catalog_entries(
                         errors.append(
                             f"{prefix}.preview.src: thumb src must start with './assets/thumbs/', got {src!r}"
                         )
-                    elif ".." in src or not src.endswith(".svg"):
+                    elif ".." in src or not (src.endswith(".svg") or src.endswith(".webp")):
                         errors.append(
-                            f"{prefix}.preview.src: thumb src must be a safe local .svg path, got {src!r}"
+                            f"{prefix}.preview.src: thumb src must be a safe local .svg or .webp path, got {src!r}"
                         )
                     elif repo_root is not None:
                         docs_dir = (repo_root / "docs").resolve()
                         thumbs_dir = (docs_dir / "assets" / "thumbs").resolve()
-                        svg_path = (docs_dir / src[2:]).resolve()
+                        thumb_path = (docs_dir / src[2:]).resolve()
                         try:
-                            svg_path.relative_to(thumbs_dir)
+                            thumb_path.relative_to(thumbs_dir)
                         except ValueError:
                             errors.append(
                                 f"{prefix}.preview.src: path escapes docs/assets/thumbs/: {src!r}"
                             )
                         else:
                             result["thumbnails_checked"] += 1
-                            thumb_errs = validate_svg_thumbnail(
-                                svg_path,
-                                display_label=f"{prefix}.preview({src})",
-                            )
-                            errors.extend(thumb_errs)
+                            if src.endswith(".svg"):
+                                thumb_errs = validate_svg_thumbnail(
+                                    thumb_path,
+                                    display_label=f"{prefix}.preview({src})",
+                                )
+                                errors.extend(thumb_errs)
+                            else:
+                                manifest_items, m_errs = _load_thumb_manifest(thumbs_dir)
+                                for me in m_errs:
+                                    if me not in errors:
+                                        errors.append(me)
+                                thumb_errs = validate_webp_thumbnail(
+                                    thumb_path,
+                                    manifest_items=manifest_items,
+                                    display_label=f"{prefix}.preview({src})",
+                                )
+                                errors.extend(thumb_errs)
 
     # Validate compiled_by DAG (existence, no self-loop, no cycles).
     dag_edges: Dict[str, str] = {}
@@ -1676,16 +1783,24 @@ def audit_repo(repo_root: Path, min_entries: int = 43) -> Dict[str, Any]:
             src = preview.get("src")
             if isinstance(src, str) and src.startswith("./assets/thumbs/") and ".." not in src:
                 referenced_thumbs.add(((root / "docs").resolve() / src[2:]).resolve())
+        total_thumb_bytes = 0
         for candidate in sorted(thumbs_dir.rglob("*")):
             if not candidate.is_file():
                 continue
             resolved_cand = candidate.resolve()
+            if resolved_cand.name == "MANIFEST.json" and resolved_cand.parent == thumbs_dir:
+                continue
+            total_thumb_bytes += resolved_cand.stat().st_size
             if resolved_cand not in referenced_thumbs:
                 rel_name = str(resolved_cand.relative_to(thumbs_dir))
                 orphan_thumbs.append(rel_name)
                 errors.append(
                     f"thumbnails: orphan unreferenced file in docs/assets/thumbs/: {rel_name}"
                 )
+        if total_thumb_bytes > MAX_THUMBS_TOTAL_BYTES:
+            errors.append(
+                f"thumbnails: total directory bytes {total_thumb_bytes} > limit {MAX_THUMBS_TOTAL_BYTES} (1.5 MB)"
+            )
     report["orphan_thumbnails"] = orphan_thumbs
 
     # Verify data/catalog.json == docs/data/catalog.json when exported copy exists.

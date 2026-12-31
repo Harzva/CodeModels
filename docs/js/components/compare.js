@@ -703,6 +703,26 @@ function renderTray(state, entries) {
   trayEl.hidden = false;
 }
 
+function buildCompareThumb(entry, isMobile = false) {
+  const preview = entry && entry.model && entry.model.preview;
+  if (!preview || preview.kind !== 'thumb' || typeof preview.src !== 'string') return null;
+  const src = preview.src.trim();
+  if (!/^(?:\.\/)?assets\/thumbs\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:svg|webp)$/i.test(src) || src.includes('..')) {
+    return null;
+  }
+  const w = isMobile ? 80 : 96;
+  const h = isMobile ? 45 : 54;
+  return el('img', {
+    className: `ov-compare-thumb${/\.svg$/i.test(src) ? ' is-svg' : ''}`,
+    src,
+    alt: preview.alt || entry.name || entry.id || '',
+    width: String(w),
+    height: String(h),
+    loading: 'lazy',
+    decoding: 'async',
+  });
+}
+
 function buildDesktopTable(entries, rows, lang, copy) {
   const headRow = el(
     'tr',
@@ -715,6 +735,7 @@ function buildDesktopTable(entries, rows, lang, copy) {
         el(
           'div',
           { className: 'ov-compare-col-head' },
+          buildCompareThumb(entry, false),
           el(
             'div',
             { className: 'ov-compare-col-title' },
@@ -769,6 +790,7 @@ function buildMobileCards(entries, rows, lang, copy) {
         el(
           'div',
           { className: 'ov-compare-card-head' },
+          buildCompareThumb(entry, true),
           el(
             'div',
             { className: 'ov-compare-col-title' },

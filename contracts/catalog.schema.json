@@ -107,6 +107,8 @@
               "alt": { "type": "string" },
               "caption_zh": { "type": "string" },
               "caption_en": { "type": "string" },
+              "credit_zh": { "type": "string" },
+              "credit_en": { "type": "string" },
               "snippet": { "type": "string" },
               "metric_label": { "type": "string" },
               "metric_value": { "type": "string" }

@@ -849,6 +849,11 @@
   background: var(--bg-surface);
 }
 
+.ov-preview-img--webp {
+  object-fit: cover;
+  background: var(--bg-page);
+}
+
 .ov-preview-fallback {
   padding: 16px;
   font-size: 12.5px;
@@ -859,19 +864,35 @@
 
 .ov-preview-meta {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 12px;
   min-width: 0;
 }
 
-.ov-preview-caption {
+.ov-preview-text-col {
   flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ov-preview-caption {
   min-width: 0;
   font-size: 12px;
   line-height: 1.45;
   color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ov-preview-credit {
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-subtle, var(--text-muted));
+  font-family: var(--font-mono);
   overflow-wrap: anywhere;
 }
 
@@ -1452,8 +1473,25 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
+}
+
+.ov-compare-thumb {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 40px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--line-hairline);
+  background: var(--bg-page);
+  object-fit: cover;
+  display: block;
+}
+
+.ov-compare-thumb.is-svg {
+  object-fit: contain;
+  background: var(--bg-surface);
+  padding: 2px;
 }
 
 .ov-compare-col-title {

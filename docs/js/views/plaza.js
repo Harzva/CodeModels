@@ -1562,27 +1562,32 @@ function buildFallbackMicroSvg(m, lang) {
   return buildMetricFlowSvg(m, lang);
 }
 
-function buildCardPreview(m, lang) {
+function buildCardPreview(m, lang, cardIdx = 0) {
   const p = m.preview || {};
   const pShort = PILLAR_SHORT_CODES[m.pillar] || 'P1';
   const cornerText = p.kind === 'thumb' && m.ledger && m.ledger.runtime_label
     ? `${pShort} · ${m.ledger.runtime_label}`
     : `${pShort} · ${resolvePurityShort(m.purity_tier, lang)}`;
 
+  const isThumb = p.kind === 'thumb' && Boolean(p.src);
+  const isSvgThumb = isThumb && /\.svg(\?|$)/i.test(p.src);
+  const isWebpThumb = isThumb && /\.webp(\?|$)/i.test(p.src);
+
   const previewWrap = el('div', {
     className: 'plaza-card-preview',
     'data-preview-kind': p.kind || 'metric-flow',
+    'data-thumb-format': isWebpThumb ? 'webp' : (isSvgThumb ? 'svg' : 'micro'),
   });
 
-  if (p.kind === 'thumb' && p.src) {
-    const isSvgThumb = /\.svg(\?|$)/i.test(p.src);
+  if (isThumb) {
     const imgEl = el('img', {
       className: `plaza-thumb-img${isSvgThumb ? ' is-contain' : ''}`,
       src: p.src,
       alt: p.alt || m.name || m.id || '',
-      width: '320',
-      height: '180',
+      width: isWebpThumb ? '640' : '320',
+      height: isWebpThumb ? '360' : '180',
       loading: 'eager',
+      fetchpriority: cardIdx < 3 ? 'high' : null,
       decoding: 'async',
     });
     imgEl.addEventListener('error', () => {
@@ -1593,13 +1598,17 @@ function buildCardPreview(m, lang) {
         'data-preview-kind',
         m.pillar === 'memory-code' ? 'memory-pipe' : (m.domain === 'symbolic_eq' ? 'equation' : 'metric-flow')
       );
+      previewWrap.setAttribute('data-thumb-format', 'micro');
     });
     previewWrap.appendChild(imgEl);
   } else {
     previewWrap.appendChild(buildFallbackMicroSvg(m, lang));
   }
 
-  previewWrap.appendChild(el('span', { className: 'plaza-preview-corner tabular-nums', text: cornerText }));
+  /* Keep real photographic/live WebP renders 100% unobstructed; corner badge stays on schematic SVGs & micro-cards */
+  if (!isWebpThumb) {
+    previewWrap.appendChild(el('span', { className: 'plaza-preview-corner tabular-nums', text: cornerText }));
+  }
   return previewWrap;
 }
 
@@ -2087,7 +2096,7 @@ function patchFacetTree(refsObj, models, queryRes, state) {
   );
 }
 
-function buildModelCard(m, state, lang) {
+function buildModelCard(m, state, lang, cardIdx = 0) {
   const savedSet = new Set(state.savedIds || []);
   const compareSet = new Set(state.compareIds || []);
   const isSaved = savedSet.has(m.id);
@@ -2098,7 +2107,7 @@ function buildModelCard(m, state, lang) {
   const isTierB = m.purity_tier === 'tier-b-measured-prior';
 
   /* 0) Uniform 16:9 polymorphic preview slot (72×40 inline in list mode) */
-  const preview = buildCardPreview(m, lang);
+  const preview = buildCardPreview(m, lang, cardIdx);
 
   /* 1) Identity header: owner + title button + bookmark */
   const ownerSlug = m.repo_full_name || '';
@@ -2953,8 +2962,9 @@ export function updatePlaza(state) {
     refs.emptyBox.hidden = true;
     clearNode(refs.grid);
     const frag = document.createDocumentFragment();
-    for (const m of items) {
-      if (m) frag.appendChild(buildModelCard(m, st, lang));
+    for (let i = 0; i < items.length; i += 1) {
+      const m = items[i];
+      if (m) frag.appendChild(buildModelCard(m, st, lang, i));
     }
     refs.grid.appendChild(frag);
   }

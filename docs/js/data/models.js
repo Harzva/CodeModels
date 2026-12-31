@@ -839,6 +839,8 @@ function normalizePreview(entry, highlight, locEstimate, latencyUs) {
     alt: pickStr(raw && raw.alt, `${name} architecture preview`),
     caption_zh: pickStr(raw && raw.caption_zh, (highlight && highlight.zh) || String(entry.summary_zh || name)),
     caption_en: pickStr(raw && raw.caption_en, (highlight && highlight.en) || String(entry.summary_en || name)),
+    credit_zh: raw && typeof raw.credit_zh === 'string' && raw.credit_zh.trim() ? raw.credit_zh.trim() : '',
+    credit_en: raw && typeof raw.credit_en === 'string' && raw.credit_en.trim() ? raw.credit_en.trim() : '',
     snippet: pickStr(raw && raw.snippet, extractEntrypointName(entry)),
     metric_label: pickStr(raw && raw.metric_label, defaultMetricLabel),
     metric_value: pickStr(raw && raw.metric_value, defaultMetricValue),

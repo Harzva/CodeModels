@@ -497,6 +497,9 @@ function buildPreviewBanner(model, lang, copy) {
   const caption = lang === 'en'
     ? (preview.caption_en || preview.caption_zh || '')
     : (preview.caption_zh || preview.caption_en || '');
+  const credit = lang === 'en'
+    ? (preview.credit_en || preview.credit_zh || '')
+    : (preview.credit_zh || preview.credit_en || '');
   const metricLabel = typeof preview.metric_label === 'string' ? preview.metric_label.trim() : '';
   const metricValue = typeof preview.metric_value === 'string' ? preview.metric_value.trim() : '';
 
@@ -506,8 +509,9 @@ function buildPreviewBanner(model, lang, copy) {
     text: copy.previewFallback,
   });
 
+  const isWebp = /\.webp$/i.test(thumbSrc);
   const imgEl = el('img', {
-    className: 'ov-preview-img',
+    className: `ov-preview-img${isWebp ? ' ov-preview-img--webp' : ''}`,
     src: thumbSrc,
     alt: altText,
     width: '640',
@@ -526,10 +530,17 @@ function buildPreviewBanner(model, lang, copy) {
   const frameEl = el('div', { className: 'ov-preview-frame' }, imgEl, fallbackEl);
   const bannerEl = el('figure', { className: 'ov-preview-banner' }, frameEl);
 
-  if (caption || metricLabel || metricValue) {
+  if (caption || credit || metricLabel || metricValue) {
     const metaEl = el('figcaption', { className: 'ov-preview-meta' });
+    const textCol = el('div', { className: 'ov-preview-text-col' });
     if (caption) {
-      metaEl.appendChild(el('span', { className: 'ov-preview-caption', text: String(caption) }));
+      textCol.appendChild(el('span', { className: 'ov-preview-caption', text: String(caption) }));
+    }
+    if (credit) {
+      textCol.appendChild(el('span', { className: 'ov-preview-credit', text: String(credit) }));
+    }
+    if (caption || credit) {
+      metaEl.appendChild(textCol);
     }
     if (metricLabel || metricValue) {
       const metricParts = [];
