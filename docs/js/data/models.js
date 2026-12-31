@@ -1,4 +1,4 @@
-/* CodeModels v3 — Data SSOT: Catalog, Disqualified Boundaries, M1 Max Receipt & Artifact Sources
+/* CodeModels v4 — Data SSOT: Catalog, Four-Pillar Taxonomy, Disqualified Boundaries, M1 Max Receipt & Artifact Sources
  * Zero-build ES module · Strict relative paths · Deeply frozen in-memory cache
  */
 
@@ -59,12 +59,276 @@ export const ERA_DEFS = deepFreeze([
   { id: 'gen1_classic', i18nKey: 'era_gen1_short', badgeKey: 'era_gen1_badge', range: '2014.06–2022.03' },
 ]);
 
+export const PILLAR_DEFS = deepFreeze([
+  {
+    id: 'all',
+    code: 'ALL',
+    i18nKey: 'pillar_all',
+    shortKey: 'pillar_all_short',
+    badgeKey: 'pillar_all_badge',
+    descKey: 'pillar_all_desc',
+  },
+  {
+    id: 'code-model',
+    code: 'P1',
+    i18nKey: 'pillar_code_model',
+    shortKey: 'pillar_code_model_short',
+    badgeKey: 'pillar_code_model_badge',
+    descKey: 'pillar_code_model_desc',
+  },
+  {
+    id: 'code-asset',
+    code: 'P2',
+    i18nKey: 'pillar_code_asset',
+    shortKey: 'pillar_code_asset_short',
+    badgeKey: 'pillar_code_asset_badge',
+    descKey: 'pillar_code_asset_desc',
+  },
+  {
+    id: 'memory-code',
+    code: 'P3',
+    i18nKey: 'pillar_memory_code',
+    shortKey: 'pillar_memory_code_short',
+    badgeKey: 'pillar_memory_code_badge',
+    descKey: 'pillar_memory_code_desc',
+  },
+  {
+    id: 'code-factory',
+    code: 'P4',
+    i18nKey: 'pillar_code_factory',
+    shortKey: 'pillar_code_factory_short',
+    badgeKey: 'pillar_code_factory_badge',
+    descKey: 'pillar_code_factory_desc',
+  },
+]);
+
+export const PURITY_DEFS = deepFreeze([
+  {
+    id: 'all',
+    i18nKey: 'purity_all',
+    shortKey: 'purity_all_short',
+    badgeKey: 'purity_all_badge',
+    descKey: 'purity_all_desc',
+  },
+  {
+    id: 'tier-a-symbolic',
+    i18nKey: 'purity_tier_a',
+    shortKey: 'purity_tier_a_short',
+    badgeKey: 'purity_tier_a_badge',
+    descKey: 'purity_tier_a_desc',
+  },
+  {
+    id: 'tier-b-measured-prior',
+    i18nKey: 'purity_tier_b',
+    shortKey: 'purity_tier_b_short',
+    badgeKey: 'purity_tier_b_badge',
+    descKey: 'purity_tier_b_desc',
+  },
+  {
+    id: 'factory-offline',
+    i18nKey: 'purity_factory',
+    shortKey: 'purity_factory_short',
+    badgeKey: 'purity_factory_badge',
+    descKey: 'purity_factory_desc',
+  },
+]);
+
+const VALID_PILLARS = new Set(['code-model', 'code-asset', 'memory-code', 'code-factory']);
+const VALID_PURITY_TIERS = new Set(['tier-a-symbolic', 'tier-b-measured-prior', 'factory-offline']);
+const VALID_PREVIEW_KINDS = new Set(['thumb', 'equation', 'metric-flow', 'memory-pipe']);
+const VALID_ENTRY_ID_RE = /^[a-z0-9][a-z0-9-]{1,48}$/;
+
+// Deterministic 43-entry fallback mapping strictly derived from CONTRACT.md §3.1
+const ENTRY_PILLAR_MAP = Object.freeze({
+  // P1 · code-model (15)
+  pybot: 'code-model',
+  'beating-neural-nets-cifar100': 'code-model',
+  'beating-neural-nets-imagenet-go': 'code-model',
+  'envpool-atari-heuristics': 'code-model',
+  funsearch: 'code-model',
+  alphadev: 'code-model',
+  'alphaevolve-results': 'code-model',
+  'interpreter-py': 'code-model',
+  pirl: 'code-model',
+  'pi-prl': 'code-model',
+  imodels: 'code-model',
+  'agent-humanoid-retargeter': 'code-model',
+  'interpretml-interpret': 'code-model',
+  'dlib-face-trees': 'code-model',
+  'formula-ai-pilots': 'code-model',
+  // P2 · code-asset (4)
+  'nobody-webgpu': 'code-asset',
+  'mote-living-planet': 'code-asset',
+  'let-me-paper-world': 'code-asset',
+  'makehuman-parametric-face': 'code-asset',
+  // P3 · memory-code (5)
+  worldcoder: 'memory-code',
+  'poe-world': 'memory-code',
+  autocompile: 'memory-code',
+  dreamcoder: 'memory-code',
+  'evolution-kernel': 'memory-code',
+  // P4 · code-factory (19)
+  'photoskin-skill': 'code-factory',
+  openevolve: 'code-factory',
+  shinkaevolve: 'code-factory',
+  'openalpha-evolve': 'code-factory',
+  llm4ad: 'code-factory',
+  'llm4ad-next': 'code-factory',
+  eoh: 'code-factory',
+  reevo: 'code-factory',
+  llamea: 'code-factory',
+  thetaevolve: 'code-factory',
+  quantevolve: 'code-factory',
+  pysr: 'code-factory',
+  symtorch: 'code-factory',
+  'llm-sr': 'code-factory',
+  dso: 'code-factory',
+  gplearn: 'code-factory',
+  pyoperon: 'code-factory',
+  'pictor-visual-program': 'code-factory',
+  'live-svg-vectorization': 'code-factory',
+});
+
+// Deterministic purity-tier fallback mapping strictly derived from CONTRACT.md §3.2
+const ENTRY_PURITY_MAP = Object.freeze({
+  'nobody-webgpu': 'tier-b-measured-prior',
+  'beating-neural-nets-cifar100': 'tier-b-measured-prior',
+  'beating-neural-nets-imagenet-go': 'tier-b-measured-prior',
+  'dlib-face-trees': 'tier-b-measured-prior',
+  'makehuman-parametric-face': 'tier-b-measured-prior',
+});
+
+// Public live demos strictly from CONTRACT.md §3.3
+const ENTRY_LIVE_DEMO_MAP = Object.freeze({
+  'nobody-webgpu': 'https://lab.edizegemercan.com/play/nobody/?lang=en',
+  'photoskin-skill': 'https://lab.edizegemercan.com/play/photoskin/?lang=en',
+  'mote-living-planet': 'https://lab.edizegemercan.com/play/mote/?lang=en',
+  'let-me-paper-world': 'https://lab.edizegemercan.com/play/let-me/?lang=en',
+  'formula-ai-pilots': 'https://lab.edizegemercan.com/posts/formula-ai-season/',
+});
+
+// Disclosed dual-ledger fallbacks anchored to CONTRACT.md §3.3 & catalog.json static_lookup_note
+const ENTRY_LEDGER_FALLBACKS = deepFreeze({
+  'nobody-webgpu': {
+    compile_origin: 'Gemini 9-view measured tables + procedural WebGPU/TS skin engine',
+    compile_badge: 'Measured Prior · DLR ~0.33',
+    runtime_bytes: 3460300,
+    runtime_label: '~3.3 MB single-HTML (0 weights · 0 images)',
+    dlr_ratio: 0.33,
+    baked_data_bytes: 1141899,
+    prior_schema:
+      '84 lines (~1/3 of 3.3 MB build): 12,000 creases, 17,196 spots, 104x104 coarse color grid, 31 cross-age facial measurements; 165K-vertex mesh + 51,855 480Hz soft-tissue units + 34,800 water particles + blood/melanin optics; zero neural weights, zero image/audio files, zero 3D scans.',
+    intrinsic_edit_axes: [
+      'age_8_to_90',
+      'temperature_-15_to_45C',
+      'soft_tissue_cheek_pull',
+      'flashlight_subsurface_scatter',
+      'water_splash_and_hair_dryer',
+    ],
+    audit_ref: 'EddizEge/nobody@285b40c',
+  },
+  'photoskin-skill': {
+    compile_origin: 'Offline portrait-to-procedural-skin compiler (Python / WGSL)',
+    compile_badge: 'Offline Factory · WGSL',
+    runtime_bytes: null,
+    runtime_label: 'WGSL shader + parametric skin rig (0 weights)',
+    dlr_ratio: null,
+    baked_data_bytes: null,
+    prior_schema: null,
+    intrinsic_edit_axes: ['albedo_melanin_tone', 'pore_wrinkle_scale', 'subsurface_scatter'],
+    audit_ref: 'EddizEge/photoskin@907570d',
+  },
+  'mote-living-planet': {
+    compile_origin: 'Procedural WebGL/TypeScript living-planet generator',
+    compile_badge: 'Symbolic Pure Code',
+    runtime_bytes: null,
+    runtime_label: 'WebGL/TS (0 weights · 0 assets)',
+    dlr_ratio: 0,
+    baked_data_bytes: 0,
+    prior_schema: null,
+    intrinsic_edit_axes: ['orbital_time_season', 'terrain_climate_seed'],
+    audit_ref: 'EddizEge/mote@a59f7c6',
+  },
+  'let-me-paper-world': {
+    compile_origin: 'Procedural WebGL/TypeScript paper-world scene engine',
+    compile_badge: 'Symbolic Pure Code',
+    runtime_bytes: null,
+    runtime_label: 'WebGL/TS (0 weights · 0 assets)',
+    dlr_ratio: 0,
+    baked_data_bytes: 0,
+    prior_schema: null,
+    intrinsic_edit_axes: ['paper_fold_layout', 'lighting_mood'],
+    audit_ref: 'EddizEge/let-me@5de5fb7',
+  },
+  'formula-ai-pilots': {
+    compile_origin: 'Pure TypeScript autonomous racing pilots (0 weights)',
+    compile_badge: 'Symbolic Pure Code',
+    runtime_bytes: null,
+    runtime_label: 'TypeScript pilot scripts (0 weights)',
+    dlr_ratio: 0,
+    baked_data_bytes: 0,
+    prior_schema: null,
+    intrinsic_edit_axes: [],
+    audit_ref: 'EddizEge/formula-ai@5c33bc7',
+  },
+  'beating-neural-nets-cifar100': {
+    compile_origin: 'Offline Heuristic Learning -> standalone C rules + vote table',
+    compile_badge: 'Measured Prior · Vote Table',
+    runtime_bytes: 1624148,
+    runtime_label: '1.62 MB native C (py42: 1.7 KB)',
+    dlr_ratio: 'unmeasured',
+    baked_data_bytes: 1616308,
+    prior_schema:
+      'weights/rules (1,616,308 B vote table) paired with native/rules.c (525 lines); zero training photos in rules/py/wasm builds.',
+    intrinsic_edit_axes: ['class_threshold_scaling', 'rule_pruning_budget'],
+    audit_ref: 'Trinkle23897/beating-neural-nets@5f1ed96',
+  },
+  'beating-neural-nets-imagenet-go': {
+    compile_origin: 'Offline Fisher-vector + closed-form Ridge / Go pattern discovery',
+    compile_badge: 'Measured Prior · Linear/Table',
+    runtime_bytes: null,
+    runtime_label: '62.18 MiB ImageNet ridge + 34.86 MiB Go policy',
+    dlr_ratio: null,
+    baked_data_bytes: 65197749,
+    prior_schema:
+      'ImageNet 6.3 data.pt (65,197,749 B closed-form linear ridge weights, zero gradient descent) and Go 6.3 policy.bin (36,548,684 B pattern/policy tables).',
+    intrinsic_edit_axes: ['ridge_regularization_scale', 'mcts_search_budget'],
+    audit_ref: 'Trinkle23897/beating-neural-nets@5f1ed96',
+  },
+  'dlib-face-trees': {
+    compile_origin: 'Offline gradient-boosted pixel-difference regression trees (CVPR 2014)',
+    compile_badge: 'Measured Prior · Tree Table',
+    runtime_bytes: null,
+    runtime_label: 'C++ HOG + static regression-tree table',
+    dlr_ratio: null,
+    baked_data_bytes: null,
+    prior_schema:
+      'Explicit ensemble of shallow pixel-difference regression trees loaded from a static split-node table (zero neural matrix multiplications).',
+    intrinsic_edit_axes: ['shape_smile_curvature', 'shape_brow_raise', 'shape_jaw_open'],
+    audit_ref: 'davisking/dlib@659430b',
+  },
+  'makehuman-parametric-face': {
+    compile_origin: 'Explicit anatomical morph-target rules & parametric topology',
+    compile_badge: 'Measured Prior · Morph Deltas',
+    runtime_bytes: null,
+    runtime_label: 'Pure Python parametric mesh & morph targets',
+    dlr_ratio: null,
+    baked_data_bytes: null,
+    prior_schema:
+      'Explicit anatomical morph-target interpolation deltas and parametric topology tables rather than neural generative weights.',
+    intrinsic_edit_axes: ['age_expression_morph', 'cranial_proportion', 'body_anthropometry'],
+    audit_ref: 'makehumancommunity/makehuman@a8bc2d5',
+  },
+});
+
 const RUNNABLE_RUNNER_MAP = Object.freeze({
   funsearch: 'bin-packing',
   'pi-prl': 'cartpole',
   pysr: 'feynman',
   alphadev: 'alphadev-sort',
   'dlib-face-trees': 'explicit-rules',
+  'nobody-webgpu': 'parametric-asset',
+  worldcoder: 'memory-reflex',
 });
 
 const ARENA_TO_MODEL_ID = Object.freeze({
@@ -96,6 +360,11 @@ const ENTRY_HIGHLIGHTS = deepFreeze({
   'interpretml-interpret': { zh: 'EBM 分箱查表白盒推理', en: 'EBM additive lookup inference' },
   openevolve: { zh: 'MAP-Elites 多语言进化引擎', en: 'MAP-Elites multi-lang search' },
   pysr: { zh: '导出闭式 SymPy / LaTeX 公式', en: 'Exports SymPy / LaTeX formulas' },
+  'nobody-webgpu': { zh: '165K 顶点参数人脸 · 480Hz 软组织', en: '165K-vtx WebGPU face · 480Hz tissue' },
+  'photoskin-skill': { zh: '照片→程序化皮肤 WGSL 工厂', en: 'Photo-to-WGSL skin rig compiler' },
+  'mote-living-planet': { zh: 'WebGL 程序化活体星球', en: 'Procedural WebGL living planet' },
+  'let-me-paper-world': { zh: 'WebGL 程序化折纸世界', en: 'Procedural WebGL paper world' },
+  'formula-ai-pilots': { zh: '纯 TS 赛车自主驾驶策略', en: 'Pure-TS autonomous racing pilots' },
 });
 
 const ENTRY_BENCHMARKS = deepFreeze({
@@ -137,9 +406,19 @@ const ENTRY_BENCHMARKS = deepFreeze({
   'makehuman-parametric-face': ['face_svg'],
   'pictor-visual-program': ['face_svg'],
   'live-svg-vectorization': ['face_svg'],
+  'nobody-webgpu': ['face_svg'],
+  'photoskin-skill': ['face_svg', 'world_minigrid'],
+  'mote-living-planet': ['world_minigrid'],
+  'let-me-paper-world': ['world_minigrid'],
+  'formula-ai-pilots': ['mujoco_gym'],
 });
 
 const ENTRY_TIMELINE = deepFreeze({
+  'nobody-webgpu': { debut: '2026-12', era: 'gen3_2026' },
+  'photoskin-skill': { debut: '2026-12', era: 'gen3_2026' },
+  'mote-living-planet': { debut: '2026-12', era: 'gen3_2026' },
+  'let-me-paper-world': { debut: '2026-12', era: 'gen3_2026' },
+  'formula-ai-pilots': { debut: '2026-12', era: 'gen3_2026' },
   'agent-humanoid-retargeter': { debut: '2026-12', era: 'gen3_2026' },
   'beating-neural-nets-imagenet-go': { debut: '2026-12', era: 'gen3_2026' },
   'beating-neural-nets-cifar100': { debut: '2026-12', era: 'gen3_2026' },
@@ -200,6 +479,8 @@ export const STARTER_PACKS = deepFreeze({
       'makehuman-parametric-face',
       'pictor-visual-program',
       'live-svg-vectorization',
+      'nobody-webgpu',
+      'photoskin-skill',
     ],
   },
   l1_ready: {
@@ -223,14 +504,33 @@ export const STARTER_PACKS = deepFreeze({
       'interpretml-interpret',
       'dlib-face-trees',
       'makehuman-parametric-face',
+      'nobody-webgpu',
+      'mote-living-planet',
+      'let-me-paper-world',
+      'formula-ai-pilots',
     ],
   },
   runnable_5: {
     id: 'runnable_5',
     i18nKey: 'pack_runnable_5',
-    label_zh: '可直跑 5 项体验包',
-    label_en: '5 Live Browser Runners',
-    ids: ['funsearch', 'pi-prl', 'pysr', 'alphadev', 'dlib-face-trees'],
+    label_zh: '可直跑 7 项体验包',
+    label_en: '7 Live Browser Runners',
+    ids: [
+      'funsearch',
+      'pi-prl',
+      'pysr',
+      'alphadev',
+      'dlib-face-trees',
+      'nobody-webgpu',
+      'worldcoder',
+    ],
+  },
+  four_pillars: {
+    id: 'four_pillars',
+    i18nKey: 'pack_four_pillars',
+    label_zh: '四柱旗舰体验包',
+    label_en: '4-Pillar Flagships',
+    ids: ['beating-neural-nets-cifar100', 'nobody-webgpu', 'worldcoder', 'photoskin-skill'],
   },
 });
 
@@ -247,6 +547,7 @@ function resolveEntryDomain(entry) {
     id === 'live-svg-vectorization' ||
     id === 'beating-neural-nets-cifar100' ||
     id === 'beating-neural-nets-imagenet-go' ||
+    id === 'nobody-webgpu' ||
     /face|portrait|visual-program|image-to-svg|cifar|imagenet/.test(tags)
   ) {
     return 'face_visual';
@@ -359,6 +660,191 @@ function normalizeSources(rawPayload) {
   return out;
 }
 
+function resolveEntryPillar(entry) {
+  if (entry && typeof entry.pillar === 'string' && VALID_PILLARS.has(entry.pillar)) {
+    return entry.pillar;
+  }
+  const id = String((entry && entry.id) || '');
+  if (Object.prototype.hasOwnProperty.call(ENTRY_PILLAR_MAP, id)) {
+    return ENTRY_PILLAR_MAP[id];
+  }
+  return entry && entry.tier === 'L2_factory' ? 'code-factory' : 'code-model';
+}
+
+function resolveEntryPurityTier(entry, pillar) {
+  if (entry && typeof entry.purity_tier === 'string' && VALID_PURITY_TIERS.has(entry.purity_tier)) {
+    return entry.purity_tier;
+  }
+  const id = String((entry && entry.id) || '');
+  if (Object.prototype.hasOwnProperty.call(ENTRY_PURITY_MAP, id)) {
+    return ENTRY_PURITY_MAP[id];
+  }
+  if (pillar === 'code-factory' || (entry && entry.tier === 'L2_factory')) {
+    return 'factory-offline';
+  }
+  return 'tier-a-symbolic';
+}
+
+function resolveCompiledBy(entry) {
+  const id = String((entry && entry.id) || '');
+  const raw = entry && typeof entry.compiled_by === 'string' ? entry.compiled_by.trim() : '';
+  if (raw && raw !== id && VALID_ENTRY_ID_RE.test(raw)) {
+    return raw;
+  }
+  return null;
+}
+
+function resolveLiveDemoUrl(entry) {
+  const raw = entry && typeof entry.live_demo_url === 'string' ? entry.live_demo_url.trim() : '';
+  if (raw && raw.startsWith('https://')) {
+    return raw;
+  }
+  const id = String((entry && entry.id) || '');
+  if (Object.prototype.hasOwnProperty.call(ENTRY_LIVE_DEMO_MAP, id)) {
+    return ENTRY_LIVE_DEMO_MAP[id];
+  }
+  return null;
+}
+
+function formatLatencyBadge(latencyUs) {
+  if (typeof latencyUs !== 'number' || !Number.isFinite(latencyUs)) return null;
+  if (latencyUs < 1) return `${latencyUs.toFixed(2)} us`;
+  if (latencyUs < 1000) return `${latencyUs.toFixed(latencyUs < 10 ? 2 : 1)} us`;
+  return `${(latencyUs / 1000).toFixed(latencyUs < 10000 ? 2 : 1)} ms`;
+}
+
+function extractEntrypointName(entry) {
+  const url = entry && typeof entry.artifact_entrypoint_url === 'string'
+    ? entry.artifact_entrypoint_url
+    : '';
+  const tail = url.split('/').pop() || '';
+  return tail || String((entry && entry.language) || 'pure-code');
+}
+
+function normalizeLedger(entry, pillar, purityTier, locEstimate) {
+  const id = String((entry && entry.id) || '');
+  const raw = entry && entry.ledger && typeof entry.ledger === 'object' ? entry.ledger : null;
+  const fb = Object.prototype.hasOwnProperty.call(ENTRY_LEDGER_FALLBACKS, id)
+    ? ENTRY_LEDGER_FALLBACKS[id]
+    : null;
+
+  const defaultOrigin =
+    pillar === 'code-factory'
+      ? 'Offline AI / search / symbolic compiler (0 runtime weights)'
+      : pillar === 'memory-code'
+        ? 'Trajectory / trace compiled into deterministic pure code'
+        : pillar === 'code-asset'
+          ? 'Procedural parametric asset module (0 weights)'
+          : 'Offline discovery / distillation -> standalone code';
+
+  const defaultBadge =
+    purityTier === 'factory-offline'
+      ? 'Offline Factory'
+      : purityTier === 'tier-b-measured-prior'
+        ? 'Measured Prior'
+        : 'Symbolic Pure Code';
+
+  const lang = (entry && entry.language) || (entry && entry.artifact_format) || 'Pure code';
+  const defaultRuntimeLabel =
+    locEstimate !== null ? `${lang} · ${locEstimate} LOC (0 weights)` : `${lang} · 0 weights`;
+
+  const shortCommit = String((entry && entry.verified_commit) || '').slice(0, 7);
+  const defaultAuditRef =
+    entry && entry.repo_full_name && shortCommit
+      ? `${entry.repo_full_name}@${shortCommit}`
+      : shortCommit || null;
+
+  const pickNonEmptyStr = (candidate, fallback) => {
+    if (typeof candidate === 'string' && candidate.trim().length > 0) return candidate.trim();
+    return fallback !== undefined ? fallback : null;
+  };
+
+  const pickByteCount = (candidate, fallback) => {
+    if (typeof candidate === 'number' && Number.isFinite(candidate) && candidate >= 0) {
+      return Math.round(candidate);
+    }
+    return fallback !== undefined ? fallback : null;
+  };
+
+  const pickDlr = (candidate, fallback) => {
+    if (typeof candidate === 'number' && Number.isFinite(candidate)) return candidate;
+    if (typeof candidate === 'string' && candidate.trim().length > 0) return candidate.trim();
+    return fallback !== undefined ? fallback : null;
+  };
+
+  const pickAxes = (candidate, fallback) => {
+    if (Array.isArray(candidate) && candidate.length > 0) {
+      return candidate.filter((item) => typeof item === 'string' && item.trim().length > 0);
+    }
+    return Array.isArray(fallback) ? [...fallback] : [];
+  };
+
+  const staticNote =
+    entry && typeof entry.static_lookup_note === 'string' && entry.static_lookup_note.trim().length > 0
+      ? entry.static_lookup_note.trim()
+      : null;
+
+  return {
+    compile_origin: pickNonEmptyStr(raw && raw.compile_origin, (fb && fb.compile_origin) || defaultOrigin),
+    compile_badge: pickNonEmptyStr(raw && raw.compile_badge, (fb && fb.compile_badge) || defaultBadge),
+    runtime_bytes: pickByteCount(raw && raw.runtime_bytes, fb ? fb.runtime_bytes : null),
+    runtime_label: pickNonEmptyStr(raw && raw.runtime_label, (fb && fb.runtime_label) || defaultRuntimeLabel),
+    dlr_ratio: pickDlr(raw && raw.dlr_ratio, fb ? fb.dlr_ratio : null),
+    baked_data_bytes: pickByteCount(raw && raw.baked_data_bytes, fb ? fb.baked_data_bytes : null),
+    prior_schema: pickNonEmptyStr(raw && raw.prior_schema, (fb && fb.prior_schema) || staticNote),
+    intrinsic_edit_axes: pickAxes(raw && raw.intrinsic_edit_axes, fb ? fb.intrinsic_edit_axes : []),
+    audit_ref: pickNonEmptyStr(raw && raw.audit_ref, (fb && fb.audit_ref) || defaultAuditRef),
+  };
+}
+
+function isSafeRelativeThumb(src) {
+  if (typeof src !== 'string') return false;
+  const trimmed = src.trim();
+  if (!trimmed || !trimmed.startsWith('./')) return false;
+  if (trimmed.includes('..') || trimmed.includes(':')) return false;
+  return true;
+}
+
+function normalizePreview(entry, highlight, locEstimate, latencyUs) {
+  const id = String((entry && entry.id) || '');
+  const name = String((entry && entry.name) || id || 'CodeModel');
+  const raw = entry && entry.preview && typeof entry.preview === 'object' ? entry.preview : null;
+
+  const latText = formatLatencyBadge(latencyUs);
+  let defaultMetricLabel = 'Stars';
+  let defaultMetricValue = `${typeof entry.stars === 'number' ? entry.stars.toLocaleString('en-US') : 0} ★`;
+  if (latText !== null) {
+    defaultMetricLabel = 'M1 Max';
+    defaultMetricValue = latText;
+  } else if (locEstimate !== null) {
+    defaultMetricLabel = 'LOC';
+    defaultMetricValue = `${locEstimate} LOC`;
+  }
+
+  const pickStr = (candidate, fallback) => {
+    if (typeof candidate === 'string' && candidate.trim().length > 0) return candidate.trim();
+    return fallback;
+  };
+
+  const kind =
+    raw && typeof raw.kind === 'string' && VALID_PREVIEW_KINDS.has(raw.kind.trim())
+      ? raw.kind.trim()
+      : 'thumb';
+  const defaultSrc = kind === 'thumb' ? `./assets/thumbs/${id}.svg` : '';
+  const src = raw && isSafeRelativeThumb(raw.src) ? raw.src.trim() : defaultSrc;
+
+  return {
+    kind,
+    src,
+    alt: pickStr(raw && raw.alt, `${name} architecture preview`),
+    caption_zh: pickStr(raw && raw.caption_zh, (highlight && highlight.zh) || String(entry.summary_zh || name)),
+    caption_en: pickStr(raw && raw.caption_en, (highlight && highlight.en) || String(entry.summary_en || name)),
+    snippet: pickStr(raw && raw.snippet, extractEntrypointName(entry)),
+    metric_label: pickStr(raw && raw.metric_label, defaultMetricLabel),
+    metric_value: pickStr(raw && raw.metric_value, defaultMetricValue),
+  };
+}
+
 function enrichModel(entry, receiptMetrics) {
   const id = String(entry.id || '');
   const domain = resolveEntryDomain(entry);
@@ -376,6 +862,12 @@ function enrichModel(entry, receiptMetrics) {
     : null;
   const locEstimate = measured && measured.loc !== null ? measured.loc : staticLoc;
   const latencyUs = measured && measured.latencyUs !== null ? measured.latencyUs : null;
+  const pillar = resolveEntryPillar(entry);
+  const purityTier = resolveEntryPurityTier(entry, pillar);
+  const compiledBy = resolveCompiledBy(entry);
+  const liveDemoUrl = resolveLiveDemoUrl(entry);
+  const ledger = normalizeLedger(entry, pillar, purityTier, locEstimate);
+  const preview = normalizePreview(entry, highlight, locEstimate, latencyUs);
 
   return {
     ...entry,
@@ -392,6 +884,12 @@ function enrichModel(entry, receiptMetrics) {
     runner_id: runnerId,
     loc_estimate: locEstimate,
     m1max_latency_us: latencyUs,
+    pillar,
+    purity_tier: purityTier,
+    compiled_by: compiledBy,
+    live_demo_url: liveDemoUrl,
+    ledger,
+    preview,
   };
 }
 

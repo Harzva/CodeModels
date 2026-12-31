@@ -1,5 +1,6 @@
-/* CodeModels v3 — S2 Model Plaza Controller (docs/js/views/plaza.js)
+/* CodeModels v4 — Slice S3 Model Plaza Controller (docs/js/views/plaza.js)
  * Pure DOM creation via el()/svgEl() · Zero raw innerHTML · Strict .plaza-* prefix
+ * Namespace imports for ../data/{models,i18n,query}.js ensure concurrent S2 safety
  * Preserves #catalog-search focus & IME composition across incremental updates
  * Owns only .plaza-filter-drawer-host inside #overlay-root so sibling overlays stay intact
  */
@@ -30,31 +31,25 @@ import {
   formatInt,
   formatLatencyUs,
   bindFocusTrap,
+  safeUrl,
 } from '../core/dom.js';
 
-import { t, getLockedSubtitle } from '../data/i18n.js';
+import * as i18nMod from '../data/i18n.js';
+import * as modelsMod from '../data/models.js';
+import * as queryMod from '../data/query.js';
 
-import {
-  getModels,
-  DOMAIN_DEFS,
-  BENCHMARK_DEFS,
-  ERA_DEFS,
-  STARTER_PACKS,
-} from '../data/models.js';
-
-import {
-  queryModels,
-  buildCollectionBashScript,
-  buildCollectionJson,
-} from '../data/query.js';
+const LOCKED_SUBTITLE_FALLBACK = Object.freeze({
+  zh: '离线借 AI 炼出纯代码模型，上线 0 权重 · 0 Token 推理',
+  en: 'Compile-Time AI, Runtime Pure Code — 0 Weights · 0 API Tokens',
+});
 
 const LOCAL_COPY = {
   zh: {
     mission_sep: '·',
     mission_loading: '正在加载纯代码模型目录…',
     mission_verified: '源码核验',
-    mission_domains: '领域',
-    mission_benchmarks: '榜单',
+    mission_pillars_four: '四柱',
+    mission_pillars_fmt: '{n} 柱',
     mission_runnable: '可直跑',
     mission_boundaries: '查看核验红线 →',
     search_label: '检索纯代码模型',
@@ -82,7 +77,9 @@ const LOCAL_COPY = {
     view_group_aria: '视图模式切换',
     view_matrix: '矩阵卡片',
     view_list: '紧凑列表',
+    facet_pillar: '四柱范式 (4 Pillars)',
     facet_tier: '运行层级 (L1/L2)',
+    facet_purity: '纯度分级 (Tier A/B)',
     facet_runnable: '运行态 (可浏览器直跑)',
     facet_domain: '能力领域',
     facet_era: '2014–2026 三代演进',
@@ -92,6 +89,16 @@ const LOCAL_COPY = {
     facet_format: '产物格式',
     facet_packs: '快捷收藏技能包',
     all_items: '全部',
+    pillar_code_model: 'Code-as-Model 推理决策',
+    pillar_code_asset: 'Code-as-Asset 可编辑资产',
+    pillar_memory_code: 'Memory-as-Code 经验反射',
+    pillar_code_factory: 'Code-Factory 离线工厂',
+    purity_tier_a: 'Tier A · 纯符号/算法',
+    purity_tier_b: 'Tier B · 实测先验表格',
+    purity_factory: 'Factory · 离线工厂',
+    purity_short_a: 'Tier A',
+    purity_short_b: 'Tier B',
+    purity_short_f: 'Factory',
     tier_l1_short: 'L1 纯代码成品',
     tier_l2_short: 'L2 离线工厂',
     runnable_only: '可浏览器直跑',
@@ -104,6 +111,8 @@ const LOCAL_COPY = {
     format_symbolic_formula: '符号公式',
     format_rule_tree: '显式规则树',
     format_asp_logic: 'ASP 逻辑程序',
+    format_webgpu_ts: 'WebGPU / TS',
+    format_webgl_ts: 'WebGL / TS',
     format_multi_lang: '多语言',
     era_gen3_2026: '2026 Agent 无限拟合',
     era_gen2_llm: '2023–25 LLM 函数进化',
@@ -111,7 +120,7 @@ const LOCAL_COPY = {
     pack_m1max: '+ M1 Max 实测包',
     pack_face_visual: '+ 人脸与视觉包',
     pack_l1_ready: '+ L1 直装包',
-    pack_runnable_5: '+ 5款可直跑包',
+    pack_runnable_5: '+ 可直跑体验包',
     pack_added_toast: '已加入 {added} 项（收藏夹共 {total} 项）',
     pack_exists_toast: '该技能包已全部在收藏夹中（共 {total} 项）',
     active_label: '已选筛选：',
@@ -128,6 +137,8 @@ const LOCAL_COPY = {
     badge_l1: 'L1',
     badge_l2: 'L2',
     badge_runnable: '直跑',
+    demo_pill: '演示 ↗',
+    demo_pill_aria: '打开在线演示：',
     bookmark_add_aria: '收藏 ',
     bookmark_remove_aria: '取消收藏 ',
     bookmark_added_toast: '已收藏：',
@@ -139,6 +150,15 @@ const LOCAL_COPY = {
     compare_limit_toast: '最多同时对比 {max} 个模型，请先移除一项',
     action_run: '▶ 试跑',
     action_detail: '详情',
+    svg_eq_tag: 'CLOSED-FORM · 闭式符号',
+    svg_mem_tag: 'MEMORY-AS-CODE · 零 Token 反射',
+    svg_mem_n1: 'Trace τ',
+    svg_mem_n2: 'Compile',
+    svg_mem_n3: '0-Tok 反射',
+    svg_flow_tag: 'PURE-CODE PIPELINE',
+    svg_flow_in: 'Input',
+    svg_flow_mid: 'Code Kernel',
+    svg_flow_out: 'Output',
     loading_title: '正在加载纯代码模型目录…',
     loading_body: '读取已核验仓库清单、领域标签与公开榜单映射。',
     error_title: '目录数据加载失败',
@@ -153,9 +173,9 @@ const LOCAL_COPY = {
     mission_sep: '·',
     mission_loading: 'Loading verified pure-code catalog…',
     mission_verified: 'Verified',
-    mission_domains: 'domains',
-    mission_benchmarks: 'benchmarks',
-    mission_runnable: 'live in browser',
+    mission_pillars_four: '4 pillars',
+    mission_pillars_fmt: '{n} pillars',
+    mission_runnable: 'live',
     mission_boundaries: 'Inclusion Boundaries →',
     search_label: 'Search pure-code models',
     search_placeholder: 'Search name, repo, format, tag…',
@@ -182,7 +202,9 @@ const LOCAL_COPY = {
     view_group_aria: 'Switch layout mode',
     view_matrix: 'Matrix',
     view_list: 'List',
+    facet_pillar: '4 Pillars',
     facet_tier: 'Runtime Tier (L1/L2)',
+    facet_purity: 'Purity Tier (A/B)',
     facet_runnable: 'Live Execution',
     facet_domain: 'Capability Domains',
     facet_era: '2014–2026 Eras',
@@ -192,6 +214,16 @@ const LOCAL_COPY = {
     facet_format: 'Artifact Format',
     facet_packs: 'Starter Packs',
     all_items: 'All',
+    pillar_code_model: 'Code-as-Model',
+    pillar_code_asset: 'Code-as-Asset',
+    pillar_memory_code: 'Memory-as-Code',
+    pillar_code_factory: 'Code-Factory',
+    purity_tier_a: 'Tier A · Symbolic',
+    purity_tier_b: 'Tier B · Measured Prior',
+    purity_factory: 'Factory · Offline',
+    purity_short_a: 'Tier A',
+    purity_short_b: 'Tier B',
+    purity_short_f: 'Factory',
     tier_l1_short: 'L1 Pure Code',
     tier_l2_short: 'L2 Factories',
     runnable_only: 'Runnable in Browser',
@@ -204,6 +236,8 @@ const LOCAL_COPY = {
     format_symbolic_formula: 'Symbolic Formula',
     format_rule_tree: 'Rule Tree',
     format_asp_logic: 'ASP Logic',
+    format_webgpu_ts: 'WebGPU / TS',
+    format_webgl_ts: 'WebGL / TS',
     format_multi_lang: 'Multi-language',
     era_gen3_2026: '2026 Agent Infinite-Fit',
     era_gen2_llm: '2023–25 LLM Code Evolution',
@@ -211,7 +245,7 @@ const LOCAL_COPY = {
     pack_m1max: '+ M1 Max Benchmarked',
     pack_face_visual: '+ Face & Vision Pack',
     pack_l1_ready: '+ L1 Ready-to-Run',
-    pack_runnable_5: '+ 5 Live Runners',
+    pack_runnable_5: '+ Live Browser Runners',
     pack_added_toast: 'Added {added} model(s) ({total} saved)',
     pack_exists_toast: 'All pack models already saved ({total} total)',
     active_label: 'Active:',
@@ -228,6 +262,8 @@ const LOCAL_COPY = {
     badge_l1: 'L1',
     badge_l2: 'L2',
     badge_runnable: 'Live',
+    demo_pill: 'Demo ↗',
+    demo_pill_aria: 'Open live demo: ',
     bookmark_add_aria: 'Save ',
     bookmark_remove_aria: 'Remove saved ',
     bookmark_added_toast: 'Saved: ',
@@ -239,6 +275,15 @@ const LOCAL_COPY = {
     compare_limit_toast: 'Compare basket holds up to {max} models',
     action_run: '▶ Run',
     action_detail: 'Details',
+    svg_eq_tag: 'CLOSED-FORM · SYMBOLIC',
+    svg_mem_tag: 'MEMORY-AS-CODE · 0-TOK REFLEX',
+    svg_mem_n1: 'Trace τ',
+    svg_mem_n2: 'Compile',
+    svg_mem_n3: '0-Tok Reflex',
+    svg_flow_tag: 'PURE-CODE PIPELINE',
+    svg_flow_in: 'Input',
+    svg_flow_mid: 'Code Kernel',
+    svg_flow_out: 'Output',
     loading_title: 'Loading pure-code model catalog…',
     loading_body: 'Reading verified entries, domains, and benchmark mappings.',
     error_title: 'Failed to load catalog data',
@@ -250,6 +295,92 @@ const LOCAL_COPY = {
     reset_all_btn: 'Reset filters',
   },
 };
+
+/* CONTRACT.md §3.1–§3.2 Fallback Taxonomy Maps (used only before S1/S2 enriches entries) */
+const FALLBACK_PILLARS = Object.freeze([
+  { id: 'all', code: null, i18nKey: 'pillar_all' },
+  { id: 'code-model', code: 'P1', i18nKey: 'pillar_code_model' },
+  { id: 'code-asset', code: 'P2', i18nKey: 'pillar_code_asset' },
+  { id: 'memory-code', code: 'P3', i18nKey: 'pillar_memory_code' },
+  { id: 'code-factory', code: 'P4', i18nKey: 'pillar_code_factory' },
+]);
+
+const PILLAR_SHORT_CODES = Object.freeze({
+  'code-model': 'P1',
+  'code-asset': 'P2',
+  'memory-code': 'P3',
+  'code-factory': 'P4',
+});
+
+const FALLBACK_PURITIES = Object.freeze([
+  { id: 'all', i18nKey: 'purity_all' },
+  { id: 'tier-a-symbolic', i18nKey: 'purity_tier_a' },
+  { id: 'tier-b-measured-prior', i18nKey: 'purity_tier_b' },
+  { id: 'factory-offline', i18nKey: 'purity_factory' },
+]);
+
+const FALLBACK_PILLAR_BY_ID = Object.freeze({
+  pybot: 'code-model',
+  'beating-neural-nets-cifar100': 'code-model',
+  'beating-neural-nets-imagenet-go': 'code-model',
+  'envpool-atari-heuristics': 'code-model',
+  funsearch: 'code-model',
+  alphadev: 'code-model',
+  'alphaevolve-results': 'code-model',
+  'interpreter-py': 'code-model',
+  pirl: 'code-model',
+  'pi-prl': 'code-model',
+  imodels: 'code-model',
+  'agent-humanoid-retargeter': 'code-model',
+  'interpretml-interpret': 'code-model',
+  'dlib-face-trees': 'code-model',
+  'formula-ai-pilots': 'code-model',
+  'nobody-webgpu': 'code-asset',
+  'mote-living-planet': 'code-asset',
+  'let-me-paper-world': 'code-asset',
+  'makehuman-parametric-face': 'code-asset',
+  worldcoder: 'memory-code',
+  'poe-world': 'memory-code',
+  autocompile: 'memory-code',
+  dreamcoder: 'memory-code',
+  'evolution-kernel': 'memory-code',
+  'photoskin-skill': 'code-factory',
+  openevolve: 'code-factory',
+  shinkaevolve: 'code-factory',
+  'openalpha-evolve': 'code-factory',
+  llm4ad: 'code-factory',
+  'llm4ad-next': 'code-factory',
+  eoh: 'code-factory',
+  reevo: 'code-factory',
+  llamea: 'code-factory',
+  thetaevolve: 'code-factory',
+  quantevolve: 'code-factory',
+  pysr: 'code-factory',
+  symtorch: 'code-factory',
+  'llm-sr': 'code-factory',
+  dso: 'code-factory',
+  gplearn: 'code-factory',
+  pyoperon: 'code-factory',
+  'pictor-visual-program': 'code-factory',
+  'live-svg-vectorization': 'code-factory',
+});
+
+const FALLBACK_TIER_B_IDS = new Set([
+  'nobody-webgpu',
+  'beating-neural-nets-cifar100',
+  'beating-neural-nets-imagenet-go',
+  'dlib-face-trees',
+  'makehuman-parametric-face',
+]);
+
+const FALLBACK_SYMBOLIC_IDS = new Set([
+  'pysr',
+  'symtorch',
+  'llm-sr',
+  'dso',
+  'gplearn',
+  'pyoperon',
+]);
 
 const FALLBACK_DOMAINS = [
   { id: 'all', i18nKey: 'domain_all' },
@@ -340,6 +471,8 @@ const CARD_FORMAT_SHORT = {
     symbolic_formula: '符号公式',
     rule_tree: '规则树',
     asp_logic: 'ASP',
+    webgpu_ts: 'WebGPU',
+    webgl_ts: 'WebGL',
     multi_lang: '多语言',
   },
   en: {
@@ -349,9 +482,37 @@ const CARD_FORMAT_SHORT = {
     symbolic_formula: 'Formula',
     rule_tree: 'Rules',
     asp_logic: 'ASP',
+    webgpu_ts: 'WebGPU',
+    webgl_ts: 'WebGL',
     multi_lang: 'Multi',
   },
 };
+
+const FALLBACK_EQ_SNIPPETS = Object.freeze({
+  pysr: '√(x₁² + x₂² + 2x₁x₂·cos Δθ)',
+  symtorch: 'f(x) → expr_tree(SymPy)',
+  'llm-sr': 'd²x/dt² = −ω²x − γ·ẋ',
+  dso: 'a = clip(k₁θ + k₂ω, −1, 1)',
+  gplearn: 'add(mul(x₀, c₁), sin(x₁))',
+  pyoperon: 'c₀ + c₁·x₂ / (1 + x₀²)',
+});
+
+const FALLBACK_RULE_SNIPPETS = Object.freeze({
+  funsearch: 'score(b, w) = −(b − w) + 0.1/b',
+  alphadev: 'mov a, b; cmovg a, c  // 0 jmp',
+  'pi-prl': 'u = −(K₀x + K₁ẋ + K₂θ + K₃θ̇)',
+  'dlib-face-trees': 'if brow > 0.3: return surprised',
+  pybot: 'intent(q) → rule[i].reply()',
+  'beating-neural-nets-cifar100': 'native/rules.c → 525 LOC',
+  'beating-neural-nets-imagenet-go': 'imagenet/model.py → 237 LOC',
+  'agent-humanoid-retargeter': 'IK_solve(q) → 380 FPS CPU',
+  'interpretml-interpret': 'Σ f_i(bin(x_i)) → logit',
+  worldcoder: 'if step(s,a)≠M(s,a): patch()',
+  'poe-world': 'P(s′|s,a) = Π rule_k(s,a)',
+  autocompile: 'τ_1..k → deterministic.py',
+  dreamcoder: 'lib ∪ λ(common_ast(τ))',
+  'evolution-kernel': 'mutate(k) → perf_bench()',
+});
 
 const VERIFY_OPTIONS = [
   'all',
@@ -368,10 +529,50 @@ const FORMAT_OPTIONS = [
   'symbolic_formula',
   'rule_tree',
   'asp_logic',
+  'webgpu_ts',
+  'webgl_ts',
   'multi_lang',
 ];
 
 const STARTER_PACK_KEYS = ['m1max', 'face_visual', 'l1_ready', 'runnable_5'];
+
+const ERA_RANK = Object.freeze({
+  gen3_2026: 3,
+  gen2_llm: 2,
+  gen1_classic: 1,
+});
+
+const VERIFY_RANK = Object.freeze({
+  benchmarked_m1max: 3,
+  smoke_reproduced: 2,
+  code_audited: 1,
+});
+
+/* Safe namespace accessors (resilient against concurrent S2 edits) */
+function safeT(key, lang) {
+  if (typeof i18nMod.t === 'function') {
+    const val = i18nMod.t(key, lang);
+    if (val && val !== key) return val;
+  }
+  return '';
+}
+
+function safeLockedSubtitle(lang) {
+  const safeLang = lang === 'en' ? 'en' : 'zh';
+  if (typeof i18nMod.getLockedSubtitle === 'function') {
+    const val = i18nMod.getLockedSubtitle(safeLang);
+    if (val) return val;
+  }
+  return LOCKED_SUBTITLE_FALLBACK[safeLang];
+}
+
+function safeGetModels() {
+  if (typeof modelsMod.getModels === 'function') {
+    const list = modelsMod.getModels();
+    return Array.isArray(list) ? list : [];
+  }
+  return [];
+}
 
 function pl(key, lang) {
   const safeLang = lang === 'en' ? 'en' : 'zh';
@@ -379,37 +580,194 @@ function pl(key, lang) {
   if (Object.prototype.hasOwnProperty.call(local, key)) {
     return local[key];
   }
-  const fromI18n = t(key, safeLang);
-  if (fromI18n && fromI18n !== key) return fromI18n;
+  const fromI18n = safeT(key, safeLang);
+  if (fromI18n) return fromI18n;
   return LOCAL_COPY.zh[key] || key;
 }
 
-function resolveDefLabel(def, lang, fallbackMap, i18nPrefix) {
-  const safeLang = lang === 'en' ? 'en' : 'zh';
-  if (!def) return '';
-  if (safeLang === 'en' && (def.labelEn || def.label_en || def.en || def.nameEn)) {
-    return def.labelEn || def.label_en || def.en || def.nameEn;
+function inferPillar(m) {
+  if (m && typeof m.pillar === 'string' && PILLAR_SHORT_CODES[m.pillar]) {
+    return m.pillar;
   }
-  if (safeLang === 'zh' && (def.labelZh || def.label_zh || def.zh || def.nameZh)) {
-    return def.labelZh || def.label_zh || def.zh || def.nameZh;
+  if (m && m.id && FALLBACK_PILLAR_BY_ID[m.id]) {
+    return FALLBACK_PILLAR_BY_ID[m.id];
   }
-  if (def.i18nKey) {
-    const val = t(def.i18nKey, safeLang);
-    if (val && val !== def.i18nKey) return val;
+  if (m && m.tier === 'L2_factory') {
+    return m.subcategory === '2C_world_trace_compiler' && m.id !== 'photoskin-skill'
+      ? 'memory-code'
+      : 'code-factory';
   }
-  if (i18nPrefix && def.id) {
-    const val = t(`${i18nPrefix}${def.id}`, safeLang);
-    if (val && val !== `${i18nPrefix}${def.id}`) return val;
+  return 'code-model';
+}
+
+function inferPurity(m, pillar) {
+  if (
+    m &&
+    typeof m.purity_tier === 'string' &&
+    (m.purity_tier === 'tier-a-symbolic' ||
+      m.purity_tier === 'tier-b-measured-prior' ||
+      m.purity_tier === 'factory-offline')
+  ) {
+    return m.purity_tier;
   }
-  if (fallbackMap && fallbackMap[safeLang] && fallbackMap[safeLang][def.id]) {
-    return fallbackMap[safeLang][def.id];
+  if (m && m.id && FALLBACK_TIER_B_IDS.has(m.id)) {
+    return 'tier-b-measured-prior';
   }
-  return def.label || def.name || def.id || '';
+  if (pillar === 'code-factory' || (m && m.tier === 'L2_factory')) {
+    return 'factory-offline';
+  }
+  return 'tier-a-symbolic';
+}
+
+function inferCompileBadge(m, pillar, purity) {
+  const existing = m && m.ledger && typeof m.ledger.compile_badge === 'string' ? m.ledger.compile_badge.trim() : '';
+  if (existing) return existing;
+  if (m && m.id === 'nobody-webgpu') return 'VLM-Baked';
+  if (m && m.id === 'photoskin-skill') return 'VLM-Skill';
+  if (m && m.id && FALLBACK_SYMBOLIC_IDS.has(m.id)) return 'SymReg';
+  if (pillar === 'code-factory') return 'LLM-Evo';
+  if (pillar === 'memory-code') return 'Trace-Cmp';
+  if (purity === 'tier-b-measured-prior') return 'Measured';
+  return 'Symbolic';
+}
+
+function compactRuntimeText(raw) {
+  return String(raw || '')
+    .replace(/\s*·\s*/g, '·')
+    .replace(/MB\b/g, 'M')
+    .replace(/KB\b/g, 'K')
+    .trim();
+}
+
+function inferRuntimeLabel(m, purity) {
+  const existing = m && m.ledger && typeof m.ledger.runtime_label === 'string' ? m.ledger.runtime_label.trim() : '';
+  if (existing) return compactRuntimeText(existing);
+  if (m && m.id === 'nobody-webgpu') return '0W·3.3M·B';
+  if (purity === 'factory-offline') return '0T-Export';
+  if (purity === 'tier-b-measured-prior') return '0W·0T·B';
+  return '0W·0T·A';
+}
+
+function safeThumbSrc(raw) {
+  if (typeof raw !== 'string') return null;
+  const s = raw.trim();
+  if (!s) return null;
+  if (/^(https?:|data:|javascript:|\/\/|\/)/i.test(s)) return null;
+  if (s.includes('..') || /\/(Users|Volumes)\//i.test(s)) return null;
+  if (!/^(\.\/)?assets\/thumbs\/[a-zA-Z0-9._-]+\.(svg|png|webp|jpg|jpeg)$/i.test(s)) return null;
+  return s.startsWith('./') ? s : `./${s}`;
+}
+
+function inferPreview(m, pillar, purity) {
+  const raw = m && m.preview && typeof m.preview === 'object' ? m.preview : null;
+  if (raw && typeof raw.kind === 'string') {
+    const k = raw.kind;
+    if (k === 'thumb') {
+      const validSrc = safeThumbSrc(raw.src);
+      if (validSrc) {
+        return {
+          ...raw,
+          kind: 'thumb',
+          src: validSrc,
+        };
+      }
+    } else if (k === 'equation' || k === 'memory-pipe' || k === 'metric-flow') {
+      return { ...raw };
+    }
+  }
+
+  let kind = 'metric-flow';
+  if (pillar === 'memory-code') {
+    kind = 'memory-pipe';
+  } else if (
+    (m && (m.domain === 'symbolic_eq' || m.artifact_format === 'symbolic_formula')) ||
+    (m && m.id && FALLBACK_SYMBOLIC_IDS.has(m.id))
+  ) {
+    kind = 'equation';
+  }
+
+  const latText = m && typeof m.m1max_latency_us === 'number' && Number.isFinite(m.m1max_latency_us)
+    ? formatLatencyUs(m.m1max_latency_us)
+    : '';
+  const locText = m && typeof m.loc_estimate === 'number' && Number.isFinite(m.loc_estimate) && m.loc_estimate > 0
+    ? `${formatInt(m.loc_estimate)} LOC`
+    : '';
+  const starsText = m && typeof m.stars === 'number' && Number.isFinite(m.stars) && m.stars > 0
+    ? `★ ${formatCompactStars(m.stars)}`
+    : '';
+
+  const snippet = (m && m.id && (FALLBACK_EQ_SNIPPETS[m.id] || FALLBACK_RULE_SNIPPETS[m.id]))
+    || (m && (m.highlight_en || m.highlight_zh))
+    || (purity === 'factory-offline' ? 'compile(data) → pure_code' : 'f(x) → deterministic y');
+
+  let metricLabel = 'RUNTIME';
+  let metricValue = '0W · 0T';
+  if (latText) {
+    metricLabel = 'M1 MAX P50';
+    metricValue = latText;
+  } else if (locText) {
+    metricLabel = 'ARTIFACT';
+    metricValue = locText;
+  } else if (starsText) {
+    metricLabel = 'STARS';
+    metricValue = starsText;
+  } else if (m && m.debut) {
+    metricLabel = 'DEBUT';
+    metricValue = m.debut;
+  }
+
+  return {
+    kind,
+    src: null,
+    alt: m && (m.name || m.id) ? `${m.name || m.id}` : 'CodeModel preview',
+    snippet,
+    metric_label: metricLabel,
+    metric_value: metricValue,
+  };
+}
+
+function normalizeModelForPlaza(m) {
+  if (!m || typeof m !== 'object') return null;
+  const pillar = inferPillar(m);
+  const purity_tier = inferPurity(m, pillar);
+  const compile_badge = inferCompileBadge(m, pillar, purity_tier);
+  const runtime_label = inferRuntimeLabel(m, purity_tier);
+  const baseLedger = m.ledger && typeof m.ledger === 'object' ? m.ledger : {};
+  const ledger = {
+    ...baseLedger,
+    compile_badge,
+    runtime_label,
+  };
+  const preview = inferPreview(m, pillar, purity_tier);
+  return {
+    ...m,
+    pillar,
+    purity_tier,
+    ledger,
+    preview,
+  };
+}
+
+function getPillarDefs() {
+  const modDefs = modelsMod.PILLAR_DEFS;
+  if (Array.isArray(modDefs) && modDefs.length > 0) {
+    return modDefs;
+  }
+  return FALLBACK_PILLARS;
+}
+
+function getPurityDefs() {
+  const modDefs = modelsMod.PURITY_DEFS;
+  if (Array.isArray(modDefs) && modDefs.length > 0) {
+    return modDefs;
+  }
+  return FALLBACK_PURITIES;
 }
 
 function getDomainDefs(models) {
-  if (Array.isArray(DOMAIN_DEFS) && DOMAIN_DEFS.length > 0) {
-    return DOMAIN_DEFS;
+  const modDefs = modelsMod.DOMAIN_DEFS;
+  if (Array.isArray(modDefs) && modDefs.length > 0) {
+    return modDefs;
   }
   const seen = new Set();
   for (const m of models || []) {
@@ -427,8 +785,9 @@ function getDomainDefs(models) {
 }
 
 function getBenchmarkDefs(models) {
-  if (Array.isArray(BENCHMARK_DEFS) && BENCHMARK_DEFS.length > 0) {
-    return BENCHMARK_DEFS;
+  const modDefs = modelsMod.BENCHMARK_DEFS;
+  if (Array.isArray(modDefs) && modDefs.length > 0) {
+    return modDefs;
   }
   const seen = new Set();
   for (const m of models || []) {
@@ -451,18 +810,90 @@ function getBenchmarkDefs(models) {
 }
 
 function getEraDefs() {
-  if (Array.isArray(ERA_DEFS) && ERA_DEFS.length > 0) {
-    return ERA_DEFS;
+  const modDefs = modelsMod.ERA_DEFS;
+  if (Array.isArray(modDefs) && modDefs.length > 0) {
+    return modDefs;
   }
   return FALLBACK_ERAS;
+}
+
+function resolvePillarLabel(id, lang) {
+  if (!id || id === 'all') return pl('all_items', lang);
+  const safeLang = lang === 'en' ? 'en' : 'zh';
+  const keyMap = {
+    'code-model': 'pillar_code_model',
+    'code-asset': 'pillar_code_asset',
+    'memory-code': 'pillar_memory_code',
+    'code-factory': 'pillar_code_factory',
+  };
+  const key = keyMap[id];
+  if (key && Object.prototype.hasOwnProperty.call(LOCAL_COPY[safeLang], key)) {
+    return LOCAL_COPY[safeLang][key];
+  }
+  const def = getPillarDefs().find((d) => d && d.id === id);
+  if (def) {
+    if (safeLang === 'en' && (def.label_en || def.labelEn || def.en)) return def.label_en || def.labelEn || def.en;
+    if (safeLang === 'zh' && (def.label_zh || def.labelZh || def.zh)) return def.label_zh || def.labelZh || def.zh;
+  }
+  return id;
+}
+
+function resolvePurityLabel(id, lang) {
+  if (!id || id === 'all') return pl('all_items', lang);
+  const safeLang = lang === 'en' ? 'en' : 'zh';
+  const keyMap = {
+    'tier-a-symbolic': 'purity_tier_a',
+    'tier-b-measured-prior': 'purity_tier_b',
+    'factory-offline': 'purity_factory',
+  };
+  const key = keyMap[id];
+  if (key && Object.prototype.hasOwnProperty.call(LOCAL_COPY[safeLang], key)) {
+    return LOCAL_COPY[safeLang][key];
+  }
+  const def = getPurityDefs().find((d) => d && d.id === id);
+  if (def) {
+    if (safeLang === 'en' && (def.label_en || def.labelEn || def.en)) return def.label_en || def.labelEn || def.en;
+    if (safeLang === 'zh' && (def.label_zh || def.labelZh || def.zh)) return def.label_zh || def.labelZh || def.zh;
+  }
+  return id;
+}
+
+function resolvePurityShort(purityTier, lang) {
+  if (purityTier === 'tier-b-measured-prior') return pl('purity_short_b', lang);
+  if (purityTier === 'factory-offline') return pl('purity_short_f', lang);
+  return pl('purity_short_a', lang);
+}
+
+function resolveDefLabel(def, lang, fallbackMap, i18nPrefix) {
+  const safeLang = lang === 'en' ? 'en' : 'zh';
+  if (!def) return '';
+  if (safeLang === 'en' && (def.labelEn || def.label_en || def.en || def.nameEn)) {
+    return def.labelEn || def.label_en || def.en || def.nameEn;
+  }
+  if (safeLang === 'zh' && (def.labelZh || def.label_zh || def.zh || def.nameZh)) {
+    return def.labelZh || def.label_zh || def.zh || def.nameZh;
+  }
+  if (def.i18nKey) {
+    const val = safeT(def.i18nKey, safeLang);
+    if (val) return val;
+  }
+  if (i18nPrefix && def.id) {
+    const val = safeT(`${i18nPrefix}${def.id}`, safeLang);
+    if (val) return val;
+  }
+  if (fallbackMap && fallbackMap[safeLang] && fallbackMap[safeLang][def.id]) {
+    return fallbackMap[safeLang][def.id];
+  }
+  return def.label || def.name || def.id || '';
 }
 
 function formatLabel(fmt, lang) {
   if (!fmt) return '';
   const key = `format_${fmt}`;
-  const fromI18n = t(key, lang);
-  if (fromI18n && fromI18n !== key) return fromI18n;
-  return pl(key, lang) !== key ? pl(key, lang) : fmt;
+  const fromI18n = safeT(key, lang);
+  if (fromI18n) return fromI18n;
+  const fromLocal = pl(key, lang);
+  return fromLocal !== key ? fromLocal : fmt;
 }
 
 function formatShortLabel(fmt, lang) {
@@ -481,8 +912,9 @@ function formatCompactStars(n) {
 function verifyLabel(v, lang) {
   if (!v || v === 'all') return pl('all_items', lang);
   const key = `verify_${v}`;
-  if (Object.prototype.hasOwnProperty.call(LOCAL_COPY[lang === 'en' ? 'en' : 'zh'], key)) {
-    return pl(key, lang);
+  const safeLang = lang === 'en' ? 'en' : 'zh';
+  if (Object.prototype.hasOwnProperty.call(LOCAL_COPY[safeLang], key)) {
+    return pl(key, safeLang);
   }
   return v;
 }
@@ -500,15 +932,16 @@ function eraLabel(id, lang) {
       return match.labelZh || match.label_zh || match.zh;
     }
     if (match.i18nKey) {
-      const val = t(match.i18nKey, safeLang);
-      if (val && val !== match.i18nKey) return val;
+      const val = safeT(match.i18nKey, safeLang);
+      if (val) return val;
     }
   }
   return pl(`era_${id}`, lang);
 }
 
 function resolvePackIds(packKey, models) {
-  const rawPack = STARTER_PACKS && typeof STARTER_PACKS === 'object' ? STARTER_PACKS[packKey] : null;
+  const packs = modelsMod.STARTER_PACKS;
+  const rawPack = packs && typeof packs === 'object' ? packs[packKey] : null;
   if (Array.isArray(rawPack) && rawPack.length > 0) {
     return rawPack.filter((id) => typeof id === 'string');
   }
@@ -537,11 +970,12 @@ function resolvePackIds(packKey, models) {
 
 function resolvePackLabel(packKey, lang) {
   const safeLang = lang === 'en' ? 'en' : 'zh';
-  const rawPack = STARTER_PACKS && typeof STARTER_PACKS === 'object' ? STARTER_PACKS[packKey] : null;
+  const packs = modelsMod.STARTER_PACKS;
+  const rawPack = packs && typeof packs === 'object' ? packs[packKey] : null;
   if (rawPack && typeof rawPack === 'object' && !Array.isArray(rawPack)) {
     if (rawPack.i18nKey) {
-      const fromI18n = t(rawPack.i18nKey, safeLang);
-      if (fromI18n && fromI18n !== rawPack.i18nKey) {
+      const fromI18n = safeT(rawPack.i18nKey, safeLang);
+      if (fromI18n) {
         return fromI18n.startsWith('+') ? fromI18n : `+ ${fromI18n}`;
       }
     }
@@ -562,9 +996,17 @@ function getActiveFilterEntries(filters, lang, models) {
   if (f.q && f.q.trim()) {
     chips.push({ key: 'q', label: `"${f.q.trim()}"`, patch: { q: '' } });
   }
+  if (f.pillar && f.pillar !== 'all') {
+    const code = PILLAR_SHORT_CODES[f.pillar];
+    const lbl = resolvePillarLabel(f.pillar, lang);
+    chips.push({ key: 'pillar', label: code ? `${code} · ${lbl}` : lbl, patch: { pillar: 'all' } });
+  }
   if (f.tier && f.tier !== 'all') {
     const label = f.tier === 'L1_artifact' ? pl('tier_l1_short', lang) : (f.tier === 'L2_factory' ? pl('tier_l2_short', lang) : f.tier);
     chips.push({ key: 'tier', label, patch: { tier: 'all' } });
+  }
+  if (f.purity && f.purity !== 'all') {
+    chips.push({ key: 'purity', label: resolvePurityLabel(f.purity, lang), patch: { purity: 'all' } });
   }
   if (f.runnableOnly) {
     chips.push({ key: 'runnableOnly', label: pl('runnable_only', lang), patch: { runnableOnly: false } });
@@ -613,50 +1055,234 @@ function countFacetFallback(models, predicate) {
   return n;
 }
 
+/* Pre-S2 Fallback Cross-Facet Query (activated only if queryModels lacks pillar/purity facets) */
+function compareNullableAsc(aVal, bVal) {
+  const aNum = typeof aVal === 'number' && Number.isFinite(aVal) ? aVal : null;
+  const bNum = typeof bVal === 'number' && Number.isFinite(bVal) ? bVal : null;
+  if (aNum === null && bNum === null) return 0;
+  if (aNum === null) return 1;
+  if (bNum === null) return -1;
+  return aNum - bNum;
+}
+
+function compareStarsDesc(a, b) {
+  const aStars = typeof a.stars === 'number' && Number.isFinite(a.stars) ? a.stars : null;
+  const bStars = typeof b.stars === 'number' && Number.isFinite(b.stars) ? b.stars : null;
+  if (aStars === null && bStars === null) return 0;
+  if (aStars === null) return 1;
+  if (bStars === null) return -1;
+  return bStars - aStars;
+}
+
+function compareNameAsc(a, b) {
+  return String(a.name || a.id || '').localeCompare(String(b.name || b.id || ''));
+}
+
+function sortFallbackItems(items, sortKey) {
+  switch (sortKey) {
+    case 'runnable_first':
+      items.sort((a, b) =>
+        ((b.runnable === true ? 1 : 0) - (a.runnable === true ? 1 : 0)) ||
+        compareNullableAsc(a.m1max_latency_us, b.m1max_latency_us) ||
+        compareStarsDesc(a, b) ||
+        compareNameAsc(a, b)
+      );
+      break;
+    case 'release_desc':
+      items.sort((a, b) => {
+        const aKey = a.debut || String(a.pushed_at || '').slice(0, 7);
+        const bKey = b.debut || String(b.pushed_at || '').slice(0, 7);
+        return bKey.localeCompare(aKey) || compareStarsDesc(a, b) || compareNameAsc(a, b);
+      });
+      break;
+    case 'stars':
+      items.sort((a, b) => compareStarsDesc(a, b) || compareNameAsc(a, b));
+      break;
+    case 'latency_asc':
+      items.sort((a, b) =>
+        compareNullableAsc(a.m1max_latency_us, b.m1max_latency_us) ||
+        ((b.runnable === true ? 1 : 0) - (a.runnable === true ? 1 : 0)) ||
+        compareStarsDesc(a, b) ||
+        compareNameAsc(a, b)
+      );
+      break;
+    case 'name':
+      items.sort(compareNameAsc);
+      break;
+    case 'era_hot':
+    default:
+      items.sort((a, b) =>
+        ((ERA_RANK[b.era] || 0) - (ERA_RANK[a.era] || 0)) ||
+        String(b.debut || '').localeCompare(String(a.debut || '')) ||
+        ((b.runnable === true ? 1 : 0) - (a.runnable === true ? 1 : 0)) ||
+        ((VERIFY_RANK[b.verification_tier] || 0) - (VERIFY_RANK[a.verification_tier] || 0)) ||
+        compareStarsDesc(a, b) ||
+        compareNameAsc(a, b)
+      );
+      break;
+  }
+}
+
+function fallbackCrossFacetQuery(list, f, savedIds) {
+  const savedSet = new Set(Array.isArray(savedIds) ? savedIds : []);
+  const qTokens = String(f.q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const fPillar = f.pillar || 'all';
+  const fPurity = f.purity || 'all';
+  const fTier = f.tier || 'all';
+  const fDomain = f.domain || 'all';
+  const fEra = f.era || 'all';
+  const fBench = f.bench || 'all';
+  const fVerify = f.verify || 'all';
+  const fFormat = f.format || 'all';
+  const fRun = Boolean(f.runnableOnly);
+  const fSaved = Boolean(f.savedOnly);
+
+  const fc = {
+    pillar: { all: 0, 'code-model': 0, 'code-asset': 0, 'memory-code': 0, 'code-factory': 0 },
+    purity: { all: 0, 'tier-a-symbolic': 0, 'tier-b-measured-prior': 0, 'factory-offline': 0 },
+    tier: { all: 0, L1_artifact: 0, L2_factory: 0 },
+    domain: { all: 0 },
+    era: { all: 0, gen3_2026: 0, gen2_llm: 0, gen1_classic: 0 },
+    bench: { all: 0 },
+    verify: { all: 0, benchmarked_m1max: 0, smoke_reproduced: 0, code_audited: 0 },
+    format: { all: 0 },
+    runnable: 0,
+    saved: 0,
+  };
+
+  const items = [];
+  const seenSaved = new Set();
+
+  for (const m of list) {
+    if (m.id && savedSet.has(m.id)) seenSaved.add(m.id);
+
+    if (qTokens.length > 0) {
+      const hay = [
+        m.name, m.id, m.repo_full_name, m.summary_zh, m.summary_en,
+        m.highlight_zh, m.highlight_en, m.pillar, m.purity_tier,
+        m.ledger && m.ledger.compile_badge,
+        Array.isArray(m.tags) ? m.tags.join(' ') : '',
+        Array.isArray(m.benchmarks) ? m.benchmarks.join(' ') : '',
+        m.artifact_format, m.language, m.domain, m.subcategory,
+      ].filter(Boolean).join(' ').toLowerCase();
+      if (!qTokens.every((tok) => hay.includes(tok))) continue;
+    }
+
+    if (fSaved && !savedSet.has(m.id)) continue;
+
+    const benches = Array.isArray(m.benchmarks) ? m.benchmarks : [];
+    const pPillar = fPillar === 'all' || m.pillar === fPillar;
+    const pPurity = fPurity === 'all' || m.purity_tier === fPurity;
+    const pTier = fTier === 'all' || m.tier === fTier;
+    const pDomain = fDomain === 'all' || m.domain === fDomain;
+    const pEra = fEra === 'all' || m.era === fEra;
+    const pBench = fBench === 'all' || benches.includes(fBench);
+    const pVerify = fVerify === 'all' || m.verification_tier === fVerify;
+    const pFormat = fFormat === 'all' || m.artifact_format === fFormat;
+    const pRun = !fRun || m.runnable === true;
+
+    const failed =
+      (pPillar ? 0 : 1) + (pPurity ? 0 : 1) + (pTier ? 0 : 1) +
+      (pDomain ? 0 : 1) + (pEra ? 0 : 1) + (pBench ? 0 : 1) +
+      (pVerify ? 0 : 1) + (pFormat ? 0 : 1) + (pRun ? 0 : 1);
+
+    if (failed > 1) continue;
+    if (failed === 0) items.push(m);
+
+    if (failed === 0 || !pPillar) {
+      fc.pillar.all += 1;
+      fc.pillar[m.pillar] = (fc.pillar[m.pillar] || 0) + 1;
+    }
+    if (failed === 0 || !pPurity) {
+      fc.purity.all += 1;
+      fc.purity[m.purity_tier] = (fc.purity[m.purity_tier] || 0) + 1;
+    }
+    if (failed === 0 || !pTier) {
+      fc.tier.all += 1;
+      if (m.tier) fc.tier[m.tier] = (fc.tier[m.tier] || 0) + 1;
+    }
+    if (failed === 0 || !pDomain) {
+      fc.domain.all += 1;
+      if (m.domain) fc.domain[m.domain] = (fc.domain[m.domain] || 0) + 1;
+    }
+    if (failed === 0 || !pEra) {
+      fc.era.all += 1;
+      if (m.era) fc.era[m.era] = (fc.era[m.era] || 0) + 1;
+    }
+    if (failed === 0 || !pBench) {
+      fc.bench.all += 1;
+      for (const b of benches) fc.bench[b] = (fc.bench[b] || 0) + 1;
+    }
+    if (failed === 0 || !pVerify) {
+      fc.verify.all += 1;
+      if (m.verification_tier) fc.verify[m.verification_tier] = (fc.verify[m.verification_tier] || 0) + 1;
+    }
+    if (failed === 0 || !pFormat) {
+      fc.format.all += 1;
+      if (m.artifact_format) fc.format[m.artifact_format] = (fc.format[m.artifact_format] || 0) + 1;
+    }
+    if ((failed === 0 || !pRun) && m.runnable === true) {
+      fc.runnable += 1;
+    }
+  }
+
+  fc.saved = seenSaved.size;
+  sortFallbackItems(items, f.sort || 'era_hot');
+  return { items, total: list.length, facetCounts: fc };
+}
+
+function runCatalogQuery(models, filters, savedIds) {
+  const f = filters || DEFAULT_FILTERS;
+  if (typeof queryMod.queryModels === 'function') {
+    const res = queryMod.queryModels(models, f, savedIds);
+    const hasV4Facets = Boolean(
+      res &&
+      res.facetCounts &&
+      res.facetCounts.pillar &&
+      res.facetCounts.purity
+    );
+    if (hasV4Facets) {
+      const fPillar = f.pillar || 'all';
+      const fPurity = f.purity || 'all';
+      const itemsValid = Array.isArray(res.items) && res.items.every((m) =>
+        (fPillar === 'all' || m.pillar === fPillar) &&
+        (fPurity === 'all' || m.purity_tier === fPurity)
+      );
+      if (itemsValid) return res;
+    }
+  }
+  return fallbackCrossFacetQuery(models, f, savedIds);
+}
+
 function getMissionStatsText(models, lang) {
   const list = Array.isArray(models) ? models : [];
   if (list.length === 0) return pl('mission_loading', lang);
   let l1 = 0;
   let l2 = 0;
   let runnable = 0;
-  const domainSet = new Set();
-  const benchSet = new Set();
+  const pillarSet = new Set();
   for (const m of list) {
     if (!m) continue;
     if (m.tier === 'L1_artifact') l1 += 1;
     else if (m.tier === 'L2_factory') l2 += 1;
     if (m.runnable === true) runnable += 1;
-    if (m.domain) domainSet.add(m.domain);
-    if (Array.isArray(m.benchmarks)) {
-      for (const b of m.benchmarks) {
-        if (b) benchSet.add(b);
-      }
-    }
+    if (m.pillar) pillarSet.add(m.pillar);
   }
-  const domainDefs = getDomainDefs(list).filter((d) => d && d.id && d.id !== 'all');
-  const benchDefs = getBenchmarkDefs(list).filter((b) => b && b.id && b.id !== 'all');
-  const domainCount = domainSet.size > 0 ? Math.max(domainDefs.length, domainSet.size) : domainDefs.length;
-  const benchCount = benchSet.size > 0 ? Math.max(benchDefs.length, benchSet.size) : benchDefs.length;
-
+  const pillarCount = pillarSet.size || 4;
+  const pillarText = pillarCount === 4
+    ? pl('mission_pillars_four', lang)
+    : pl('mission_pillars_fmt', lang).replace('{n}', String(pillarCount));
   const sep = ` ${pl('mission_sep', lang)} `;
-  if (lang === 'en') {
-    return [
-      `${list.length} ${pl('mission_verified', lang)}`,
-      `${l1} L1 / ${l2} L2`,
-      `${domainCount} ${pl('mission_domains', lang)}`,
-      `${benchCount} ${pl('mission_benchmarks', lang)}`,
-      `${runnable} ${pl('mission_runnable', lang)}`,
-    ].join(sep);
-  }
+
   return [
     `${list.length} ${pl('mission_verified', lang)}`,
     `${l1} L1 / ${l2} L2`,
-    `${domainCount} ${pl('mission_domains', lang)}`,
-    `${benchCount} ${pl('mission_benchmarks', lang)}`,
+    pillarText,
     `${runnable} ${pl('mission_runnable', lang)}`,
   ].join(sep);
 }
 
+/* Monochrome SVG Icons */
 function makeSearchIcon() {
   return svgEl(
     'svg',
@@ -734,6 +1360,250 @@ function makeFilterIcon() {
   );
 }
 
+/* Deterministic Monochrome Symbolic Micro-Card SVGs (320×180, tokens only) */
+function truncateText(raw, maxLen) {
+  const s = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= maxLen) return s;
+  return `${s.slice(0, Math.max(1, maxLen - 1))}…`;
+}
+
+function makeSvgText(attrs, content) {
+  const node = svgEl('text', attrs);
+  node.textContent = content;
+  return node;
+}
+
+function buildEquationSvg(m, lang) {
+  const p = m.preview || {};
+  const expr = truncateText(p.snippet || 'f(x) → y', 32);
+  const mLabel = truncateText(p.metric_label || 'SYMBOLIC', 16);
+  const mVal = truncateText(p.metric_value || '0W · 0T', 18);
+  const fillColor = m.runnable ? 'var(--accent-amber-bar)' : 'var(--text-heading)';
+
+  const svg = svgEl(
+    'svg',
+    {
+      class: 'plaza-micro-svg',
+      viewBox: '0 0 320 180',
+      width: '320',
+      height: '180',
+      role: 'img',
+      'aria-label': `${m.name || m.id}: ${expr}`,
+    },
+    svgEl('rect', { x: '0', y: '0', width: '320', height: '180', fill: 'var(--bg-surface)' }),
+    svgEl('line', { x1: '20', y1: '52', x2: '300', y2: '52', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
+    svgEl('line', { x1: '20', y1: '124', x2: '300', y2: '124', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
+    svgEl('line', { x1: '20', y1: '88', x2: '300', y2: '88', stroke: 'var(--line-hairline)', 'stroke-width': '1', 'stroke-dasharray': '3 4' }),
+    makeSvgText(
+      { x: '20', y: '34', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '9.5', 'letter-spacing': '0.06em' },
+      pl('svg_eq_tag', lang)
+    ),
+    svgEl('rect', { x: '20', y: '62', width: '280', height: '50', rx: '4', fill: 'var(--bg-elevated)', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
+    svgEl('rect', { x: '20', y: '62', width: '3', height: '50', rx: '1', fill: fillColor }),
+    makeSvgText(
+      { x: '34', y: '92', fill: 'var(--text-heading)', 'font-family': 'var(--font-mono)', 'font-size': '13', 'font-weight': '600' },
+      expr
+    ),
+    makeSvgText(
+      { x: '20', y: '146', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '9.5' },
+      mLabel
+    ),
+    makeSvgText(
+      { x: '300', y: '146', fill: 'var(--text-heading)', 'font-family': 'var(--font-mono)', 'font-size': '10.5', 'font-weight': '600', 'text-anchor': 'end' },
+      mVal
+    ),
+    svgEl('rect', { x: '20', y: '154', width: '280', height: '4', rx: '2', fill: 'var(--line-hairline)' }),
+    svgEl('rect', { x: '20', y: '154', width: m.runnable ? '210' : '168', height: '4', rx: '2', fill: fillColor })
+  );
+  return svg;
+}
+
+function buildMemoryPipeSvg(m, lang) {
+  const p = m.preview || {};
+  const rule = truncateText(p.snippet || 'if mismatch: patch_rule()', 34);
+  const mLabel = truncateText(p.metric_label || 'REFLEX', 16);
+  const mVal = truncateText(p.metric_value || '0-Token', 18);
+  const accent = m.runnable ? 'var(--accent-amber-bar)' : 'var(--text-heading)';
+
+  return svgEl(
+    'svg',
+    {
+      class: 'plaza-micro-svg',
+      viewBox: '0 0 320 180',
+      width: '320',
+      height: '180',
+      role: 'img',
+      'aria-label': `${m.name || m.id}: ${rule}`,
+    },
+    svgEl('rect', { x: '0', y: '0', width: '320', height: '180', fill: 'var(--bg-surface)' }),
+    makeSvgText(
+      { x: '20', y: '34', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '9.5', 'letter-spacing': '0.06em' },
+      pl('svg_mem_tag', lang)
+    ),
+    /* Node 1: Trace */
+    svgEl('rect', { x: '20', y: '56', width: '74', height: '38', rx: '4', fill: 'var(--bg-elevated)', stroke: 'var(--line-strong)', 'stroke-width': '1' }),
+    makeSvgText(
+      { x: '57', y: '79', fill: 'var(--text-body)', 'font-family': 'var(--font-mono)', 'font-size': '10.5', 'text-anchor': 'middle' },
+      pl('svg_mem_n1', lang)
+    ),
+    /* Arrow 1 */
+    svgEl('line', { x1: '96', y1: '75', x2: '117', y2: '75', stroke: 'var(--line-strong)', 'stroke-width': '1.2' }),
+    svgEl('polyline', { points: '113,71 118,75 113,79', fill: 'none', stroke: 'var(--line-strong)', 'stroke-width': '1.2' }),
+    /* Node 2: Compile */
+    svgEl('rect', { x: '120', y: '56', width: '74', height: '38', rx: '4', fill: 'var(--bg-elevated)', stroke: 'var(--line-strong)', 'stroke-width': '1' }),
+    makeSvgText(
+      { x: '157', y: '79', fill: 'var(--text-body)', 'font-family': 'var(--font-mono)', 'font-size': '10.5', 'text-anchor': 'middle' },
+      pl('svg_mem_n2', lang)
+    ),
+    /* Arrow 2 */
+    svgEl('line', { x1: '196', y1: '75', x2: '217', y2: '75', stroke: accent, 'stroke-width': '1.2' }),
+    svgEl('polyline', { points: '213,71 218,75 213,79', fill: 'none', stroke: accent, 'stroke-width': '1.2' }),
+    /* Node 3: 0-Tok Reflex */
+    svgEl('rect', { x: '220', y: '56', width: '80', height: '38', rx: '4', fill: 'var(--bg-elevated)', stroke: accent, 'stroke-width': '1.3' }),
+    svgEl('rect', { x: '220', y: '56', width: '3', height: '38', rx: '1', fill: accent }),
+    makeSvgText(
+      { x: '261', y: '79', fill: 'var(--text-heading)', 'font-family': 'var(--font-mono)', 'font-size': '10', 'font-weight': '600', 'text-anchor': 'middle' },
+      pl('svg_mem_n3', lang)
+    ),
+    /* Rule snippet strip */
+    svgEl('rect', { x: '20', y: '109', width: '280', height: '24', rx: '4', fill: 'var(--bg-elevated)', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
+    makeSvgText(
+      { x: '30', y: '125', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '10' },
+      rule
+    ),
+    makeSvgText(
+      { x: '20', y: '154', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '9.5' },
+      mLabel
+    ),
+    makeSvgText(
+      { x: '300', y: '154', fill: 'var(--text-heading)', 'font-family': 'var(--font-mono)', 'font-size': '10.5', 'font-weight': '600', 'text-anchor': 'end' },
+      mVal
+    )
+  );
+}
+
+function buildMetricFlowSvg(m, lang) {
+  const p = m.preview || {};
+  const snippet = truncateText(p.snippet || 'x → pure_code(x) → y', 34);
+  const mLabel = truncateText(p.metric_label || 'RUNTIME', 16);
+  const mVal = truncateText(p.metric_value || '0W · 0T', 18);
+  const midLabel = m.purity_tier === 'factory-offline'
+    ? 'Offline Gen'
+    : (m.purity_tier === 'tier-b-measured-prior' ? 'Code + Prior' : pl('svg_flow_mid', lang));
+  const accent = m.runnable ? 'var(--accent-amber-bar)' : 'var(--text-heading)';
+
+  return svgEl(
+    'svg',
+    {
+      class: 'plaza-micro-svg',
+      viewBox: '0 0 320 180',
+      width: '320',
+      height: '180',
+      role: 'img',
+      'aria-label': `${m.name || m.id}: ${snippet}`,
+    },
+    svgEl('rect', { x: '0', y: '0', width: '320', height: '180', fill: 'var(--bg-surface)' }),
+    svgEl('line', { x1: '20', y1: '44', x2: '300', y2: '44', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
+    makeSvgText(
+      { x: '20', y: '34', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '9.5', 'letter-spacing': '0.06em' },
+      `${PILLAR_SHORT_CODES[m.pillar] || 'P1'} · ${pl('svg_flow_tag', lang)}`
+    ),
+    /* Input node */
+    svgEl('rect', { x: '20', y: '60', width: '62', height: '32', rx: '4', fill: 'var(--bg-elevated)', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
+    makeSvgText(
+      { x: '51', y: '80', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '10', 'text-anchor': 'middle' },
+      pl('svg_flow_in', lang)
+    ),
+    /* Connector 1 */
+    svgEl('line', { x1: '84', y1: '76', x2: '104', y2: '76', stroke: 'var(--line-strong)', 'stroke-width': '1.2' }),
+    svgEl('polyline', { points: '100,72 105,76 100,80', fill: 'none', stroke: 'var(--line-strong)', 'stroke-width': '1.2' }),
+    /* Center Kernel node */
+    svgEl('rect', { x: '107', y: '56', width: '106', height: '40', rx: '4', fill: 'var(--bg-elevated)', stroke: accent, 'stroke-width': '1.2' }),
+    svgEl('rect', { x: '107', y: '56', width: '3', height: '40', rx: '1', fill: accent }),
+    makeSvgText(
+      { x: '161', y: '80', fill: 'var(--text-heading)', 'font-family': 'var(--font-mono)', 'font-size': '10.5', 'font-weight': '600', 'text-anchor': 'middle' },
+      midLabel
+    ),
+    /* Connector 2 */
+    svgEl('line', { x1: '215', y1: '76', x2: '235', y2: '76', stroke: 'var(--line-strong)', 'stroke-width': '1.2' }),
+    svgEl('polyline', { points: '231,72 236,76 231,80', fill: 'none', stroke: 'var(--line-strong)', 'stroke-width': '1.2' }),
+    /* Output node */
+    svgEl('rect', { x: '238', y: '60', width: '62', height: '32', rx: '4', fill: 'var(--bg-elevated)', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
+    makeSvgText(
+      { x: '269', y: '80', fill: 'var(--text-body)', 'font-family': 'var(--font-mono)', 'font-size': '10', 'text-anchor': 'middle' },
+      pl('svg_flow_out', lang)
+    ),
+    /* Compact descriptor line */
+    makeSvgText(
+      { x: '20', y: '119', fill: 'var(--text-body)', 'font-family': 'var(--font-mono)', 'font-size': '10.5' },
+      snippet
+    ),
+    /* Bottom divider + metric callout */
+    svgEl('line', { x1: '20', y1: '134', x2: '300', y2: '134', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
+    makeSvgText(
+      { x: '20', y: '154', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '9.5' },
+      mLabel
+    ),
+    makeSvgText(
+      { x: '300', y: '154', fill: m.runnable ? 'var(--accent-amber)' : 'var(--text-heading)', 'font-family': 'var(--font-mono)', 'font-size': '11', 'font-weight': '600', 'text-anchor': 'end' },
+      mVal
+    )
+  );
+}
+
+function buildFallbackMicroSvg(m, lang) {
+  const kind = (m.preview && m.preview.kind) || '';
+  if (kind === 'equation' || m.domain === 'symbolic_eq' || m.artifact_format === 'symbolic_formula') {
+    return buildEquationSvg(m, lang);
+  }
+  if (kind === 'memory-pipe' || m.pillar === 'memory-code') {
+    return buildMemoryPipeSvg(m, lang);
+  }
+  return buildMetricFlowSvg(m, lang);
+}
+
+function buildCardPreview(m, lang) {
+  const p = m.preview || {};
+  const pShort = PILLAR_SHORT_CODES[m.pillar] || 'P1';
+  const cornerText = p.kind === 'thumb' && m.ledger && m.ledger.runtime_label
+    ? `${pShort} · ${m.ledger.runtime_label}`
+    : `${pShort} · ${resolvePurityShort(m.purity_tier, lang)}`;
+
+  const previewWrap = el('div', {
+    className: 'plaza-card-preview',
+    'data-preview-kind': p.kind || 'metric-flow',
+  });
+
+  if (p.kind === 'thumb' && p.src) {
+    const isSvgThumb = /\.svg(\?|$)/i.test(p.src);
+    const imgEl = el('img', {
+      className: `plaza-thumb-img${isSvgThumb ? ' is-contain' : ''}`,
+      src: p.src,
+      alt: p.alt || m.name || m.id || '',
+      width: '320',
+      height: '180',
+      loading: 'eager',
+      decoding: 'async',
+    });
+    imgEl.addEventListener('error', () => {
+      if (!previewWrap.contains(imgEl)) return;
+      const fallbackSvg = buildFallbackMicroSvg(m, lang);
+      previewWrap.replaceChild(fallbackSvg, imgEl);
+      previewWrap.setAttribute(
+        'data-preview-kind',
+        m.pillar === 'memory-code' ? 'memory-pipe' : (m.domain === 'symbolic_eq' ? 'equation' : 'metric-flow')
+      );
+    });
+    previewWrap.appendChild(imgEl);
+  } else {
+    previewWrap.appendChild(buildFallbackMicroSvg(m, lang));
+  }
+
+  previewWrap.appendChild(el('span', { className: 'plaza-preview-corner tabular-nums', text: cornerText }));
+  return previewWrap;
+}
+
+/* Facet List Sync (preserves keyboard focus & attributes) */
 function syncFacetList(listEl, options) {
   const existing = [...listEl.querySelectorAll(':scope > button.plaza-facet-item')];
   const sameShape = existing.length === options.length
@@ -744,10 +1614,20 @@ function syncFacetList(listEl, options) {
       const opt = options[i];
       btn.classList.toggle('is-active', Boolean(opt.active));
       btn.setAttribute('aria-pressed', opt.active ? 'true' : 'false');
+      if (opt.title) btn.setAttribute('title', opt.title);
+      if (opt.dataAttrs) {
+        for (const [k, v] of Object.entries(opt.dataAttrs)) {
+          if (v !== undefined && v !== null) btn.setAttribute(k, String(v));
+        }
+      }
       btn._onFacetClick = opt.onClick;
-      const labelNode = btn.querySelector('.plaza-facet-label');
-      if (labelNode && labelNode.textContent !== opt.label) {
-        labelNode.textContent = opt.label;
+      const codeNode = btn.querySelector('.plaza-pillar-code');
+      if (codeNode && opt.code && codeNode.textContent !== opt.code) {
+        codeNode.textContent = opt.code;
+      }
+      const labelTextNode = btn.querySelector('.plaza-facet-label-text') || btn.querySelector('.plaza-facet-label');
+      if (labelTextNode && labelTextNode.textContent !== opt.label) {
+        labelTextNode.textContent = opt.label;
       }
       const countNode = btn.querySelector('.plaza-facet-count');
       if (countNode && opt.count !== undefined && opt.count !== null) {
@@ -763,15 +1643,28 @@ function syncFacetList(listEl, options) {
 
   clearNode(listEl);
   options.forEach((opt) => {
+    const attrs = {
+      className: `plaza-facet-item${opt.active ? ' is-active' : ''}`,
+      type: 'button',
+      'data-facet-value': String(opt.id),
+      'aria-pressed': opt.active ? 'true' : 'false',
+      title: opt.title || null,
+    };
+    if (opt.dataAttrs) {
+      Object.assign(attrs, opt.dataAttrs);
+    }
+
+    const labelChildren = opt.code
+      ? [
+          el('span', { className: 'plaza-pillar-code tabular-nums', text: opt.code }),
+          el('span', { className: 'plaza-facet-label-text', text: opt.label }),
+        ]
+      : [el('span', { className: 'plaza-facet-label-text', text: opt.label })];
+
     const btn = el(
       'button',
-      {
-        className: `plaza-facet-item${opt.active ? ' is-active' : ''}`,
-        type: 'button',
-        'data-facet-value': String(opt.id),
-        'aria-pressed': opt.active ? 'true' : 'false',
-      },
-      el('span', { className: 'plaza-facet-label', text: opt.label }),
+      attrs,
+      el('span', { className: 'plaza-facet-label' }, ...labelChildren),
       opt.count !== undefined && opt.count !== null
         ? el('span', { className: 'plaza-facet-count tabular-nums', text: String(opt.count) })
         : null
@@ -837,6 +1730,17 @@ function syncPackList(listEl, packOptions) {
 }
 
 function buildFacetTree(useIds) {
+  /* 1. Four Pillars (default expanded) */
+  const pillarHeading = el('h2', { className: 'plaza-facet-heading' });
+  const pillarList = el('div', {
+    className: 'plaza-facet-list',
+    id: useIds ? 'filter-pillar' : null,
+    'data-facet-group': 'pillar',
+    role: 'group',
+  });
+  const pillarSection = el('section', { className: 'plaza-facet-group' }, pillarHeading, pillarList);
+
+  /* 2. Runtime Tier (L1/L2) */
   const tierHeading = el('h2', { className: 'plaza-facet-heading' });
   const tierList = el('div', {
     className: 'plaza-facet-list',
@@ -846,6 +1750,17 @@ function buildFacetTree(useIds) {
   });
   const tierSection = el('section', { className: 'plaza-facet-group' }, tierHeading, tierList);
 
+  /* 3. Purity Tier (default expanded) */
+  const purityHeading = el('h2', { className: 'plaza-facet-heading' });
+  const purityList = el('div', {
+    className: 'plaza-facet-list',
+    id: useIds ? 'filter-purity' : null,
+    'data-facet-group': 'purity',
+    role: 'group',
+  });
+  const puritySection = el('section', { className: 'plaza-facet-group' }, purityHeading, purityList);
+
+  /* 4. Live Browser Runnable */
   const runHeading = el('h2', { className: 'plaza-facet-heading' });
   const runList = el('div', {
     className: 'plaza-facet-list',
@@ -855,6 +1770,7 @@ function buildFacetTree(useIds) {
   });
   const runSection = el('section', { className: 'plaza-facet-group' }, runHeading, runList);
 
+  /* 5. Capability Domains */
   const domainHeading = el('h2', { className: 'plaza-facet-heading' });
   const domainList = el('div', {
     className: 'plaza-facet-list',
@@ -864,6 +1780,7 @@ function buildFacetTree(useIds) {
   });
   const domainSection = el('section', { className: 'plaza-facet-group' }, domainHeading, domainList);
 
+  /* Collapsible <details> groups */
   const eraSummary = el('summary', { className: 'plaza-facet-summary' });
   const eraList = el('div', {
     className: 'plaza-facet-list',
@@ -917,9 +1834,23 @@ function buildFacetTree(useIds) {
   const packsDetails = el('details', { className: 'plaza-facet-details', 'data-group': 'packs' }, packsSummary, packsList);
 
   return {
-    sections: [tierSection, runSection, domainSection, eraDetails, benchDetails, vfDetails, packsDetails],
+    sections: [
+      pillarSection,
+      tierSection,
+      puritySection,
+      runSection,
+      domainSection,
+      eraDetails,
+      benchDetails,
+      vfDetails,
+      packsDetails,
+    ],
+    pillarHeading,
+    pillarList,
     tierHeading,
     tierList,
+    purityHeading,
+    purityList,
     runHeading,
     runList,
     domainHeading,
@@ -938,34 +1869,61 @@ function buildFacetTree(useIds) {
   };
 }
 
-function patchFacetTree(refs, models, queryRes, state) {
+function patchFacetTree(refsObj, models, queryRes, state) {
   const lang = state.lang === 'en' ? 'en' : 'zh';
   const f = state.filters || DEFAULT_FILTERS;
   const fc = (queryRes && queryRes.facetCounts) || {};
   const totalCount = queryRes && Number.isFinite(queryRes.total) ? queryRes.total : models.length;
 
-  refs.tierHeading.textContent = pl('facet_tier', lang);
-  refs.runHeading.textContent = pl('facet_runnable', lang);
-  refs.domainHeading.textContent = pl('facet_domain', lang);
-  refs.eraSummary.textContent = pl('facet_era', lang);
-  refs.benchSummary.textContent = pl('facet_bench', lang);
-  refs.vfSummary.textContent = pl('facet_verify_format', lang);
-  refs.verifySub.textContent = pl('facet_verify', lang);
-  refs.formatSub.textContent = pl('facet_format', lang);
-  refs.packsSummary.textContent = pl('facet_packs', lang);
+  refsObj.pillarHeading.textContent = pl('facet_pillar', lang);
+  refsObj.tierHeading.textContent = pl('facet_tier', lang);
+  refsObj.purityHeading.textContent = pl('facet_purity', lang);
+  refsObj.runHeading.textContent = pl('facet_runnable', lang);
+  refsObj.domainHeading.textContent = pl('facet_domain', lang);
+  refsObj.eraSummary.textContent = pl('facet_era', lang);
+  refsObj.benchSummary.textContent = pl('facet_bench', lang);
+  refsObj.vfSummary.textContent = pl('facet_verify_format', lang);
+  refsObj.verifySub.textContent = pl('facet_verify', lang);
+  refsObj.formatSub.textContent = pl('facet_format', lang);
+  refsObj.packsSummary.textContent = pl('facet_packs', lang);
 
-  refs.tierList.setAttribute('aria-label', pl('facet_tier', lang));
-  refs.runList.setAttribute('aria-label', pl('facet_runnable', lang));
-  refs.domainList.setAttribute('aria-label', pl('facet_domain', lang));
-  refs.eraList.setAttribute('aria-label', pl('facet_era', lang));
-  refs.benchList.setAttribute('aria-label', pl('facet_bench', lang));
-  refs.verifyList.setAttribute('aria-label', pl('facet_verify', lang));
-  refs.formatList.setAttribute('aria-label', pl('facet_format', lang));
-  refs.packsList.setAttribute('aria-label', pl('facet_packs', lang));
+  refsObj.pillarList.setAttribute('aria-label', pl('facet_pillar', lang));
+  refsObj.tierList.setAttribute('aria-label', pl('facet_tier', lang));
+  refsObj.purityList.setAttribute('aria-label', pl('facet_purity', lang));
+  refsObj.runList.setAttribute('aria-label', pl('facet_runnable', lang));
+  refsObj.domainList.setAttribute('aria-label', pl('facet_domain', lang));
+  refsObj.eraList.setAttribute('aria-label', pl('facet_era', lang));
+  refsObj.benchList.setAttribute('aria-label', pl('facet_bench', lang));
+  refsObj.verifyList.setAttribute('aria-label', pl('facet_verify', lang));
+  refsObj.formatList.setAttribute('aria-label', pl('facet_format', lang));
+  refsObj.packsList.setAttribute('aria-label', pl('facet_packs', lang));
 
-  // 1. Tier
+  /* 1. Four Pillars */
+  const pillarCounts = fc.pillar || {};
+  const pillarDefs = getPillarDefs();
+  syncFacetList(
+    refsObj.pillarList,
+    pillarDefs.filter((def) => def && def.id).map((def) => {
+      const code = def.id === 'all' ? null : (PILLAR_SHORT_CODES[def.id] || null);
+      const label = def.id === 'all' ? pl('all_items', lang) : resolvePillarLabel(def.id, lang);
+      return {
+        id: def.id,
+        code,
+        label,
+        title: code ? `${code} · ${label}` : label,
+        dataAttrs: def.id === 'all' ? { 'data-pillar': 'all' } : { 'data-pillar': def.id },
+        count: def.id === 'all'
+          ? (pillarCounts.all ?? totalCount)
+          : (pillarCounts[def.id] ?? countFacetFallback(models, (m) => m.pillar === def.id)),
+        active: (f.pillar || 'all') === def.id,
+        onClick: () => updateFilters({ pillar: def.id }),
+      };
+    })
+  );
+
+  /* 2. Runtime Tier */
   const tierCounts = fc.tier || {};
-  syncFacetList(refs.tierList, [
+  syncFacetList(refsObj.tierList, [
     {
       id: 'all',
       label: pl('all_items', lang),
@@ -989,11 +1947,32 @@ function patchFacetTree(refs, models, queryRes, state) {
     },
   ]);
 
-  // 2. Runnable
+  /* 3. Purity Tier */
+  const purityCounts = fc.purity || {};
+  const purityDefs = getPurityDefs();
+  syncFacetList(
+    refsObj.purityList,
+    purityDefs.filter((def) => def && def.id).map((def) => {
+      const label = def.id === 'all' ? pl('all_items', lang) : resolvePurityLabel(def.id, lang);
+      return {
+        id: def.id,
+        label,
+        title: label,
+        dataAttrs: { 'data-purity': def.id },
+        count: def.id === 'all'
+          ? (purityCounts.all ?? totalCount)
+          : (purityCounts[def.id] ?? countFacetFallback(models, (m) => m.purity_tier === def.id)),
+        active: (f.purity || 'all') === def.id,
+        onClick: () => updateFilters({ purity: def.id }),
+      };
+    })
+  );
+
+  /* 4. Runnable */
   const runnableCount = typeof fc.runnable === 'number'
     ? fc.runnable
     : countFacetFallback(models, (m) => m.runnable === true);
-  syncFacetList(refs.runList, [
+  syncFacetList(refsObj.runList, [
     {
       id: 'runnable_only',
       label: pl('runnable_only', lang),
@@ -1003,11 +1982,11 @@ function patchFacetTree(refs, models, queryRes, state) {
     },
   ]);
 
-  // 3. Domain
+  /* 5. Domain */
   const domainCounts = fc.domain || {};
   const domainDefs = getDomainDefs(models);
   syncFacetList(
-    refs.domainList,
+    refsObj.domainList,
     domainDefs.filter((def) => def && def.id).map((def) => ({
       id: def.id,
       label: def.id === 'all'
@@ -1021,11 +2000,11 @@ function patchFacetTree(refs, models, queryRes, state) {
     }))
   );
 
-  // 4. Era (collapsed by default)
+  /* 6. Era (collapsed by default) */
   const eraCounts = fc.era || {};
   const eraDefs = getEraDefs();
   syncFacetList(
-    refs.eraList,
+    refsObj.eraList,
     eraDefs.filter((def) => def && def.id).map((def) => ({
       id: def.id,
       label: def.id === 'all' ? pl('all_items', lang) : eraLabel(def.id, lang),
@@ -1037,11 +2016,11 @@ function patchFacetTree(refs, models, queryRes, state) {
     }))
   );
 
-  // 5. Benchmarks (collapsed by default)
+  /* 7. Benchmarks (collapsed by default) */
   const benchCounts = fc.bench || {};
   const benchDefs = getBenchmarkDefs(models);
   syncFacetList(
-    refs.benchList,
+    refsObj.benchList,
     benchDefs.filter((def) => def && def.id).map((def) => ({
       id: def.id,
       label: def.id === 'all'
@@ -1055,10 +2034,10 @@ function patchFacetTree(refs, models, queryRes, state) {
     }))
   );
 
-  // 6. Verify + Format (collapsed by default)
+  /* 8. Verify + Format (collapsed by default) */
   const verifyCounts = fc.verify || {};
   syncFacetList(
-    refs.verifyList,
+    refsObj.verifyList,
     VERIFY_OPTIONS.map((vId) => ({
       id: vId,
       label: verifyLabel(vId, lang),
@@ -1073,7 +2052,7 @@ function patchFacetTree(refs, models, queryRes, state) {
   const formatCounts = fc.format || {};
   const formatOpts = getFormatOptions(models, fc);
   syncFacetList(
-    refs.formatList,
+    refsObj.formatList,
     formatOpts.map((fmt) => ({
       id: fmt,
       label: fmt === 'all' ? pl('all_items', lang) : formatLabel(fmt, lang),
@@ -1085,9 +2064,9 @@ function patchFacetTree(refs, models, queryRes, state) {
     }))
   );
 
-  // 7. Starter Packs (collapsed by default)
+  /* 9. Starter Packs (collapsed by default) */
   syncPackList(
-    refs.packsList,
+    refsObj.packsList,
     STARTER_PACK_KEYS.map((packKey) => {
       const ids = resolvePackIds(packKey, models);
       return {
@@ -1115,7 +2094,13 @@ function buildModelCard(m, state, lang) {
   const isCompared = compareSet.has(m.id);
   const isL1 = m.tier === 'L1_artifact';
   const isRunnable = m.runnable === true;
+  const pShort = PILLAR_SHORT_CODES[m.pillar] || 'P1';
+  const isTierB = m.purity_tier === 'tier-b-measured-prior';
 
+  /* 0) Uniform 16:9 polymorphic preview slot (72×40 inline in list mode) */
+  const preview = buildCardPreview(m, lang);
+
+  /* 1) Identity header: owner + title button + bookmark */
   const ownerSlug = m.repo_full_name || '';
   const titleText = m.name || m.id || '';
   const titleBtn = el('button', {
@@ -1155,7 +2140,7 @@ function buildModelCard(m, state, lang) {
     bookmarkBtn
   );
 
-  // Strict max 2 neutral 4px badges + optional single crisp highlight metric
+  /* 2) Tier/Runnable badge row + crisp highlight metric */
   const badge1 = el('span', {
     className: `plaza-badge ${isL1 ? 'plaza-badge-l1' : 'plaza-badge-l2'}`,
     text: isL1 ? pl('badge_l1', lang) : pl('badge_l2', lang),
@@ -1182,11 +2167,31 @@ function buildModelCard(m, state, lang) {
     metricText ? el('span', { className: 'plaza-card-highlight tabular-nums', text: metricText, title: metricText }) : null
   );
 
+  /* 3) Compact Dual-Ledger Badges (<215px total width, zero wrapping on 320px/375px) */
+  const ledger = m.ledger || {};
+  const compileBadgeText = ledger.compile_badge || 'Symbolic';
+  const runtimeText = ledger.runtime_label || '0W·0T·A';
+  const ledgerRow = el(
+    'div',
+    {
+      className: 'plaza-ledger-row',
+      title: `${pShort} · ${resolvePillarLabel(m.pillar, lang)} | ${compileBadgeText} | ${runtimeText}`,
+    },
+    el('span', { className: 'plaza-ledger-badge is-pillar tabular-nums', text: pShort }),
+    el('span', { className: 'plaza-ledger-badge is-compile', text: compileBadgeText }),
+    el('span', {
+      className: `plaza-ledger-badge is-runtime tabular-nums${isTierB ? ' is-tier-b' : ''}`,
+      text: runtimeText,
+    })
+  );
+
+  /* 4) 2-line clamped summary (1-line in list mode) */
   const summaryText = lang === 'en'
     ? (m.summary_en || m.summary_zh || '')
     : (m.summary_zh || m.summary_en || '');
   const summary = el('p', { className: 'plaza-card-summary', text: summaryText });
 
+  /* 5) Bottom telemetry & actions row (incl. validated live demo pill) */
   const statParts = [];
   if (isRunnable && m.debut) statParts.push(m.debut);
   const fmtText = formatShortLabel(m.artifact_format, lang);
@@ -1201,6 +2206,19 @@ function buildModelCard(m, state, lang) {
   if (typeof m.stars === 'number' && Number.isFinite(m.stars)) {
     exactParts.push(`★ ${formatInt(m.stars)}`);
   }
+
+  const verifiedDemoUrl = safeUrl(m.live_demo_url);
+  const demoPill = verifiedDemoUrl
+    ? el('a', {
+        className: 'plaza-demo-pill',
+        href: verifiedDemoUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        'aria-label': `${pl('demo_pill_aria', lang)}${titleText}`,
+        title: verifiedDemoUrl,
+        text: pl('demo_pill', lang),
+      })
+    : null;
 
   const compareBtn = el('button', {
     className: `plaza-btn-compare${isCompared ? ' is-active' : ''}`,
@@ -1235,26 +2253,29 @@ function buildModelCard(m, state, lang) {
     'div',
     { className: 'plaza-card-foot' },
     el('span', { className: 'plaza-card-stats tabular-nums', text: statParts.join(' · '), title: exactParts.join(' · ') }),
-    el('div', { className: 'plaza-card-actions' }, compareBtn, primaryActionBtn)
+    el('div', { className: 'plaza-card-actions' }, demoPill, compareBtn, primaryActionBtn)
   );
+
+  const body = el('div', { className: 'plaza-card-body' }, head, metaLine, ledgerRow, summary, foot);
 
   return el(
     'article',
     {
       className: 'plaza-card',
       'data-model-id': m.id || '',
+      'data-pillar': m.pillar || '',
+      'data-purity': m.purity_tier || '',
       'data-runnable': isRunnable ? 'true' : 'false',
     },
-    head,
-    metaLine,
-    summary,
-    foot
+    preview,
+    body
   );
 }
 
 function downloadCollectionJson(savedModels, lang) {
   if (!savedModels || savedModels.length === 0) return;
-  const payloadStr = buildCollectionJson(savedModels);
+  if (typeof queryMod.buildCollectionJson !== 'function') return;
+  const payloadStr = queryMod.buildCollectionJson(savedModels);
   const blob = new Blob([payloadStr || '{}'], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1412,7 +2433,7 @@ export function mountPlaza(containerEl) {
   mountedContainer = containerEl;
   lastLang = null;
 
-  // (a) Mission strip (36px)
+  /* (a) Mission strip (36px) */
   const heroSubtitle = el('span', { id: 'hero-subtitle', className: 'plaza-mission-subtitle' });
   const missionSep = el('span', { className: 'plaza-mission-sep', 'aria-hidden': 'true', text: '·' });
   const missionStats = el('span', { className: 'plaza-mission-stats tabular-nums' });
@@ -1428,7 +2449,7 @@ export function mountPlaza(containerEl) {
     missionLink
   );
 
-  // (b) Left desktop facets (240px sticky)
+  /* (b) Left desktop facets (240px sticky) */
   const desktopFacetTree = buildFacetTree(true);
   const desktopFacets = el(
     'aside',
@@ -1436,7 +2457,7 @@ export function mountPlaza(containerEl) {
     ...desktopFacetTree.sections
   );
 
-  // (c) Right main column: single-row 44px toolbar
+  /* (c) Right main column: single-row ~44px toolbar */
   const searchLabel = el('label', { className: 'sr-only', for: 'catalog-search' });
   const searchInput = el('input', {
     id: 'catalog-search',
@@ -1475,12 +2496,19 @@ export function mountPlaza(containerEl) {
   });
   const searchWrap = el('div', { className: 'plaza-search-wrap' }, searchLabel, makeSearchIcon(), searchInput, searchKbd, searchClear);
 
-  // Max 3 crisp 4px segmented presets (no L1/L2 duplication here)
+  /* Max 3 crisp 4px segmented presets */
   const presetAll = el('button', {
     className: 'plaza-preset-btn',
     type: 'button',
     'data-preset': 'all',
-    onClick: () => updateFilters({ tier: 'all', runnableOnly: false, era: 'all', savedOnly: false }),
+    onClick: () => updateFilters({
+      pillar: 'all',
+      purity: 'all',
+      tier: 'all',
+      runnableOnly: false,
+      era: 'all',
+      savedOnly: false,
+    }),
   });
   const presetRunnableLabel = el('span');
   const presetRunnableCount = el('span', { className: 'plaza-preset-count tabular-nums' });
@@ -1593,7 +2621,7 @@ export function mountPlaza(containerEl) {
     el('div', { className: 'plaza-toolbar-right' }, savedToggle, filterTrigger, statusEl, sortWrap, viewSwitch)
   );
 
-  // Active filter strip
+  /* Active filter strip */
   const activeLabel = el('span', { className: 'plaza-active-label' });
   const activeChips = el('div', { className: 'plaza-active-chips' });
   const resetBtn = el('button', {
@@ -1604,7 +2632,7 @@ export function mountPlaza(containerEl) {
   });
   const activeBar = el('div', { className: 'plaza-active-bar', hidden: true }, activeLabel, activeChips, resetBtn);
 
-  // Collection export bar
+  /* Collection export bar */
   const collectionInfo = el('span', { className: 'plaza-collection-info tabular-nums' });
   const copyScriptBtn = el('button', {
     id: 'copy-collection-script',
@@ -1612,10 +2640,10 @@ export function mountPlaza(containerEl) {
     type: 'button',
     onClick: (e) => {
       const st = getState();
-      const map = new Map(getModels().map((m) => [m.id, m]));
+      const map = new Map(safeGetModels().map((m) => [m.id, m]));
       const savedModels = (st.savedIds || []).map((id) => map.get(id)).filter(Boolean);
-      if (savedModels.length === 0) return;
-      const script = buildCollectionBashScript(savedModels);
+      if (savedModels.length === 0 || typeof queryMod.buildCollectionBashScript !== 'function') return;
+      const script = queryMod.buildCollectionBashScript(savedModels);
       const lang = st.lang === 'en' ? 'en' : 'zh';
       copyText(
         script,
@@ -1631,7 +2659,7 @@ export function mountPlaza(containerEl) {
     type: 'button',
     onClick: () => {
       const st = getState();
-      const map = new Map(getModels().map((m) => [m.id, m]));
+      const map = new Map(safeGetModels().map((m) => [m.id, m]));
       const savedModels = (st.savedIds || []).map((id) => map.get(id)).filter(Boolean);
       downloadCollectionJson(savedModels, st.lang === 'en' ? 'en' : 'zh');
     },
@@ -1653,12 +2681,12 @@ export function mountPlaza(containerEl) {
     el('div', { className: 'plaza-collection-actions' }, copyScriptBtn, exportJsonBtn, clearCollectionBtn)
   );
 
-  // Loading / error box
+  /* Loading / error box */
   const stateTitle = el('h2', { className: 'plaza-state-title' });
   const stateBody = el('p', { className: 'plaza-state-body' });
   const stateBox = el('div', { className: 'plaza-state', role: 'status', hidden: true }, stateTitle, stateBody);
 
-  // Empty box
+  /* Empty box */
   const emptyTitle = el('h2', { className: 'plaza-empty-title' });
   const emptyBody = el('p', { className: 'plaza-empty-body' });
   const emptyResetBtn = el('button', {
@@ -1668,7 +2696,7 @@ export function mountPlaza(containerEl) {
   });
   const emptyBox = el('div', { className: 'plaza-empty', hidden: true }, emptyTitle, emptyBody, emptyResetBtn);
 
-  // Cards grid
+  /* Cards grid */
   const grid = el('div', { id: 'catalog-list', className: 'plaza-grid' });
 
   const mainCol = el('div', { className: 'plaza-main' }, toolbar, activeBar, collectionBar, stateBox, emptyBox, grid);
@@ -1742,22 +2770,22 @@ export function updatePlaza(state) {
   const lang = st.lang === 'en' ? 'en' : 'zh';
   const f = st.filters || DEFAULT_FILTERS;
   const savedIds = Array.isArray(st.savedIds) ? st.savedIds : [];
-  const models = getModels() || [];
+  const models = safeGetModels().map(normalizeModelForPlaza).filter(Boolean);
 
-  // (a) Mission strip
-  refs.heroSubtitle.textContent = getLockedSubtitle(lang);
+  /* (a) Mission strip */
+  refs.heroSubtitle.textContent = safeLockedSubtitle(lang);
   refs.missionSep.textContent = pl('mission_sep', lang);
   refs.missionStats.textContent = getMissionStatsText(models, lang);
   refs.missionLink.textContent = pl('mission_boundaries', lang);
   refs.desktopFacets.setAttribute('aria-label', lang === 'en' ? 'Catalog filters' : '模型筛选');
 
-  // Query models with live cross-facet counts
-  const queryRes = queryModels(models, f, savedIds) || { items: [], total: models.length, facetCounts: {} };
+  /* Query models with live cross-facet counts (resilient pre-S2 fallback) */
+  const queryRes = runCatalogQuery(models, f, savedIds) || { items: [], total: models.length, facetCounts: {} };
   const items = Array.isArray(queryRes.items) ? queryRes.items : [];
   const total = Number.isFinite(queryRes.total) ? queryRes.total : models.length;
   const fc = queryRes.facetCounts || {};
 
-  // (b) Toolbar controls — preserve #catalog-search DOM node & IME composition!
+  /* (b) Toolbar controls — preserve #catalog-search DOM node & IME composition */
   refs.searchLabel.textContent = pl('search_label', lang);
   refs.searchInput.placeholder = pl('search_placeholder', lang);
   refs.searchKbd.title = pl('search_shortcut_hint', lang);
@@ -1775,9 +2803,14 @@ export function updatePlaza(state) {
   refs.searchClear.hidden = !hasQuery;
   refs.searchKbd.hidden = hasQuery;
 
-  // Presets (max 3)
+  /* Presets (max 3) */
   refs.presets.setAttribute('aria-label', pl('preset_group_aria', lang));
-  const isAllPreset = !f.runnableOnly && (f.era || 'all') === 'all' && (f.tier || 'all') === 'all' && !f.savedOnly;
+  const isAllPreset = !f.runnableOnly
+    && (f.pillar || 'all') === 'all'
+    && (f.purity || 'all') === 'all'
+    && (f.era || 'all') === 'all'
+    && (f.tier || 'all') === 'all'
+    && !f.savedOnly;
   const isRunnablePreset = Boolean(f.runnableOnly);
   const isGen3Preset = f.era === 'gen3_2026';
 
@@ -1801,7 +2834,7 @@ export function updatePlaza(state) {
   refs.presetGen3.classList.toggle('is-active', isGen3Preset);
   refs.presetGen3.setAttribute('aria-pressed', isGen3Preset ? 'true' : 'false');
 
-  // Saved toggle
+  /* Saved toggle */
   refs.savedGlyph.textContent = f.savedOnly || savedIds.length > 0 ? '★' : '☆';
   refs.savedLabel.textContent = pl('saved_toggle', lang);
   refs.savedBadge.textContent = String(savedIds.length);
@@ -1809,7 +2842,7 @@ export function updatePlaza(state) {
   refs.savedToggle.setAttribute('aria-pressed', f.savedOnly ? 'true' : 'false');
   refs.savedToggle.setAttribute('aria-label', `${pl('saved_toggle_aria', lang)} (${savedIds.length})`);
 
-  // Active chips & mobile trigger dot
+  /* Active chips & mobile trigger dot */
   const activeEntries = getActiveFilterEntries(f, lang, models);
   refs.filterTriggerLabel.textContent = pl('filter_open', lang);
   refs.filterTrigger.setAttribute('aria-label', pl('filter_open_aria', lang));
@@ -1828,7 +2861,7 @@ export function updatePlaza(state) {
     refs.filterTrigger.classList.remove('has-active');
   }
 
-  // Results counter, sort, view switcher
+  /* Results counter, sort, view switcher */
   refs.statusEl.textContent = st.dataStatus === 'loading' ? '— / —' : `${items.length} / ${total}`;
   refs.sortLabel.textContent = pl('sort_label', lang);
   updateSortOptions(refs.sortSelect, lang, f.sort || 'era_hot');
@@ -1845,10 +2878,10 @@ export function updatePlaza(state) {
   refs.viewListBtn.setAttribute('aria-label', pl('view_list', lang));
   refs.viewListBtn.title = pl('view_list', lang);
 
-  // (c) Patch desktop left facets (preserves <details> open/closed state)
+  /* (c) Patch desktop left facets (preserves <details> open/closed state) */
   patchFacetTree(refs.desktopFacetTree, models, queryRes, st);
 
-  // (d) Active filter bar
+  /* (d) Active filter bar */
   if (activeEntries.length > 0) {
     refs.activeBar.hidden = false;
     refs.activeLabel.textContent = pl('active_label', lang);
@@ -1874,7 +2907,7 @@ export function updatePlaza(state) {
     clearNode(refs.activeChips);
   }
 
-  // (e) Collection export bar
+  /* (e) Collection export bar */
   const showCollectionBar = savedIds.length > 0 || Boolean(f.savedOnly);
   refs.collectionBar.hidden = !showCollectionBar;
   if (showCollectionBar) {
@@ -1890,7 +2923,7 @@ export function updatePlaza(state) {
     refs.clearCollectionBtn.disabled = emptySaved;
   }
 
-  // (f) Data state / empty / cards
+  /* (f) Data state / empty / cards */
   refs.grid.classList.toggle('is-list', isList);
 
   if (st.dataStatus === 'loading' && models.length === 0) {
@@ -1926,7 +2959,7 @@ export function updatePlaza(state) {
     refs.grid.appendChild(frag);
   }
 
-  // (g) Mobile filter drawer inside owned host of #overlay-root
+  /* (g) Mobile filter drawer inside owned host of #overlay-root */
   syncFilterDrawer(models, queryRes, st);
 
   lastLang = lang;

@@ -19,6 +19,8 @@ import { RUNNER_META as CP_META, mount as mountCP } from './cartpole.js';
 import { RUNNER_META as FY_META, mount as mountFY } from './feynman.js';
 import { RUNNER_META as AD_META, mount as mountAD } from './alphadev-sort.js';
 import { RUNNER_META as ER_META, mount as mountER } from './explicit-rules.js';
+import { RUNNER_META as PA_META, mount as mountPA } from './parametric-asset.js';
+import { RUNNER_META as MR_META, mount as mountMR } from './memory-reflex.js';
 
 const RUNNER_ENTRIES = Object.freeze([
   Object.freeze({ meta: BP_META, mount: mountBP }),
@@ -26,6 +28,8 @@ const RUNNER_ENTRIES = Object.freeze([
   Object.freeze({ meta: FY_META, mount: mountFY }),
   Object.freeze({ meta: AD_META, mount: mountAD }),
   Object.freeze({ meta: ER_META, mount: mountER }),
+  Object.freeze({ meta: PA_META, mount: mountPA }),
+  Object.freeze({ meta: MR_META, mount: mountMR }),
 ]);
 
 const RUNNER_ORDER = Object.freeze(

@@ -1,8 +1,8 @@
 {
   "schema": "zerotokenhub.catalog.v1",
   "is_mock": false,
-  "generated_at": "2026-12-29T04:21:12Z",
-  "total_entries": 38,
+  "generated_at": "2026-12-31T02:42:56Z",
+  "total_entries": 43,
   "entries": [
     {
       "id": "pybot",
@@ -33,7 +33,30 @@
         "stdlib",
         "zero-weights",
         "agent-swarm"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "1,000+ offline coding agents authoring 528 pure-stdlib Python rule modules (bot/)",
+        "compile_badge": "Agent-Swarm",
+        "runtime_bytes": 40915435,
+        "runtime_label": "0W · 167MB · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Pure-stdlib Python rule, memory, knowledge, and composer modules; 0 neural weight files.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/huggingface/pybot/blob/7d63c7fbebb44c7e466e5c8b5c1f341ab767929e/pybot.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "PyBot pure-stdlib multi-module chatbot flow",
+        "caption_zh": "528 个纯标准库 Python 模块实现零权重对话",
+        "caption_en": "528 pure-stdlib modules: 0-weight dialogue",
+        "snippet": "prompt -> 528 stdlib rules -> reply",
+        "metric_label": "RSS",
+        "metric_value": "167.3 MB"
+      }
     },
     {
       "id": "beating-neural-nets-cifar100",
@@ -65,7 +88,34 @@
         "heuristic-learning",
         "c-lang",
         "wasm"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-b-measured-prior",
+      "ledger": {
+        "compile_origin": "Offline Heuristic Learning generating C/Python/Wasm classifiers without imports",
+        "compile_badge": "Heuristic",
+        "runtime_bytes": 1624148,
+        "runtime_label": "0W · 1.62MB · B",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": 1616308,
+        "prior_schema": "native/rules.c (525 lines) + learned vote table weights/rules (1,616,308 B; py42 is 806 B code + 898 B table). Zero neural layers, zero training photos in rules/py/wasm variants.",
+        "intrinsic_edit_axes": [
+          "rule_budget_variant_py42_to_native",
+          "color_histogram_bin_thresholds",
+          "patch_vote_margin"
+        ],
+        "audit_ref": "https://github.com/Trinkle23897/beating-neural-nets/blob/5f1ed960873378e78cd0995acb91299dd13faecc/cifar100/no-imports/native/rules.c"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/beating-neural-nets-cifar100.svg",
+        "alt": "32x32 pixel patch stencil feeding heuristic rule bars",
+        "caption_zh": "零导入 CIFAR-100 规则分类器达 72.07% 测试准确率",
+        "caption_en": "No-imports CIFAR-100 rules classifier: 72.07% acc",
+        "snippet": "",
+        "metric_label": "Accuracy",
+        "metric_value": "72.07%"
+      }
     },
     {
       "id": "beating-neural-nets-imagenet-go",
@@ -97,7 +147,34 @@
         "fisher-vector",
         "ridge-regression",
         "heuristic-learning"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-b-measured-prior",
+      "ledger": {
+        "compile_origin": "Offline Heuristic Learning: Fisher-vector + closed-form Ridge (ImageNet) & Go pattern tables",
+        "compile_badge": "Heuristic",
+        "runtime_bytes": null,
+        "runtime_label": "0W · Prior · B",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "ImageNet 6.3 pairs 237-line model.py with data.pt (65,197,749 B closed-form Ridge linear weights, zero SGD); Go 6.3 pairs C++ MCTS with policy.bin (36,548,684 B pattern table).",
+        "intrinsic_edit_axes": [
+          "fisher_ridge_regularization",
+          "spatial_pyramid_descriptor_scale",
+          "go_mcts_pattern_weight"
+        ],
+        "audit_ref": "https://github.com/Trinkle23897/beating-neural-nets/blob/5f1ed960873378e78cd0995acb91299dd13faecc/imagenet/6.3/model/model.py"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/beating-neural-nets-imagenet-go.svg",
+        "alt": "Go 9x9 corner stone pattern paired with Fisher radial ticks",
+        "caption_zh": "Fisher+Ridge ImageNet 66.0% 与围棋 MCTS 棋型表",
+        "caption_en": "ImageNet 66.0% Fisher+Ridge & Go pattern tables",
+        "snippet": "",
+        "metric_label": "Top-1",
+        "metric_value": "66.0%"
+      }
     },
     {
       "id": "envpool-atari-heuristics",
@@ -128,7 +205,30 @@
         "pure-python",
         "games",
         "rule-based"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Hand-crafted deterministic screen-reading Python heuristics under envpool/atari/_*.py",
+        "compile_badge": "Hand+Rule",
+        "runtime_bytes": null,
+        "runtime_label": "0W · 104 pol · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "104 pure-Python Atari heuristic policy classes across 106 _*.py modules; 0 neural weights.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/sail-sg/envpool/tree/3baecd0ce50c0e9b1664b4a9e291ed0c8e68dd74/envpool/atari"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/envpool-atari-heuristics.svg",
+        "alt": "Minimalist arcade paddle brick reflection vector diagram",
+        "caption_zh": "104 个纯 Python Atari 屏幕读取启发式策略",
+        "caption_en": "104 pure-Python Atari heuristic game controllers",
+        "snippet": "",
+        "metric_label": "Policies",
+        "metric_value": "104"
+      }
     },
     {
       "id": "funsearch",
@@ -159,7 +259,30 @@
         "combinatorics",
         "discovered-code",
         "nature-2023"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Offline LLM-guided evolutionary search (FunSearch, Nature 2023)",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "0W · 0.26us · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Standalone closed-form Python scoring and combinatorial construction functions; 0 baked tables.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/bin_packing/bin_packing.ipynb"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "FunSearch Weibull bin-packing priority heuristic flow",
+        "caption_zh": "Nature 2023 在线装箱启发式（M1 Max 0.26µs）",
+        "caption_en": "Nature 2023 online bin-packing heuristic",
+        "snippet": "score = 1000-gap if gap<=1 else -|g-45|",
+        "metric_label": "M1 P50",
+        "metric_value": "0.26 µs"
+      }
     },
     {
       "id": "alphadev",
@@ -190,7 +313,30 @@
         "x86-64",
         "algorithms",
         "nature-2023"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Offline AlphaZero-style RL search over x86-64 sorting assembly (Nature 2023)",
+        "compile_badge": "RL-Search",
+        "runtime_bytes": null,
+        "runtime_label": "0W · 17 op · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Branchless x86-64 cmov sorting routines (17–91 instructions); 0 lookup tables.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/google-deepmind/alphadev/blob/709dfb1b36f8efa6134145f0563bfb4cb3f8f923/sort_functions_test.cc"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "AlphaDev branchless x86-64 Sort3 network flow",
+        "caption_zh": "无分支 x86-64 汇编排序网络（Sort3 仅 17 条指令）",
+        "caption_en": "Branchless x86-64 sort network (17 instr)",
+        "snippet": "cmov_swap(a,c); cmov_swap(a,b); swap(b,c)",
+        "metric_label": "Sort3",
+        "metric_value": "17 instr"
+      }
     },
     {
       "id": "alphaevolve-results",
@@ -220,7 +366,30 @@
         "math-discovery",
         "verification-notebook",
         "algorithms"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Offline AlphaEvolve evolutionary coding discovery (2025 mathematical results notebook)",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "0W · Math · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Standalone mathematical constructions and deterministic Python verification cells; 0 neural weights.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/google-deepmind/alphaevolve_results/blob/4226acbf237ff9ad10ba7673a2af127a2d8a5971/mathematical_results.ipynb"
+      },
+      "preview": {
+        "kind": "equation",
+        "src": "",
+        "alt": "AlphaEvolve verified mathematical bound construction",
+        "caption_zh": "AlphaEvolve 官方数学发现与确定性验证代码",
+        "caption_en": "Official AlphaEvolve math bound verification cells",
+        "snippet": "bound_verify(construction) == True",
+        "metric_label": "Runtime",
+        "metric_value": "0 LLM"
+      }
     },
     {
       "id": "interpreter-py",
@@ -250,7 +419,30 @@
         "decision-tree",
         "oblique-tree",
         "imitation-learning"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Offline imitation distillation from expert RL demonstrations to decision trees",
+        "compile_badge": "Distill-DT",
+        "runtime_bytes": null,
+        "runtime_label": "0W · DT · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Axis-aligned (DTPolicy) and oblique (ObliqueDTPolicy) shallow decision trees; 0 runtime neural nets.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/KohlerHECTOR/interpreter-py/blob/d66dbba40c6219790a7bf0bd26e622081127dce2/interpreter/policies.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "interpreter-py distilled decision-tree policy flow",
+        "caption_zh": "离线蒸馏可编辑轴对齐/斜切决策树 RL 策略",
+        "caption_en": "Editable axis-aligned & oblique tree RL policy",
+        "snippet": "obs -> oblique_dt_split(x) -> action",
+        "metric_label": "Format",
+        "metric_value": "Rule Tree"
+      }
     },
     {
       "id": "pirl",
@@ -281,7 +473,30 @@
         "control",
         "rule-tree",
         "zero-llm"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Offline programmatic RL synthesis from pretrained DDPG teachers to DSL trees",
+        "compile_badge": "RL-Search",
+        "runtime_bytes": null,
+        "runtime_label": "0W · DSL · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Explicit symbolic if/then/else DSL control expression trees; 0 runtime neural weights.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/VAIBHAV-2303/PiRL/blob/063aae20cce2bfc2911e7aff59f4a688740c44da/BipedalWalker/Bipedal.txt"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "PiRL conditional DSL expression tree control flow",
+        "caption_zh": "BipedalWalker/CartPole 可读 DSL 控制程序",
+        "caption_en": "Readable if/then/else DSL control expression",
+        "snippet": "if x[2] > t: a = +1 else: a = -1",
+        "metric_label": "Format",
+        "metric_value": "DSL Tree"
+      }
     },
     {
       "id": "pi-prl",
@@ -312,7 +527,30 @@
         "mujoco",
         "symbolic-policy",
         "zero-llm"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Offline oracle-free TRPO differentiable program-structure search (ICLR 2022)",
+        "compile_badge": "RL-Search",
+        "runtime_bytes": null,
+        "runtime_label": "0W · 0.32us · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Compact symbolic ProgPolicy controllers for continuous control; 0 runtime LLM calls.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/RU-Automated-Reasoning-Group/pi-PRL/blob/93b3197b3a7ae667edfcc5d767d9e51153a12e1a/mjrl/policies/gaussian_prog.py"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/pi-prl.svg",
+        "alt": "CartPole inverted pendulum schematic with velocity vector",
+        "caption_zh": "无预言机连续控制符号策略（M1 Max 0.32µs）",
+        "caption_en": "Oracle-free symbolic control policy (0.32µs M1 Max)",
+        "snippet": "",
+        "metric_label": "P50",
+        "metric_value": "0.32 µs"
+      }
     },
     {
       "id": "imodels",
@@ -343,7 +581,30 @@
         "figs",
         "scikit-learn",
         "interpretable-ml"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Offline statistical rule induction and shallow tree fitting (scikit-learn compatible)",
+        "compile_badge": "Rule-Tree",
+        "runtime_bytes": null,
+        "runtime_label": "0W · Rules · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Concise GreedyRuleList, OneR, FastFrugalTree, BRL, FIGS, and RuleFit rules; 0 neural weights.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/csinva/imodels/blob/9486bdd56c426d2db5ff58092384d0da91afb334/imodels/rule_list/greedy_rule_list.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "imodels concise greedy rule list classification flow",
+        "caption_zh": "兼容 sklearn 的浅层规则表与 FIGS 可解释模型",
+        "caption_en": "Concise sklearn rule lists & FIGS trees",
+        "snippet": "if c0: y=1 elif c1: y=0 else: y=p",
+        "metric_label": "Format",
+        "metric_value": "Rule List"
+      }
     },
     {
       "id": "agent-humanoid-retargeter",
@@ -374,7 +635,30 @@
         "unitree-g1",
         "kinematics",
         "heuristic-learning"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "12 iterations of closed-loop Heuristic Learning (LAFAN1 BVH -> Unitree G1 29-DoF)",
+        "compile_badge": "Heuristic",
+        "runtime_bytes": null,
+        "runtime_label": "0W · 380FPS · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "867-line pure NumPy/SciPy/Pinocchio kinematic retargeter; 0 PyTorch/ONNX weights.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/skywalkertzh/agent-humanoid-retargeter/blob/44f03d466a5478e0723f292db66b74b86e46e9c8/retargeter.py"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/agent-humanoid-retargeter.svg",
+        "alt": "29-DoF humanoid stick-skeleton rig with foot-skate lock marker",
+        "caption_zh": "LAFAN1 到 Unitree G1 29 自由度纯代码重定向",
+        "caption_en": "LAFAN1 to Unitree G1 29-DoF pure-code retargeter",
+        "snippet": "",
+        "metric_label": "Speed",
+        "metric_value": "~380 FPS"
+      }
     },
     {
       "id": "interpretml-interpret",
@@ -406,7 +690,30 @@
         "additive-model",
         "decision-tree",
         "interpretable-ml"
-      ]
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Offline cyclic gradient boosting into additive 1D/2D glassbox bin-score tables",
+        "compile_badge": "Glassbox",
+        "runtime_bytes": null,
+        "runtime_label": "0W · EBM · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Exportable additive 1D/2D bin-score tables, shallow trees, linear models, and SkopeRules.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/interpretml/interpret/blob/973ce933b16a6d5a87e731f11d4d0d7b8e273a7c/python/interpret-core/interpret/glassbox/_ebm.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "InterpretML EBM additive bin-score table flow",
+        "caption_zh": "白盒可解释提升机（EBM）加性分箱查表推理",
+        "caption_en": "EBM additive 1D/2D bin-score table sum",
+        "snippet": "y = b + sum_i f_i(bin(x_i))",
+        "metric_label": "Stars",
+        "metric_value": "7,015"
+      }
     },
     {
       "id": "openevolve",
@@ -435,7 +742,30 @@
         "map-elites",
         "evolutionary-search",
         "algorithm-discovery"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline MAP-Elites + LLM evolutionary program synthesis framework",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline code-factory exporting standalone Python/C++/Rust best-program artifacts.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/algorithmicsuperintelligence/openevolve/blob/e01390d5de247f74ad12d83c147a063e5819f632/openevolve/controller.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "OpenEvolve MAP-Elites offline evolution flow",
+        "caption_zh": "开源 AlphaEvolve MAP-Elites 多语言进化工厂",
+        "caption_en": "Open AlphaEvolve MAP-Elites code factory",
+        "snippet": "seed -> mutate -> eval -> archive -> best",
+        "metric_label": "Stars",
+        "metric_value": "8,148"
+      }
     },
     {
       "id": "shinkaevolve",
@@ -464,7 +794,30 @@
         "sample-efficiency",
         "llm-search",
         "algorithm-discovery"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline sample-efficient LLM evolutionary search (Sakana AI)",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline async evolutionary framework emitting standalone Python algorithms.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/SakanaAI/ShinkaEvolve/blob/c0eeef7d873c42d8bbbe558b01b0aa52fadeefa7/shinka/core/async_runner.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "ShinkaEvolve sample-efficient async evolution flow",
+        "caption_zh": "Sakana AI 高样本效率异步程序进化工厂",
+        "caption_en": "Sample-efficient async program evolution",
+        "snippet": "batch_mutate -> async_eval -> elite",
+        "metric_label": "Stars",
+        "metric_value": "1,640"
+      }
     },
     {
       "id": "openalpha-evolve",
@@ -494,7 +847,30 @@
         "litellm",
         "evolutionary-search",
         "python"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline LiteLLM-driven AlphaEvolve-inspired evolutionary loop",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline search factory; evolved algorithm files execute without API tokens.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/shyamsaktawat/OpenAlpha_Evolve/blob/0389aea0e0a745b61babdc0fdd18ac61098dfa84/main.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "OpenAlpha_Evolve LiteLLM offline loop flow",
+        "caption_zh": "轻量 LiteLLM 离线算法迭代进化框架",
+        "caption_en": "Lightweight LiteLLM offline evolution loop",
+        "snippet": "prompt_diff -> test -> keep_best",
+        "metric_label": "Stars",
+        "metric_value": "1,065"
+      }
     },
     {
       "id": "llm4ad",
@@ -524,7 +900,30 @@
         "funsearch",
         "eoh",
         "benchmark-platform"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline unified LLM algorithm design platform (EoH, FunSearch, ReEvo)",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline AST/evaluation harness exporting standalone heuristic Python functions.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/Optima-CityU/LLM4AD/blob/511c5b5173027640c38450d2041a5551a3cacffc/llm4ad/base/code.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "LLM4AD unified algorithm design platform flow",
+        "caption_zh": "CityU 统一自动算法设计平台（EoH/FunSearch）",
+        "caption_en": "Unified platform for EoH/FunSearch/ReEvo",
+        "snippet": "task_spec -> evolve -> standalone_fn.py",
+        "metric_label": "Stars",
+        "metric_value": "818"
+      }
     },
     {
       "id": "llm4ad-next",
@@ -554,7 +953,30 @@
         "openloopx",
         "algorithm-design",
         "evolutionary-search"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline OpenLoopX/LLM4AD evolutionary algorithm search platform",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline src/llm4ad/ search engine exporting standalone Python code; optional bundled web UI calls LLMs.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/Optima-CityU/LLM4AD_Next/blob/1cd83f521c0a76b912312e8641f71023dd6abd09/src/llm4ad/llm4ad.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "LLM4AD_Next OpenLoopX evolution workflow flow",
+        "caption_zh": "下一代 OpenLoopX 自动算法搜索导出平台",
+        "caption_en": "Next-gen OpenLoopX algorithm search export",
+        "snippet": "spec -> search_loop -> python_artifact",
+        "metric_label": "Stars",
+        "metric_value": "745"
+      }
     },
     {
       "id": "eoh",
@@ -583,7 +1005,30 @@
         "heuristics",
         "combinatorial-optimization",
         "evolutionary-search"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline co-evolution of natural-language thoughts and heuristic code (ICML 2024)",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline evolutionary factory exporting standalone Python combinatorial heuristics.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/FeiLiu36/EoH/blob/472545785c936dcfc863d2bc0d6109cf23c7ce62/eoh/src/eoh/eoh/eoh.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "EoH thought and code co-evolution flow",
+        "caption_zh": "ICML 2024 思路与启发式代码协同进化框架",
+        "caption_en": "ICML 2024 thought + code co-evolution",
+        "snippet": "thought_i + code_i -> crossover -> score",
+        "metric_label": "Venue",
+        "metric_value": "ICML'24"
+      }
     },
     {
       "id": "reevo",
@@ -613,7 +1058,30 @@
         "reflective-evolution",
         "routing",
         "bin-packing"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline reflective-evolution hyper-heuristic search (NeurIPS 2024)",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline reflection-guided evolution exporting routing and bin-packing Python heuristics.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/ai4co/reevo/blob/6dce18257da5e11db2d138e417a2fffc5c72d05f/reevo.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "ReEvo reflective evolution hyper-heuristic flow",
+        "caption_zh": "NeurIPS 2024 短期与长期反思超启发式进化",
+        "caption_en": "NeurIPS 2024 reflective hyper-heuristic evo",
+        "snippet": "reflect(short,long) -> mutate -> eval",
+        "metric_label": "Venue",
+        "metric_value": "NeurIPS'24"
+      }
     },
     {
       "id": "llamea",
@@ -642,7 +1110,30 @@
         "ast-analysis",
         "evolutionary-search",
         "black-box-optimization"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline LLM metaheuristic generator with AST feature static checks",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline evolutionary metaheuristic factory exporting standalone Python code.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/XAI-liacs/LLaMEA/blob/a7af6f17858423fbd87044aae0438695a02af595/llamea/llamea.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "LLaMEA AST-checked metaheuristic evolution flow",
+        "caption_zh": "结合 AST 特征分析的大模型元启发式进化",
+        "caption_en": "AST-checked metaheuristic evolution",
+        "snippet": "llm_patch -> ast_check -> bench -> next",
+        "metric_label": "Stars",
+        "metric_value": "140"
+      }
     },
     {
       "id": "evolution-kernel",
@@ -672,7 +1163,30 @@
         "sandbox",
         "audit-ledger",
         "code-evolution"
-      ]
+      ],
+      "pillar": "memory-code",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Sandboxed git-worktree propose/score/commit/rollback evolution loop",
+        "compile_badge": "Evo-Git",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Auditable evolution ledger retaining winning pure-code patches on evolution/accepted; 0 runtime tokens for classical targets.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/Protocol-zero-0/evolution-kernel/blob/af2d87af3206b343eb98c1aa061d0e9ef8b03f40/evolution_kernel/governor.py"
+      },
+      "preview": {
+        "kind": "memory-pipe",
+        "src": "",
+        "alt": "Evolution Kernel git-worktree propose and rollback loop",
+        "caption_zh": "沙箱 git worktree 提案、评测、账本入库与回滚",
+        "caption_en": "Sandboxed worktree propose, score & rollback",
+        "snippet": "propose -> score -> accept | rollback",
+        "metric_label": "Ledger",
+        "metric_value": "Git Audit"
+      }
     },
     {
       "id": "thetaevolve",
@@ -702,7 +1216,30 @@
         "openevolve",
         "circle-packing",
         "math-optimization"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline test-time RL + OpenEvolve search pipeline (slime/SGLang)",
+        "compile_badge": "RL-Evo",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline GPU RL evolution pipeline emitting standalone pure-Python optimization programs.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/ypwang61/ThetaEvolve/blob/7c12898f5d7627af403e3aca643af76199fb5c20/openevolve_adapted/openevolve/controller.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "ThetaEvolve test-time RL evolution pipeline flow",
+        "caption_zh": "测试期强化学习驱动的 OpenEvolve 进化管线",
+        "caption_en": "Test-time RL + OpenEvolve search pipeline",
+        "snippet": "rl_policy -> mutate -> pack_score",
+        "metric_label": "Focus",
+        "metric_value": "Math Opt"
+      }
     },
     {
       "id": "quantevolve",
@@ -732,7 +1269,30 @@
         "quantitative-trading",
         "backtesting",
         "python"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline OpenEvolve fork evolving Python trading strategies on backtests",
+        "compile_badge": "Evo-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline backtest evolution exporting best Python strategy to output_dir/best/.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/tarsyang/quantevolve/blob/2df1e85758620e8ac0ca88ffc428b379d6cb9620/quantevolve/controller.py"
+      },
+      "preview": {
+        "kind": "metric-flow",
+        "src": "",
+        "alt": "QuantEvolve backtest-scored strategy evolution flow",
+        "caption_zh": "面向定量交易策略的离线回测进化分支",
+        "caption_en": "Offline backtest-scored strategy evolution",
+        "snippet": "strategy -> backtest -> output_dir/best/",
+        "metric_label": "Output",
+        "metric_value": "best/*.py"
+      }
     },
     {
       "id": "pysr",
@@ -762,7 +1322,30 @@
         "julia",
         "sympy",
         "equation-discovery"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline multi-population evolutionary symbolic regression (Python + Julia)",
+        "compile_badge": "Symbolic",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline symbolic regression factory exporting SymPy/NumPy lambda/LaTeX closed-form equations.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/astroautomata/PySR/blob/a306393b1888d72fefab6c44b8ba3246a7c8fa67/pysr/export.py"
+      },
+      "preview": {
+        "kind": "equation",
+        "src": "",
+        "alt": "PySR closed-form symbolic regression law preview",
+        "caption_zh": "多群进化符号回归导出闭式 SymPy/NumPy 方程",
+        "caption_en": "Multi-pop evolutionary symbolic regression to SymPy",
+        "snippet": "sqrt(x1^2 + x2^2 + 2*x1*x2*cos(t1-t2))",
+        "metric_label": "M1 P50",
+        "metric_value": "0.48 µs"
+      }
     },
     {
       "id": "symtorch",
@@ -792,7 +1375,30 @@
         "pytorch",
         "pysr",
         "interpretability"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline PySR symbolic distillation of PyTorch neural blocks",
+        "compile_badge": "Symbolic",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline distillation wrapper exporting standalone symbolic functions via switch_to_symbolic().",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/astroautomata/SymTorch/blob/c0a7477cdfb01056fa8833bdf2b04c4ecf7ab1c8/src/symtorch/SymbolicModel.py"
+      },
+      "preview": {
+        "kind": "equation",
+        "src": "",
+        "alt": "SymTorch neural block to symbolic formula distillation",
+        "caption_zh": "将 PyTorch 子模块蒸馏为可切换的闭式符号函数",
+        "caption_en": "Distill PyTorch blocks into symbolic callables",
+        "snippet": "model.switch_to_symbolic() -> f(x)",
+        "metric_label": "Export",
+        "metric_value": "SymPy"
+      }
     },
     {
       "id": "llm-sr",
@@ -822,7 +1428,30 @@
         "equation-discovery",
         "symbolic-regression",
         "ai4science"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline LLM equation-skeleton proposals + numeric parameter fit (ICLR 2025)",
+        "compile_badge": "Evo-Sym",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline scientific discovery factory exporting standalone Python/NumPy closed-form equations.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/deep-symbolic-mathematics/LLM-SR/blob/41c212312df6c16d936c9cb395356a62774c47e3/llmsr/pipeline.py"
+      },
+      "preview": {
+        "kind": "equation",
+        "src": "",
+        "alt": "LLM-SR scientific equation skeleton plus parameter fit",
+        "caption_zh": "大模型提出方程骨架并数值拟合科学定律",
+        "caption_en": "LLM equation skeletons with numeric constant fit",
+        "snippet": "dH/dt = c0 * (1 - H/c1) * f(x)",
+        "metric_label": "Venue",
+        "metric_value": "ICLR'25"
+      }
     },
     {
       "id": "dso",
@@ -852,7 +1481,30 @@
         "symbolic-policy",
         "sympy",
         "control"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline risk-seeking RL RNN search over symbolic expression trees",
+        "compile_badge": "RL-Sym",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline symbolic optimization exporting SymPy expressions and symbolic control policies.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/dso-org/deep-symbolic-optimization/blob/8348d5b08d1eef6170fdbfd222a492ded990ea12/dso/dso/program.py"
+      },
+      "preview": {
+        "kind": "equation",
+        "src": "",
+        "alt": "DSO risk-seeking RL symbolic expression preview",
+        "caption_zh": "风险寻求 RL 搜索紧凑符号公式与控制律",
+        "caption_en": "Risk-seeking RL over symbolic expression trees",
+        "snippet": "Program.sympy_expr() -> a*sin(x)/b",
+        "metric_label": "Export",
+        "metric_value": "SymPy"
+      }
     },
     {
       "id": "gplearn",
@@ -881,7 +1533,30 @@
         "expression-tree",
         "scikit-learn",
         "pure-python"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline pure-Python genetic programming over explicit expression trees",
+        "compile_badge": "PG-Evo",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline GP factory exporting explicit symbolic trees and Graphviz diagrams.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/trevorstephens/gplearn/blob/0390aea8639ce5f6c0b388400e07b58c05acad6a/gplearn/_program.py"
+      },
+      "preview": {
+        "kind": "equation",
+        "src": "",
+        "alt": "gplearn genetic programming expression tree preview",
+        "caption_zh": "纯 Python 遗传编程进化可读表达式树",
+        "caption_en": "Pure-Python GP evolving readable expression trees",
+        "snippet": "add(mul(0.8, x0), sub(x1, div(x2, 2)))",
+        "metric_label": "API",
+        "metric_value": "sklearn"
+      }
     },
     {
       "id": "pyoperon",
@@ -910,7 +1585,30 @@
         "cpp",
         "genetic-programming",
         "scikit-learn"
-      ]
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline C++ Operon genetic programming symbolic regression engine",
+        "compile_badge": "PG-Evo",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline GP regression factory exporting closed-form equation strings via get_model_string().",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/heal-research/pyoperon/blob/dbbf47b9919934c9d4fd7c43f4a7dc614ae8e72e/pyoperon/sklearn.py"
+      },
+      "preview": {
+        "kind": "equation",
+        "src": "",
+        "alt": "pyoperon C++ genetic programming equation preview",
+        "caption_zh": "C++ Operon 引擎高速符号回归字符串导出",
+        "caption_en": "C++ Operon GP symbolic regression string export",
+        "snippet": "get_model_string() -> c1*log(1+x0)",
+        "metric_label": "Engine",
+        "metric_value": "C++ GP"
+      }
     },
     {
       "id": "dreamcoder",
@@ -940,7 +1638,30 @@
         "program-induction",
         "wake-sleep",
         "lambda-calculus"
-      ]
+      ],
+      "pillar": "memory-code",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Wake-sleep enumerative program induction + library compression (Python/OCaml/Rust)",
+        "compile_badge": "Wake-Sleep",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Synthesized lambda-calculus symbolic library programs execute purely symbolically; neural recognition model runs offline only.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/ellisk42/ec/blob/cb0e63f5c33cd2de360b791038b0f5272750270e/dreamcoder/program.py"
+      },
+      "preview": {
+        "kind": "memory-pipe",
+        "src": "",
+        "alt": "DreamCoder wake-sleep library compression pipeline",
+        "caption_zh": "Wake-Sleep 枚举搜索并压缩可复用符号函数库",
+        "caption_en": "Wake-sleep search compressing symbolic libraries",
+        "snippet": "wake(tasks) -> sleep(compress) -> lib",
+        "metric_label": "Output",
+        "metric_value": "Lambda"
+      }
     },
     {
       "id": "worldcoder",
@@ -970,7 +1691,30 @@
         "program-synthesis",
         "mcts",
         "online-repair-caveat"
-      ]
+      ],
+      "pillar": "memory-code",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline LLM synthesis of executable Python transition & reward world models from logs",
+        "compile_badge": "Trace-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Frozen synthesized Python transition/reward model + BFS/MCTS planner (0 tokens during agent.act()); online repair invokes LLM.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/haotang1995/WorldCoder/blob/9d9fc8d55b7537e2cc1e667a13185a0f2c9d9404/worldcoder/agent/agent.py"
+      },
+      "preview": {
+        "kind": "memory-pipe",
+        "src": "",
+        "alt": "WorldCoder transition trace to Python world model pipeline",
+        "caption_zh": "交互轨迹编译为可执行 Python 世界模型 + MCTS",
+        "caption_en": "Traces compiled to Python world model + MCTS",
+        "snippet": "tau -> synthesize(T, R) -> act(MCTS)",
+        "metric_label": "Frozen",
+        "metric_value": "0 Token"
+      }
     },
     {
       "id": "poe-world",
@@ -1000,7 +1744,30 @@
         "world-model",
         "programmatic-experts",
         "mcts"
-      ]
+      ],
+      "pillar": "memory-code",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline LLM synthesis of programmatic Python experts combined via scalar weights (NeurIPS 2025)",
+        "compile_badge": "Trace-LLM",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Product of programmatic Python experts + MCTS planner; 0 neural weights when fast_world_update/permanent_world_update are false.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/topwasu/poe-world/blob/b499fb16a60793840a8ad97b3739518c7505ca3a/agents/agent.py"
+      },
+      "preview": {
+        "kind": "memory-pipe",
+        "src": "",
+        "alt": "PoE-World programmatic experts product pipeline",
+        "caption_zh": "环境轨迹编译为多个 Python 程序专家的加权乘积",
+        "caption_en": "Traces compiled to product of Python experts",
+        "snippet": "obs -> prod_k E_k(s,a)^w_k -> MCTS",
+        "metric_label": "Venue",
+        "metric_value": "NeurIPS'25"
+      }
     },
     {
       "id": "autocompile",
@@ -1030,7 +1797,30 @@
         "clingo",
         "trace-compiler",
         "workflow-compilation"
-      ]
+      ],
+      "pillar": "memory-code",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Pure-symbolic ASP/Clingo workflow pattern mining over execution traces",
+        "compile_badge": "ASP-Trace",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Clingo logic rules (rules/mine_patterns.lp) compile invariant steps into deterministic zero-token job specs.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/mirkokiefer/autocompile/blob/b168d6760213b489e2fb2f5571f5d4e6d648dee8/rules/mine_patterns.lp"
+      },
+      "preview": {
+        "kind": "memory-pipe",
+        "src": "",
+        "alt": "autocompile ASP Clingo trace mining pipeline",
+        "caption_zh": "ASP/Clingo 纯符号挖掘轨迹并行组与确定性规格",
+        "caption_en": "Clingo ASP mines traces into deterministic specs",
+        "snippet": "traces.lp -> clingo -> job_spec.json",
+        "metric_label": "Miner",
+        "metric_value": "0 LLM"
+      }
     },
     {
       "id": "dlib-face-trees",
@@ -1061,7 +1851,34 @@
         "hog",
         "zero-neural"
       ],
-      "static_lookup_note": "Kazemi & Sullivan (CVPR 2014) 68-point facial landmark alignment uses an explicit ensemble of shallow pixel-difference regression trees (zero neural matrix multiplications; pre-fitted split nodes load from a static tree table)."
+      "static_lookup_note": "Kazemi & Sullivan (CVPR 2014) 68-point facial landmark alignment uses an explicit ensemble of shallow pixel-difference regression trees (zero neural matrix multiplications; pre-fitted split nodes load from a static tree table).",
+      "pillar": "code-model",
+      "purity_tier": "tier-b-measured-prior",
+      "ledger": {
+        "compile_origin": "Offline gradient-boosted pixel-difference regression tree training (CVPR 2014)",
+        "compile_badge": "Rule-Tree",
+        "runtime_bytes": null,
+        "runtime_label": "0W · ~1ms · B",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Pre-fitted cascade of shallow pixel-difference split nodes for 68 facial landmarks + HOG integral-image detector; 0 neural matmuls.",
+        "intrinsic_edit_axes": [
+          "tree_cascade_depth",
+          "pixel_difference_split_threshold",
+          "hog_cell_orientation_bins"
+        ],
+        "audit_ref": "https://github.com/davisking/dlib/blob/659430b2635850f2c8a40986879f5af408798d35/dlib/image_processing/shape_predictor.h"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/dlib-face-trees.svg",
+        "alt": "68-point facial landmark constellation and regression tree inset",
+        "caption_zh": "HOG 积分图与 68 点像素差回归树集成",
+        "caption_en": "HOG detector + 68-pt shallow regression tree ensemble",
+        "snippet": "",
+        "metric_label": "Latency",
+        "metric_value": "~1ms CPU"
+      }
     },
     {
       "id": "makehuman-parametric-face",
@@ -1091,7 +1908,35 @@
         "parametric-geometry",
         "pure-python"
       ],
-      "static_lookup_note": "Uses explicit anatomical morph-target interpolation rules and parametric topology tables rather than neural generative weights."
+      "static_lookup_note": "Uses explicit anatomical morph-target interpolation rules and parametric topology tables rather than neural generative weights.",
+      "pillar": "code-asset",
+      "purity_tier": "tier-b-measured-prior",
+      "ledger": {
+        "compile_origin": "Hand-authored anatomical morph-target topology rules & interpolation engine",
+        "compile_badge": "Morph-Rule",
+        "runtime_bytes": null,
+        "runtime_label": "0W · Morph · B",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Explicit anatomical morph-target vertex delta tables paired with pure-Python parametric interpolation rules; 0 neural weights.",
+        "intrinsic_edit_axes": [
+          "age_morph_weight",
+          "muscle_tone_morph",
+          "facial_expression_blend",
+          "gender_and_body_proportion"
+        ],
+        "audit_ref": "https://github.com/MakehumanCommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/makehuman.py"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/makehuman-parametric-face.svg",
+        "alt": "Anatomical parametric face and body proportion wireframe",
+        "caption_zh": "显式解剖形变目标与比例滑块规则引擎",
+        "caption_en": "Explicit anatomical morph-target interpolation rules",
+        "snippet": "",
+        "metric_label": "Tier",
+        "metric_value": "B · Morph"
+      }
     },
     {
       "id": "pictor-visual-program",
@@ -1121,7 +1966,30 @@
         "canvas-svg",
         "code-image-gen"
       ],
-      "runtime_caveat": "Pictor-9B/27B VLM runs offline at compile-time to translate prompts into standalone JS/Canvas/SVG programs; the exported visual code renders in any browser with 0 neural decoders and 0 tokens."
+      "runtime_caveat": "Pictor-9B/27B VLM runs offline at compile-time to translate prompts into standalone JS/Canvas/SVG programs; the exported visual code renders in any browser with 0 neural decoders and 0 tokens.",
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline Pictor VLM compiling prompts into standalone JS/Canvas/SVG programs",
+        "compile_badge": "VLM-Code",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline VLM-to-program compiler; exported JS/Canvas/SVG renders with zero neural decoders.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/trulm-research/pictor-toolkit/blob/8c7f354ff4c4f9ef44cb1a28a20cd9c33fdcadf3/README.md"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/pictor-visual-program.svg",
+        "alt": "Split code lines to geometric portrait canvas illustration",
+        "caption_zh": "离线 VLM 将提示词编译为独立 JS/Canvas/SVG 程序",
+        "caption_en": "Offline VLM compiles prompts into JS/Canvas/SVG code",
+        "snippet": "",
+        "metric_label": "Runtime",
+        "metric_value": "0 Decoder"
+      }
     },
     {
       "id": "live-svg-vectorization",
@@ -1151,7 +2019,322 @@
         "face-vectorization",
         "bezier-code"
       ],
-      "runtime_caveat": "Differentiable vectorization runs offline via DiffVG optimization; once compiled, the output is a tiny standalone Bezier SVG file requiring zero neural runtime."
+      "runtime_caveat": "Differentiable vectorization runs offline via DiffVG optimization; once compiled, the output is a tiny standalone Bezier SVG file requiring zero neural runtime.",
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline DiffVG layerwise inverse-graphics decomposition into Bezier SVG (CVPR 2022)",
+        "compile_badge": "DiffVG",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline differentiable vectorization emitting compact standalone Bezier SVG paths.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/Picsart-AI-Research/LIVE-Layerwise-Image-Vectorization/blob/679e1d16c5809367f2d2db3e403a8548c5419258/LIVE/main.py"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/live-svg-vectorization.svg",
+        "alt": "Layerwise Bezier curve vectorization control-handle diagram",
+        "caption_zh": "DiffVG 离线逐层分解位图为贝塞尔 SVG 路径",
+        "caption_en": "Offline DiffVG decomposes rasters into Bezier SVG",
+        "snippet": "",
+        "metric_label": "Output",
+        "metric_value": "Bezier SVG"
+      }
+    },
+    {
+      "id": "nobody-webgpu",
+      "name": "Nobody · Parametric WebGPU Human",
+      "repo_full_name": "EddizEge/nobody",
+      "repo_url": "https://github.com/EddizEge/nobody",
+      "tier": "L1_artifact",
+      "subcategory": "1B_vision_control_games",
+      "verification_tier": "code_audited",
+      "verified_commit": "285b40c7970913da2d9d978711de83ea645ffe45",
+      "artifact_entrypoint_url": "https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/sayfa/ana.ts",
+      "artifact_format": "webgpu_ts",
+      "language": "TypeScript",
+      "license": "MIT",
+      "stars": 1150,
+      "pushed_at": "2026-12-28",
+      "runtime_tokens": 0,
+      "runtime_nn_weights": false,
+      "runtime_network": false,
+      "exports_standalone_code": true,
+      "live_demo_url": "https://lab.edizegemercan.com/play/nobody/?lang=en",
+      "static_lookup_note": "84 lines (~1/3 of the 3.3MB single-HTML build, DLR ~0.33) store Gemini 9-view measured tables: 12,000 creases, 17,196 spots, a 104x104 coarse color grid, and 31 cross-age facial measurements. These priors are driven procedurally by a 165K-vertex mesh, 51,855 480Hz soft-tissue units, 34,800 water particles, and blood/melanin optics — zero neural weights, zero image/audio files, and zero 3D scans.",
+      "runtime_caveat": "Tier-B Measured-Prior asset (preceded PhotoSkin; not compiled by photoskin-skill). Requires a WebGPU-capable browser for the full 165K-vertex real-time build; this repo's catalog entry is verified at commit 285b40c and accompanied by a lightweight 2D schematic browser playground.",
+      "summary_en": "MIT-licensed pure-code WebGPU human simulation (~3.3MB single HTML): a 165K-vertex mesh with 51,855 480Hz soft-tissue units, 34,800 water particles, and blood/melanin optics driven by ~1/3 compact Gemini 9-view measured tables (zero neural weights, zero image/audio assets, zero 3D scans).",
+      "summary_zh": "MIT 协议纯代码 WebGPU 参数化数字人（约 3.3MB 单文件 HTML）：以 165K 顶点网格、51,855 个 480Hz 软组织单元、34,800 个水粒子与血红蛋白/黑色素光学模型驱动，辅以约 1/3 体积（DLR≈0.33）的 Gemini 九视角实测先验表；零神经权重、零图片/音频素材、零 3D 扫描。",
+      "deploy_cmd": "git clone https://github.com/EddizEge/nobody.git && cd nobody && npm install && npm run build",
+      "tags": [
+        "webgpu",
+        "code-as-asset",
+        "parametric-human",
+        "soft-tissue",
+        "measured-prior"
+      ],
+      "pillar": "code-asset",
+      "purity_tier": "tier-b-measured-prior",
+      "ledger": {
+        "compile_origin": "Gemini 9-view photometric measurements + hand-authored WebGPU soft-tissue & blood/melanin optics (preceded PhotoSkin; no compiled_by edge)",
+        "compile_badge": "VLM-Baked",
+        "runtime_bytes": 3460300,
+        "runtime_label": "0W · 3.3MB · B",
+        "dlr_ratio": 0.33,
+        "baked_data_bytes": 1141899,
+        "prior_schema": "Gemini 9-view measured tables (~1/3 est. of 3.3MB single-HTML build): 84 static-data lines holding 12,000 creases, 17,196 spots, 104x104 coarse color grid, and 31 cross-age facial measurements; 0 neural weights, 0 image/audio files, 0 3D scans.",
+        "intrinsic_edit_axes": [
+          "age_8_to_90",
+          "temperature_-15_to_45C",
+          "soft_tissue_cheek_pull",
+          "flashlight_subsurface_scatter",
+          "water_splash_and_hair_dryer"
+        ],
+        "audit_ref": "https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/sayfa/ana.ts"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/nobody-webgpu.svg",
+        "alt": "Parametric WebGPU human face wireframe and subsurface schematic",
+        "caption_zh": "165K 顶点网格 + 51,855 个 480Hz 软组织单元与实测先验表",
+        "caption_en": "165K-vertex mesh, 51,855 480Hz units & measured priors",
+        "snippet": "",
+        "metric_label": "DLR",
+        "metric_value": "0.33 · 3.3MB"
+      }
+    },
+    {
+      "id": "photoskin-skill",
+      "name": "PhotoSkin · Code-Material Compiler",
+      "repo_full_name": "EddizEge/photoskin",
+      "repo_url": "https://github.com/EddizEge/photoskin",
+      "tier": "L2_factory",
+      "subcategory": "2C_world_trace_compiler",
+      "verification_tier": "code_audited",
+      "verified_commit": "907570d4a5a5cfeb8bf9918f1e10a491aee131c7",
+      "artifact_entrypoint_url": "https://github.com/EddizEge/photoskin/blob/907570d4a5a5cfeb8bf9918f1e10a491aee131c7/decoder/decode.wgsl",
+      "artifact_format": "webgpu_ts",
+      "language": "Python / WGSL",
+      "license": "MIT",
+      "stars": 29,
+      "pushed_at": "2026-12-30",
+      "runtime_tokens": 0,
+      "runtime_nn_weights": false,
+      "runtime_network": false,
+      "exports_standalone_code": true,
+      "live_demo_url": "https://lab.edizegemercan.com/play/photoskin/?lang=en",
+      "runtime_caveat": "Offline compile-time tool / skill that derives procedural UV skin WGSL decoders and parameter tables from reference photos; the exported WGSL shader decoder runs with zero neural weights at render time. Nobody preceded PhotoSkin and is not marked compiled_by this entry.",
+      "summary_en": "MIT-licensed offline Python/WGSL skin-material compiler translating reference images into standalone procedural WebGPU shader decoders (decoder/decode.wgsl) separating albedo, normal, and pore layers with zero runtime neural networks.",
+      "summary_zh": "MIT 协议离线 Python/WGSL 皮肤材质编译器：从参考图像拆解出独立的程序化 WebGPU 着色器解码代码（decoder/decode.wgsl），分离反照率、法线与毛孔层，渲染期零神经网络权重。",
+      "deploy_cmd": "git clone https://github.com/EddizEge/photoskin.git && cd photoskin && ls decoder/decode.wgsl",
+      "tags": [
+        "wgsl",
+        "webgpu",
+        "code-factory",
+        "procedural-skin",
+        "material-compiler"
+      ],
+      "pillar": "code-factory",
+      "purity_tier": "factory-offline",
+      "ledger": {
+        "compile_origin": "Offline Python/WGSL reference-photo decomposition into procedural skin shader decoders",
+        "compile_badge": "VLM-WGSL",
+        "runtime_bytes": null,
+        "runtime_label": "Compile Factory",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Offline compiler emitting standalone procedural WGSL decoder code (decoder/decode.wgsl); runtime shader carries 0 neural weights.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/EddizEge/photoskin/blob/907570d4a5a5cfeb8bf9918f1e10a491aee131c7/decoder/decode.wgsl"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/photoskin-skill.svg",
+        "alt": "Offline photo-to-WGSL procedural skin material split diagram",
+        "caption_zh": "参考图离线拆解为程序化 WGSL 法线/反照率/毛孔层",
+        "caption_en": "Photo decomposed offline into procedural WGSL skin layers",
+        "snippet": "",
+        "metric_label": "Output",
+        "metric_value": "WGSL"
+      }
+    },
+    {
+      "id": "mote-living-planet",
+      "name": "Mote · Procedural Living Planet",
+      "repo_full_name": "EddizEge/mote",
+      "repo_url": "https://github.com/EddizEge/mote",
+      "tier": "L1_artifact",
+      "subcategory": "1B_vision_control_games",
+      "verification_tier": "code_audited",
+      "verified_commit": "a59f7c6c54e1d6e84f3bcce3e2e7c47fb40cecc5",
+      "artifact_entrypoint_url": "https://github.com/EddizEge/mote/blob/a59f7c6c54e1d6e84f3bcce3e2e7c47fb40cecc5/src/main.ts",
+      "artifact_format": "webgl_ts",
+      "language": "TypeScript",
+      "license": "MIT",
+      "stars": 12,
+      "pushed_at": "2026-12-28",
+      "runtime_tokens": 0,
+      "runtime_nn_weights": false,
+      "runtime_network": false,
+      "exports_standalone_code": true,
+      "live_demo_url": "https://lab.edizegemercan.com/play/mote/?lang=en",
+      "runtime_caveat": "Standalone TypeScript/WebGL procedural world asset with zero neural weights, zero LLM calls, and zero external texture downloads.",
+      "summary_en": "MIT-licensed WebGL/TypeScript procedural living-planet code asset generating planetary terrain, atmosphere, biomes, and solar lighting entirely in code with zero neural weights or raster texture packs.",
+      "summary_zh": "MIT 协议 WebGL/TypeScript 程序化活体星球代码资产：纯代码实时生成行星地貌、大气层、生态带与日照晨昏线，零神经网络权重、零贴图素材包。",
+      "deploy_cmd": "git clone https://github.com/EddizEge/mote.git && cd mote && npm install && npm run build",
+      "tags": [
+        "webgl",
+        "typescript",
+        "code-as-asset",
+        "procedural-planet",
+        "zero-weights"
+      ],
+      "pillar": "code-asset",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Hand-authored TypeScript/WebGL procedural planet engine (EddizEge)",
+        "compile_badge": "Procedural",
+        "runtime_bytes": null,
+        "runtime_label": "0W · WebGL · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Pure procedural WebGL/TypeScript sphere terrain, atmosphere, biome, and lighting shaders; 0 baked raster textures or neural weights.",
+        "intrinsic_edit_axes": [
+          "terrain_elevation_seed",
+          "atmosphere_density_and_scatter",
+          "biome_climate_moisture",
+          "solar_terminator_season"
+        ],
+        "audit_ref": "https://github.com/EddizEge/mote/blob/a59f7c6c54e1d6e84f3bcce3e2e7c47fb40cecc5/src/main.ts"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/mote-living-planet.svg",
+        "alt": "Procedural WebGL living planet sphere with terminator arc",
+        "caption_zh": "纯代码生成的行星地形、大气散射与晨昏光照",
+        "caption_en": "Pure-code terrain, atmosphere scatter & solar terminator",
+        "snippet": "",
+        "metric_label": "Runtime",
+        "metric_value": "0W WebGL"
+      }
+    },
+    {
+      "id": "let-me-paper-world",
+      "name": "Let Me · Procedural Paper World",
+      "repo_full_name": "EddizEge/let-me",
+      "repo_url": "https://github.com/EddizEge/let-me",
+      "tier": "L1_artifact",
+      "subcategory": "1B_vision_control_games",
+      "verification_tier": "code_audited",
+      "verified_commit": "5de5fb7d630abac522e78dffe9293637a0a40fd9",
+      "artifact_entrypoint_url": "https://github.com/EddizEge/let-me/blob/5de5fb7d630abac522e78dffe9293637a0a40fd9/src/main.ts",
+      "artifact_format": "webgl_ts",
+      "language": "TypeScript",
+      "license": "MIT",
+      "stars": 6,
+      "pushed_at": "2026-12-28",
+      "runtime_tokens": 0,
+      "runtime_nn_weights": false,
+      "runtime_network": false,
+      "exports_standalone_code": true,
+      "live_demo_url": "https://lab.edizegemercan.com/play/let-me/?lang=en",
+      "runtime_caveat": "Standalone TypeScript/WebGL procedural diorama scene synthesized entirely in code with zero neural weights and zero external network assets.",
+      "summary_en": "MIT-licensed WebGL/TypeScript procedural paper-world diorama code asset encoding layered folded geometry, surface grain, and lighting purely in executable code with zero neural weights.",
+      "summary_zh": "MIT 协议 WebGL/TypeScript 程序化纸雕微缩世界代码资产：分层折纸几何、材质肌理与光影均以可执行代码生成，零神经网络权重、零外链素材。",
+      "deploy_cmd": "git clone https://github.com/EddizEge/let-me.git && cd let-me && npm install && npm run build",
+      "tags": [
+        "webgl",
+        "typescript",
+        "code-as-asset",
+        "paper-diorama",
+        "zero-weights"
+      ],
+      "pillar": "code-asset",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Hand-authored TypeScript/WebGL procedural paper-fold diorama engine (EddizEge)",
+        "compile_badge": "Procedural",
+        "runtime_bytes": null,
+        "runtime_label": "0W · WebGL · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Pure procedural WebGL/TypeScript folded-paper diorama geometry and material grain code; 0 neural weights or external images.",
+        "intrinsic_edit_axes": [
+          "paper_fold_crease_tension",
+          "diorama_layer_elevation",
+          "material_grain_roughness",
+          "structural_hinge_angle"
+        ],
+        "audit_ref": "https://github.com/EddizEge/let-me/blob/5de5fb7d630abac522e78dffe9293637a0a40fd9/src/main.ts"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/let-me-paper-world.svg",
+        "alt": "Layered procedural origami paper diorama strata diagram",
+        "caption_zh": "纯代码分层折纸微缩场景与材质肌理",
+        "caption_en": "Pure-code layered folded-paper diorama & grain",
+        "snippet": "",
+        "metric_label": "Runtime",
+        "metric_value": "0W WebGL"
+      }
+    },
+    {
+      "id": "formula-ai-pilots",
+      "name": "Formula AI · Code Racing Pilots",
+      "repo_full_name": "EddizEge/formula-ai",
+      "repo_url": "https://github.com/EddizEge/formula-ai",
+      "tier": "L1_artifact",
+      "subcategory": "1B_vision_control_games",
+      "verification_tier": "code_audited",
+      "verified_commit": "5c33bc7a02326652893f5130719cb324d4c9dbba",
+      "artifact_entrypoint_url": "https://github.com/EddizEge/formula-ai/tree/5c33bc7a02326652893f5130719cb324d4c9dbba/pilots",
+      "artifact_format": "multi_lang",
+      "language": "TypeScript",
+      "license": "MIT",
+      "stars": 0,
+      "pushed_at": "2026-12-21",
+      "runtime_tokens": 0,
+      "runtime_nn_weights": false,
+      "runtime_network": false,
+      "exports_standalone_code": true,
+      "live_demo_url": "https://lab.edizegemercan.com/posts/formula-ai-season/",
+      "runtime_caveat": "CodeModels indexes strictly the standalone deterministic pilot controller scripts under pilots/; offline LLM authoring (when used to draft pilots) never runs during racing.",
+      "summary_en": "MIT-licensed benchmark season of standalone deterministic racing pilot code under pilots/, executing spline look-ahead, apex braking, and steering logic with zero runtime neural weights or LLM calls.",
+      "summary_zh": "MIT 协议代码赛车手基准赛季，收录 pilots/ 下独立确定性驾驶策略代码，通过弯心瞄准、刹车点与转向规则完成全程竞速，运行期零神经权重、零大模型调用。",
+      "deploy_cmd": "git clone https://github.com/EddizEge/formula-ai.git && ls formula-ai/pilots",
+      "tags": [
+        "racing-pilots",
+        "control",
+        "typescript",
+        "heuristics",
+        "zero-llm"
+      ],
+      "pillar": "code-model",
+      "purity_tier": "tier-a-symbolic",
+      "ledger": {
+        "compile_origin": "Standalone deterministic racing pilot controllers under EddizEge/formula-ai/pilots",
+        "compile_badge": "Hand+Rule",
+        "runtime_bytes": null,
+        "runtime_label": "0W · TS · A",
+        "dlr_ratio": "unmeasured",
+        "baked_data_bytes": null,
+        "prior_schema": "Readable TypeScript steering, braking, and apex look-ahead heuristics; 0 neural weights or runtime LLM calls.",
+        "intrinsic_edit_axes": [],
+        "audit_ref": "https://github.com/EddizEge/formula-ai/tree/5c33bc7a02326652893f5130719cb324d4c9dbba/pilots"
+      },
+      "preview": {
+        "kind": "thumb",
+        "src": "./assets/thumbs/formula-ai-pilots.svg",
+        "alt": "Minimalist Formula circuit racing-line telemetry diagram",
+        "caption_zh": "独立确定性赛车手策略与弯心刹车规则",
+        "caption_en": "Deterministic spline apex & braking pilot code",
+        "snippet": "",
+        "metric_label": "Pilots",
+        "metric_value": "TS Rules"
+      }
     }
   ]
 }

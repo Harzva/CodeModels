@@ -62,7 +62,7 @@ PYTHONPATH=src python3 -m codemodels export
 
 ---
 
-## 严选代码模型目录（共 38 个逐源码 Commit 核验项目）
+## 严选代码模型目录（共 43 个逐源码 Commit 核验项目）
 
 ### L1 · 纯代码模型成品（部署期 0 权重 · 0 Token）
 
@@ -84,6 +84,10 @@ PYTHONPATH=src python3 -m codemodels export
 | [InterpretML Glassbox (EBM & Trees)](https://github.com/interpretml/interpret) | `1C_systems_math_heuristics` | [`973ce93`](https://github.com/interpretml/interpret/commit/973ce933b16a6d5a87e731f11d4d0d7b8e273a7c) · [入口](https://github.com/interpretml/interpret/blob/973ce933b16a6d5a87e731f11d4d0d7b8e273a7c/python/interpret-core/interpret/glassbox/_ebm.py) | `multi_lang` | `code_audited` | MIT | 7,015 | MIT 许可的 C++/Python 白盒可解释建模套件，核心包含可解释提升机（EBM）、决策树、线性模型与 SkopeRules，预测仅依赖可导出的加性分箱查表与显式规则，零神经网络权重。 |
 | [dlib 1ms Face Landmark Trees & HOG](https://github.com/davisking/dlib) | `1B_vision_control_games` | [`659430b`](https://github.com/davisking/dlib/commit/659430b2635850f2c8a40986879f5af408798d35) · [入口](https://github.com/davisking/dlib/blob/659430b2635850f2c8a40986879f5af408798d35/dlib/image_processing/shape_predictor.h) | `c_cpp` | `code_audited` | BSL-1.0 | 14,493 | 基于 HOG 积分图与浅层像素差回归树集成（CVPR 2014）的纯 C++ 人脸检测与 68 关键点对齐代码模型，单核 CPU 约 1 毫秒完成推理，零神经网络层。 |
 | [MakeHuman Parametric Face & Body](https://github.com/makehumancommunity/makehuman) | `1B_vision_control_games` | [`a8bc2d5`](https://github.com/makehumancommunity/makehuman/commit/a8bc2d54ff0ac92e78ff71431b1023eda42bf482) · [入口](https://github.com/MakehumanCommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/makehuman.py) | `python` | `code_audited` | Custom | 1,827 | 纯 Python 参数化解剖规则引擎，通过显式几何形变与拓扑规则确定性生成可编辑三维人脸、表情与人体模型，部署期零神经网络权重、零 Token。 |
+| [Nobody · Parametric WebGPU Human](https://github.com/EddizEge/nobody) | `1B_vision_control_games` | [`285b40c`](https://github.com/EddizEge/nobody/commit/285b40c7970913da2d9d978711de83ea645ffe45) · [入口](https://github.com/EddizEge/nobody/blob/285b40c7970913da2d9d978711de83ea645ffe45/src/sayfa/ana.ts) | `webgpu_ts` | `code_audited` | MIT | 1,150 | MIT 协议纯代码 WebGPU 参数化数字人（约 3.3MB 单文件 HTML）：以 165K 顶点网格、51,855 个 480Hz 软组织单元、34,800 个水粒子与血红蛋白/黑色素光学模型驱动，辅以约 1/3 体积（DLR≈0.33）的 Gemini 九视角实测先验表；零神经权重、零图片/音频素材、零 3D 扫描。 |
+| [Mote · Procedural Living Planet](https://github.com/EddizEge/mote) | `1B_vision_control_games` | [`a59f7c6`](https://github.com/EddizEge/mote/commit/a59f7c6c54e1d6e84f3bcce3e2e7c47fb40cecc5) · [入口](https://github.com/EddizEge/mote/blob/a59f7c6c54e1d6e84f3bcce3e2e7c47fb40cecc5/src/main.ts) | `webgl_ts` | `code_audited` | MIT | 12 | MIT 协议 WebGL/TypeScript 程序化活体星球代码资产：纯代码实时生成行星地貌、大气层、生态带与日照晨昏线，零神经网络权重、零贴图素材包。 |
+| [Let Me · Procedural Paper World](https://github.com/EddizEge/let-me) | `1B_vision_control_games` | [`5de5fb7`](https://github.com/EddizEge/let-me/commit/5de5fb7d630abac522e78dffe9293637a0a40fd9) · [入口](https://github.com/EddizEge/let-me/blob/5de5fb7d630abac522e78dffe9293637a0a40fd9/src/main.ts) | `webgl_ts` | `code_audited` | MIT | 6 | MIT 协议 WebGL/TypeScript 程序化纸雕微缩世界代码资产：分层折纸几何、材质肌理与光影均以可执行代码生成，零神经网络权重、零外链素材。 |
+| [Formula AI · Code Racing Pilots](https://github.com/EddizEge/formula-ai) | `1B_vision_control_games` | [`5c33bc7`](https://github.com/EddizEge/formula-ai/commit/5c33bc7a02326652893f5130719cb324d4c9dbba) · [入口](https://github.com/EddizEge/formula-ai/tree/5c33bc7a02326652893f5130719cb324d4c9dbba/pilots) | `multi_lang` | `code_audited` | MIT | 0 | MIT 协议代码赛车手基准赛季，收录 pilots/ 下独立确定性驾驶策略代码，通过弯心瞄准、刹车点与转向规则完成全程竞速，运行期零神经权重、零大模型调用。 |
 <!-- AUTO-L1:END -->
 
 ### L2 · 离线代码模型工厂（进化搜索、符号蒸馏与世界模型编译器）
@@ -114,6 +118,7 @@ PYTHONPATH=src python3 -m codemodels export
 | [autocompile](https://github.com/mirkokiefer/autocompile) | `2C_world_trace_compiler` | [`b168d67`](https://github.com/mirkokiefer/autocompile/commit/b168d6760213b489e2fb2f5571f5d4e6d648dee8) · [入口](https://github.com/mirkokiefer/autocompile/blob/b168d6760213b489e2fb2f5571f5d4e6d648dee8/rules/mine_patterns.lp) | `asp_logic` | `code_audited` | MIT | 6 | 基于回答集编程（ASP/Clingo）的智能体轨迹编译器，从重复执行日志中纯符号挖掘并行组、依赖关系并生成确定性工作流规格。 |
 | [Pictor Visual Program Toolkit](https://github.com/trulm-research/pictor-toolkit) | `2C_world_trace_compiler` | [`8c7f354`](https://github.com/trulm-research/pictor-toolkit/commit/8c7f354ff4c4f9ef44cb1a28a20cd9c33fdcadf3) · [入口](https://github.com/trulm-research/pictor-toolkit/blob/8c7f354ff4c4f9ef44cb1a28a20cd9c33fdcadf3/README.md) | `multi_lang` | `code_audited` | Apache-2.0 | 0 | 代码驱动图像与人像角色生成工具链：离线利用 Pictor 模型把描述编译为独立可执行的 JS/Canvas/SVG 绘图代码，线上浏览器直接渲染，零神经解码器、零 Token。 |
 | [LIVE Layerwise Image-to-SVG Compiler](https://github.com/Picsart-AI-Research/LIVE-Layerwise-Image-Vectorization) | `2B_symbolic_tree_distill` | [`679e1d1`](https://github.com/Picsart-AI-Research/LIVE-Layerwise-Image-Vectorization/commit/679e1d16c5809367f2d2db3e403a8548c5419258) · [入口](https://github.com/Picsart-AI-Research/LIVE-Layerwise-Image-Vectorization/blob/679e1d16c5809367f2d2db3e403a8548c5419258/LIVE/main.py) | `multi_lang` | `code_audited` | Apache-2.0 | 634 | CVPR 2022 逆向图形学编译器：离线将人像、表情与位图逐层分解编译为极简贝塞尔路径 SVG 代码，导出后任意分辨率零权重原生渲染。 |
+| [PhotoSkin · Code-Material Compiler](https://github.com/EddizEge/photoskin) | `2C_world_trace_compiler` | [`907570d`](https://github.com/EddizEge/photoskin/commit/907570d4a5a5cfeb8bf9918f1e10a491aee131c7) · [入口](https://github.com/EddizEge/photoskin/blob/907570d4a5a5cfeb8bf9918f1e10a491aee131c7/decoder/decode.wgsl) | `webgpu_ts` | `code_audited` | MIT | 29 | MIT 协议离线 Python/WGSL 皮肤材质编译器：从参考图像拆解出独立的程序化 WebGPU 着色器解码代码（decoder/decode.wgsl），分离反照率、法线与毛孔层，渲染期零神经网络权重。 |
 <!-- AUTO-L2:END -->
 
 ---

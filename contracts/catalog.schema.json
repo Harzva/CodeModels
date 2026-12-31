@@ -66,7 +66,51 @@
           "verified_commit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
           "artifact_entrypoint_url": { "type": "string", "pattern": "^https://github\\.com/" },
           "artifact_format": {
-            "enum": ["python", "c_cpp", "assembly", "symbolic_formula", "rule_tree", "asp_logic", "multi_lang"]
+            "enum": ["python", "c_cpp", "assembly", "symbolic_formula", "rule_tree", "asp_logic", "webgpu_ts", "webgl_ts", "multi_lang"]
+          },
+          "pillar": {
+            "enum": ["code-model", "code-asset", "memory-code", "code-factory"]
+          },
+          "purity_tier": {
+            "enum": ["tier-a-symbolic", "tier-b-measured-prior", "factory-offline"]
+          },
+          "compiled_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,48}$"
+          },
+          "live_demo_url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "ledger": {
+            "type": "object",
+            "properties": {
+              "compile_origin": { "type": "string", "minLength": 2 },
+              "compile_badge": { "type": "string", "minLength": 2 },
+              "runtime_bytes": { "type": ["integer", "null"], "minimum": 0 },
+              "runtime_label": { "type": "string", "minLength": 2 },
+              "dlr_ratio": { "type": ["number", "string", "null"] },
+              "baked_data_bytes": { "type": ["integer", "null"], "minimum": 0 },
+              "prior_schema": { "type": "string" },
+              "intrinsic_edit_axes": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 2 }
+              },
+              "audit_ref": { "type": "string" }
+            }
+          },
+          "preview": {
+            "type": "object",
+            "properties": {
+              "kind": { "enum": ["thumb", "equation", "metric-flow", "memory-pipe"] },
+              "src": { "type": "string" },
+              "alt": { "type": "string" },
+              "caption_zh": { "type": "string" },
+              "caption_en": { "type": "string" },
+              "snippet": { "type": "string" },
+              "metric_label": { "type": "string" },
+              "metric_value": { "type": "string" }
+            }
           },
           "language": { "type": "string", "minLength": 1 },
           "license": { "type": "string", "minLength": 1 },

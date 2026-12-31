@@ -49,14 +49,16 @@ const MIME_TYPES = {
 };
 
 const VIEWPORT_MATRIX = [
-  { width: 1440, height: 900, theme: 'light', shot: 'v3-plaza-1440-light.png' },
-  { width: 1440, height: 900, theme: 'dark', shot: 'v3-plaza-1440-dark.png' },
-  { width: 1024, height: 900, theme: 'light', shot: 'v3-plaza-1024-light.png' },
-  { width: 768, height: 900, theme: 'light', shot: 'v3-plaza-768-light.png' },
+  { width: 1440, height: 900, theme: 'light', shot: 'v4-plaza-1440-light.png' },
+  { width: 1440, height: 900, theme: 'dark', shot: 'v4-plaza-1440-dark.png' },
+  { width: 1280, height: 800, theme: 'light', shot: 'v4-plaza-1280-light.png' },
+  { width: 1024, height: 900, theme: 'light', shot: 'v4-plaza-1024-light.png' },
+  { width: 768, height: 900, theme: 'light', shot: 'v4-plaza-768-light.png' },
   { width: 768, height: 900, theme: 'dark' },
-  { width: 390, height: 844, theme: 'light', shot: 'v3-plaza-390-light.png' },
+  { width: 390, height: 844, theme: 'light', shot: 'v4-plaza-390-light.png' },
   { width: 390, height: 844, theme: 'dark' },
-  { width: 320, height: 568, theme: 'light', shot: 'v3-plaza-320-light.png' },
+  { width: 375, height: 812, theme: 'light', shot: 'v4-plaza-375-light.png' },
+  { width: 320, height: 568, theme: 'light', shot: 'v4-plaza-320-light.png' },
 ];
 
 const argv = process.argv.slice(2);
@@ -345,6 +347,8 @@ async function runBrowserChecks(pw, serverInfo, liveState, record, shotsOut) {
         }
         const cards = [...document.querySelectorAll('#catalog-list > *')];
         const rects = cards.map((c) => { const r = c.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; });
+        const thumbImgs = [...document.querySelectorAll('#catalog-list img')];
+        const brokenThumbs = thumbImgs.filter((im) => !im.complete || im.naturalWidth === 0).length;
         const searchBoxes = [...document.querySelectorAll('input[type="search"], [role="searchbox"]')].filter(vis).length;
         const bodyBg = getComputedStyle(document.body).backgroundColor;
         const bodyRgb = parseRgb(bodyBg);
@@ -354,6 +358,8 @@ async function runBrowserChecks(pw, serverInfo, liveState, record, shotsOut) {
           scrollWidth: document.documentElement.scrollWidth,
           innerWidth: window.innerWidth,
           cardCount: cards.length,
+          thumbImgs: thumbImgs.length,
+          brokenThumbs,
           firstCardTop: rects[0]?.top ?? -1,
           fullyVisible: rects.filter((r) => r.top >= 0 && r.bottom <= window.innerHeight).length,
           searchBoxes,
@@ -367,7 +373,8 @@ async function runBrowserChecks(pw, serverInfo, liveState, record, shotsOut) {
       record(scope, 'zero_errors', pageErrors.length === 0 && consoleErrors.length === 0 && bad404.length === 0 && extReqs.length === 0, { pageErrors, consoleErrors, bad404, extReqs });
       record(scope, 'overflow', probe.scrollWidth <= probe.innerWidth + 1, `${probe.scrollWidth}px <= ${probe.innerWidth}px`);
       record(scope, 'single_search_box', probe.searchBoxes === 1, `${probe.searchBoxes}`);
-      record(scope, 'cards_38_clean', probe.cardCount === 38 && !probe.hasNaN, `cards=${probe.cardCount}, hasNaN=${probe.hasNaN}`);
+      record(scope, 'cards_43_clean', probe.cardCount === 43 && !probe.hasNaN, `cards=${probe.cardCount}, hasNaN=${probe.hasNaN}`);
+      record(scope, 'thumbs_loaded', probe.brokenThumbs === 0 && probe.thumbImgs >= 10, `thumbs=${probe.thumbImgs}, broken=${probe.brokenThumbs}`);
       record(scope, 'locked_subtitle_zh', probe.subtitle === LOCKED_SUBTITLE_ZH, probe.subtitle);
       record(scope, 'forbidden_colors_computed', probe.colorHits.length === 0, probe.colorHits.length ? probe.colorHits : '0 banned computed colors');
       if (liveState.allReal) record(scope, 'live_banner_hidden', !probe.bannerVisible, `bannerVisible=${probe.bannerVisible}`);
@@ -443,11 +450,17 @@ async function runBrowserChecks(pw, serverInfo, liveState, record, shotsOut) {
     await page.goto(`${serverInfo.baseUrl}#catalog?gen=gen3_2026`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(150);
     const gen3Count = await page.locator('#catalog-list > *').count();
-    record('e2e', 'search_and_presets', focusedSearch && pybotCount >= 1 && emptyCount === 0 && resetCount === 38 && runnableCount === 5 && gen3Count === 9, { focusedSearch, pybotCount, emptyCount, resetCount, runnableCount, gen3Count });
+    await page.goto(`${serverInfo.baseUrl}#catalog?pillar=code-asset`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(150);
+    const assetCount = await page.locator('#catalog-list > *').count();
+    await page.goto(`${serverInfo.baseUrl}#catalog?pillar=memory-code`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(150);
+    const memoryCount = await page.locator('#catalog-list > *').count();
+    record('e2e', 'search_and_presets', focusedSearch && pybotCount >= 1 && emptyCount === 0 && resetCount === 43 && runnableCount === 7 && gen3Count === 14 && assetCount >= 4 && memoryCount >= 5, { focusedSearch, pybotCount, emptyCount, resetCount, runnableCount, gen3Count, assetCount, memoryCount });
 
-    // 2d. All 5 Playgrounds via Model Card Drawer (#model/<id>/run) + non-runnable 2-tab check
+    // 2d. All 7 Playgrounds via Model Card Drawer (#model/<id>/run) + non-runnable 2-tab check
     const pgResults = {};
-    for (const mid of ['funsearch', 'pi-prl', 'pysr', 'alphadev', 'dlib-face-trees']) {
+    for (const mid of ['funsearch', 'pi-prl', 'pysr', 'alphadev', 'dlib-face-trees', 'nobody-webgpu', 'worldcoder']) {
       await page.goto(`${serverInfo.baseUrl}#model/${mid}/run`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(250);
       pgResults[mid] = await page.evaluate(() => {

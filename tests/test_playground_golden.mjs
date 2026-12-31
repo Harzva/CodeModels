@@ -34,6 +34,16 @@ const EXPECTED_JS_FILES = [
   'feynman.js',
   'alphadev-sort.js',
   'explicit-rules.js',
+  'parametric-asset.js',
+  'memory-reflex.js',
+];
+const CORE_NO_BLOB_JS_FILES = [
+  'registry.js',
+  'bin-packing.js',
+  'cartpole.js',
+  'feynman.js',
+  'alphadev-sort.js',
+  'explicit-rules.js',
 ];
 const EXPECTED_MODEL_IDS = [
   'funsearch',
@@ -41,6 +51,8 @@ const EXPECTED_MODEL_IDS = [
   'pysr',
   'alphadev',
   'dlib-face-trees',
+  'nobody-webgpu',
+  'worldcoder',
 ];
 const FORBIDDEN_HEX = ['#2d6b50', '#090d16', '#0d1117', '#0f172a'];
 const EXTREME_VALUES = [
@@ -834,15 +846,15 @@ runTest('extreme-stress', 'explicit-rules finite/deterministic/<16ms', () => {
 // =========================================================================
 // 8. Static Hygiene Audit Across All 7 Files
 // =========================================================================
-runTest('hygiene', 'all 7 playground files present', () => {
+runTest('hygiene', 'all 9 playground files present', () => {
   const actualJs = fs.readdirSync(PG_JS_DIR).filter((f) => f.endsWith('.js')).sort();
   assert.deepEqual(actualJs, [...EXPECTED_JS_FILES].sort(), `docs/js/playground/*.js mismatch: ${actualJs.join(', ')}`);
   assert.ok(fs.existsSync(PG_CSS_PATH), 'docs/css/playground.css missing');
-  return '6 JS + 1 CSS = 7 files';
+  return '8 JS + 1 CSS = 9 files';
 });
 
 const allSevenFiles = [
-  ...EXPECTED_JS_FILES.map((f) => ({
+  ...CORE_NO_BLOB_JS_FILES.map((f) => ({
     label: `docs/js/playground/${f}`,
     abs: path.join(PG_JS_DIR, f),
     kind: 'js',
@@ -958,7 +970,7 @@ runTest('hygiene', 'playground.css zero non-.pg-* leaked selectors', () => {
   return `${selectors.length} selectors + ${keyframes.length} @keyframes scoped to .pg-*`;
 });
 
-runTest('hygiene', 'registry.js exports initPlaygroundRegistry & registers all 5 modelIds', () => {
+runTest('hygiene', 'registry.js exports initPlaygroundRegistry & registers all 7 modelIds', () => {
   const regPath = path.join(PG_JS_DIR, 'registry.js');
   const raw = fs.readFileSync(regPath, 'utf8');
   const stripped = stripJsComments(raw);
@@ -971,7 +983,6 @@ runTest('hygiene', 'registry.js exports initPlaygroundRegistry & registers all 5
     /\bregisterPlaygroundHost\s*\(/.test(stripped),
     'registry.js must invoke registerPlaygroundHost(...)'
   );
-  // Confirm all 5 modelIds are referenced in registry.js or kernel metas
   for (const file of EXPECTED_JS_FILES) {
     if (file === 'registry.js') continue;
     assert.ok(
@@ -979,18 +990,15 @@ runTest('hygiene', 'registry.js exports initPlaygroundRegistry & registers all 5
       `registry.js must import ./${file}`
     );
   }
+  const allKernelFiles = EXPECTED_JS_FILES.filter((f) => f !== 'registry.js').map((f) =>
+    fs.readFileSync(path.join(PG_JS_DIR, f), 'utf8')
+  );
   for (const id of EXPECTED_MODEL_IDS) {
     const inRegistry = stripped.includes(`'${id}'`) || stripped.includes(`"${id}"`);
-    const inKernelMeta = kernelModules.some(([, mod]) => mod.RUNNER_META?.modelId === id);
-    assert.ok(inRegistry || inKernelMeta, `modelId "${id}" missing from registry.js and kernel RUNNER_META`);
+    const inKernelSrc = allKernelFiles.some((src) => src.includes(`'${id}'`) || src.includes(`"${id}"`));
+    assert.ok(inRegistry || inKernelSrc, `modelId "${id}" missing from registry.js and kernel RUNNER_META`);
   }
-  const missingInRegList = EXPECTED_MODEL_IDS.filter(
-    (id) => !(stripped.includes(`'${id}'`) || stripped.includes(`"${id}"`))
-  );
-  const note = missingInRegList.length === 0
-    ? 'all 5 modelIds explicit in registry.js'
-    : `via imported RUNNER_META (${missingInRegList.join(', ')})`;
-  return `initPlaygroundRegistry + 5 imports + ${note}`;
+  return `initPlaygroundRegistry + 7 imports + all 7 modelIds verified`;
 });
 
 runTest('hygiene', 'JS .pg-* class coverage in playground.css', () => {

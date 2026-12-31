@@ -18,6 +18,7 @@ import {
   MAX_COMPARE,
   closeOverlay,
   getPlaygroundHost,
+  openModelDrawer,
   setModelDrawerTab,
   toggleCompare,
   toggleSaved,
@@ -91,8 +92,29 @@ const COPY = {
     secLookup: '静态查表说明',
     secTags: '能力标签',
     secLinks: '源码直达链接',
+    linkLiveDemo: '打开官方在线演示 ↗',
     linkEntrypoint: '查看入口源码 ↗',
     linkRepo: '打开 GitHub 仓库 ↗',
+    previewFallback: '预览图暂不可用',
+    ledgerTitle: '双账本核验（编译期 vs 运行期）',
+    ledgerCompileHead: '编译期',
+    ledgerRuntimeHead: '运行期',
+    ledgerCompileOrigin: '编译来源',
+    ledgerCompiledBy: '编译工厂',
+    ledgerCompiledByMissing: '未收录',
+    ledgerCompiledByAria: (name) => `打开编译工厂卡片：${name}`,
+    ledgerRuntimeFootprint: '运行期产物',
+    ledgerDlrLabel: '数据/逻辑比 (DLR)',
+    ledgerDlrAria: (label) => `数据与逻辑体积比 ${label}`,
+    ledgerBakedBytes: '内嵌数据体积',
+    ledgerPillar: '所属支柱',
+    ledgerPurity: '纯度分级',
+    ledgerAuditRef: '审计编号',
+    ledgerOriginFactoryFallback: '离线 AI / 搜索编译框架',
+    ledgerOriginDefault: '离线编译 / 纯代码实现',
+    ledgerRuntimeFallback: '独立纯代码执行（0 权重）',
+    secAxes: '内在语义编辑轴',
+    secPrior: '实测先验结构披露',
     copy: '复制',
     copiedShort: '✓ 已复制',
     copiedToast: '已复制',
@@ -168,8 +190,29 @@ const COPY = {
     secLookup: 'Static Lookup Table Disclosure',
     secTags: 'Tags',
     secLinks: 'Direct Source Links',
+    linkLiveDemo: 'Open Official Live Demo ↗',
     linkEntrypoint: 'Open Entrypoint Source ↗',
     linkRepo: 'Open GitHub Repo ↗',
+    previewFallback: 'Preview image unavailable',
+    ledgerTitle: 'Dual-Ledger Proof (Compile-Time vs Runtime)',
+    ledgerCompileHead: 'Compile-Time',
+    ledgerRuntimeHead: 'Runtime',
+    ledgerCompileOrigin: 'Origin',
+    ledgerCompiledBy: 'Compiled by',
+    ledgerCompiledByMissing: 'not indexed',
+    ledgerCompiledByAria: (name) => `Open factory card: ${name}`,
+    ledgerRuntimeFootprint: 'Runtime artifact',
+    ledgerDlrLabel: 'Data-to-Logic Ratio (DLR)',
+    ledgerDlrAria: (label) => `Data-to-logic ratio ${label}`,
+    ledgerBakedBytes: 'Baked data',
+    ledgerPillar: 'Pillar',
+    ledgerPurity: 'Purity tier',
+    ledgerAuditRef: 'Audit ref',
+    ledgerOriginFactoryFallback: 'Offline AI / search compiler framework',
+    ledgerOriginDefault: 'Compiled offline / pure-code implementation',
+    ledgerRuntimeFallback: 'Standalone pure code (0 weights)',
+    secAxes: 'Intrinsic Edit Axes',
+    secPrior: 'Measured Prior Schema Disclosure',
     copy: 'Copy',
     copiedShort: '✓ Copied',
     copiedToast: 'Copied',
@@ -206,6 +249,8 @@ const FORMAT_LABELS = {
     rust: 'Rust',
     wasm: 'WebAssembly',
     js_ts: 'JS / TS',
+    webgpu_ts: 'WebGPU / TS',
+    webgl_ts: 'WebGL / TS',
     multi_lang: '多语言混合',
     julia: 'Julia',
     formula: '解析公式',
@@ -221,6 +266,8 @@ const FORMAT_LABELS = {
     rust: 'Rust',
     wasm: 'WebAssembly',
     js_ts: 'JS / TS',
+    webgpu_ts: 'WebGPU / TS',
+    webgl_ts: 'WebGL / TS',
     multi_lang: 'Multi-language',
     julia: 'Julia',
     formula: 'Closed-form Formula',
@@ -256,6 +303,436 @@ const BENCH_LABELS = {
     world_minigrid: 'MiniGrid / World Plan',
   },
 };
+
+const PILLAR_LABELS = {
+  zh: {
+    'code-model': 'P1 · 代码模型',
+    'code-asset': 'P2 · 代码资产',
+    'memory-code': 'P3 · 记忆代码',
+    'code-factory': 'P4 · 离线工厂',
+  },
+  en: {
+    'code-model': 'P1 · Code-as-Model',
+    'code-asset': 'P2 · Code-as-Asset',
+    'memory-code': 'P3 · Memory-as-Code',
+    'code-factory': 'P4 · Code-Factory',
+  },
+};
+
+const PURITY_LABELS = {
+  zh: {
+    'tier-a-symbolic': 'Tier-A · 纯符号代码',
+    'tier-b-measured-prior': 'Tier-B · 含实测先验',
+    'factory-offline': '离线编译工厂',
+  },
+  en: {
+    'tier-a-symbolic': 'Tier-A · Symbolic',
+    'tier-b-measured-prior': 'Tier-B · Measured Prior',
+    'factory-offline': 'Offline Factory',
+  },
+};
+
+const AXIS_LABELS = {
+  zh: {
+    age_8_to_90: '年龄 8–90 岁',
+    'temperature_-15_to_45C': '环境温度 -15°C 至 45°C',
+    soft_tissue_cheek_pull: '面颊软组织牵拉',
+    flashlight_subsurface_scatter: '手电次表面散射',
+    water_splash_and_hair_dryer: '水花飞溅与吹风干燥',
+  },
+  en: {
+    age_8_to_90: 'Age 8 to 90',
+    'temperature_-15_to_45C': 'Temperature -15°C to 45°C',
+    soft_tissue_cheek_pull: 'Soft-tissue cheek pull',
+    flashlight_subsurface_scatter: 'Flashlight subsurface scatter',
+    water_splash_and_hair_dryer: 'Water splash & hair dryer',
+  },
+};
+
+function safeThumbSrc(raw) {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || /[\x00-\x1f\\?#]/.test(trimmed) || trimmed.includes('..')) {
+    return null;
+  }
+  if (/^(?:\.\/)?assets\/thumbs\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:svg|png|webp|jpe?g)$/i.test(trimmed)) {
+    return trimmed;
+  }
+  return null;
+}
+
+function formatPillarLabel(pillar, lang) {
+  if (!pillar) return '';
+  const dict = lang === 'en' ? PILLAR_LABELS.en : PILLAR_LABELS.zh;
+  return dict[pillar] || String(pillar);
+}
+
+function formatPurityLabel(purity, lang) {
+  if (!purity) return '';
+  const dict = lang === 'en' ? PURITY_LABELS.en : PURITY_LABELS.zh;
+  return dict[purity] || String(purity);
+}
+
+function formatBytes(bytes) {
+  if (!isFiniteNum(bytes) || bytes < 0) return '—';
+  if (bytes < 1024) return `${Math.round(bytes).toLocaleString('en-US')} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+const DLR_STRING_LABELS = {
+  zh: {
+    unmeasured: '未实测',
+    unknown: '未知',
+    'n/a': '不适用',
+    offline: '离线编译期',
+  },
+  en: {
+    unmeasured: 'Unmeasured',
+    unknown: 'Unknown',
+    'n/a': 'N/A',
+    offline: 'Offline',
+  },
+};
+
+function parseDlr(raw, lang) {
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) {
+    const ratio = raw <= 1 ? raw : Math.min(raw / 100, 1);
+    const pct = raw <= 1 ? raw * 100 : raw;
+    return {
+      label: `${pct.toFixed(1)}%`,
+      pct: Math.max(0, Math.min(100, pct)),
+      showBar: true,
+      isElevated: ratio > 0.15,
+    };
+  }
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      return { label: '—', pct: 0, showBar: false, isElevated: false };
+    }
+    const lower = trimmed.toLowerCase();
+    const localizedDict = lang === 'en' ? DLR_STRING_LABELS.en : DLR_STRING_LABELS.zh;
+    if (Object.prototype.hasOwnProperty.call(localizedDict, lower)) {
+      return {
+        label: localizedDict[lower],
+        pct: 0,
+        showBar: false,
+        isElevated: false,
+      };
+    }
+    if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
+      const n = Number(trimmed);
+      if (Number.isFinite(n) && n >= 0) {
+        return parseDlr(n, lang);
+      }
+    }
+    const pctMatch = trimmed.match(/^(\d+(?:\.\d+)?)\s*%$/);
+    if (pctMatch) {
+      const pct = Number(pctMatch[1]);
+      if (Number.isFinite(pct) && pct >= 0) {
+        return {
+          label: `${pct.toFixed(1)}%`,
+          pct: Math.max(0, Math.min(100, pct)),
+          showBar: true,
+          isElevated: pct > 15,
+        };
+      }
+    }
+    return {
+      label: trimmed,
+      pct: 0,
+      showBar: false,
+      isElevated: false,
+    };
+  }
+  return { label: '—', pct: 0, showBar: false, isElevated: false };
+}
+
+function formatAxisLabel(axisKey, lang) {
+  const dict = lang === 'en' ? AXIS_LABELS.en : AXIS_LABELS.zh;
+  if (Object.prototype.hasOwnProperty.call(dict, axisKey)) {
+    return dict[axisKey];
+  }
+  return String(axisKey)
+    .replace(/_to_/g, ' – ')
+    .replace(/_/g, ' ')
+    .trim();
+}
+
+function getV4Fingerprint(model) {
+  if (!model) return '';
+  const ledger = model.ledger && typeof model.ledger === 'object' ? model.ledger : null;
+  const preview = model.preview && typeof model.preview === 'object' ? model.preview : null;
+  const compiledById = typeof model.compiled_by === 'string' ? model.compiled_by.trim() : '';
+  const compiledTarget = compiledById ? getModelById(compiledById) : null;
+  const axesCount = ledger && Array.isArray(ledger.intrinsic_edit_axes) ? ledger.intrinsic_edit_axes.length : 0;
+  return [
+    model.pillar || '',
+    model.purity_tier || '',
+    compiledById,
+    compiledTarget ? (compiledTarget.name || compiledTarget.id) : '',
+    model.live_demo_url || '',
+    ledger && ledger.dlr_ratio !== undefined && ledger.dlr_ratio !== null ? String(ledger.dlr_ratio) : '',
+    ledger && isFiniteNum(ledger.baked_data_bytes) ? String(ledger.baked_data_bytes) : '',
+    ledger && ledger.runtime_label ? String(ledger.runtime_label) : '',
+    ledger && ledger.compile_origin ? String(ledger.compile_origin) : '',
+    ledger && ledger.prior_schema ? String(ledger.prior_schema).length : '',
+    ledger && ledger.audit_ref ? String(ledger.audit_ref) : '',
+    String(axesCount),
+    preview && preview.src ? String(preview.src) : '',
+    preview && preview.metric_value ? String(preview.metric_value) : '',
+  ].join('~');
+}
+
+function buildPreviewBanner(model, lang, copy) {
+  const preview = model && model.preview && typeof model.preview === 'object' ? model.preview : null;
+  if (!preview || preview.kind !== 'thumb') return null;
+  const thumbSrc = safeThumbSrc(preview.src);
+  if (!thumbSrc) return null;
+
+  const altText = (typeof preview.alt === 'string' && preview.alt.trim())
+    ? preview.alt.trim()
+    : (model.name || model.id || '');
+  const caption = lang === 'en'
+    ? (preview.caption_en || preview.caption_zh || '')
+    : (preview.caption_zh || preview.caption_en || '');
+  const metricLabel = typeof preview.metric_label === 'string' ? preview.metric_label.trim() : '';
+  const metricValue = typeof preview.metric_value === 'string' ? preview.metric_value.trim() : '';
+
+  const fallbackEl = el('div', {
+    className: 'ov-preview-fallback',
+    hidden: true,
+    text: copy.previewFallback,
+  });
+
+  const imgEl = el('img', {
+    className: 'ov-preview-img',
+    src: thumbSrc,
+    alt: altText,
+    width: '640',
+    height: '360',
+    decoding: 'async',
+    loading: 'eager',
+    onError: () => {
+      imgEl.hidden = true;
+      if (imgEl.parentNode) {
+        imgEl.parentNode.removeChild(imgEl);
+      }
+      fallbackEl.hidden = false;
+    },
+  });
+
+  const frameEl = el('div', { className: 'ov-preview-frame' }, imgEl, fallbackEl);
+  const bannerEl = el('figure', { className: 'ov-preview-banner' }, frameEl);
+
+  if (caption || metricLabel || metricValue) {
+    const metaEl = el('figcaption', { className: 'ov-preview-meta' });
+    if (caption) {
+      metaEl.appendChild(el('span', { className: 'ov-preview-caption', text: String(caption) }));
+    }
+    if (metricLabel || metricValue) {
+      const metricParts = [];
+      if (metricLabel) {
+        metricParts.push(el('span', { className: 'ov-preview-metric-label', text: metricLabel }));
+      }
+      if (metricValue) {
+        metricParts.push(el('span', { className: 'ov-preview-metric-val tabular-nums', text: metricValue }));
+      }
+      metaEl.appendChild(el('span', { className: 'ov-preview-metric' }, metricParts));
+    }
+    bannerEl.appendChild(metaEl);
+  }
+
+  return bannerEl;
+}
+
+function buildV4Badges(model, lang) {
+  const pillar = typeof model.pillar === 'string' ? model.pillar.trim() : '';
+  const purity = typeof model.purity_tier === 'string' ? model.purity_tier.trim() : '';
+  if (!pillar && !purity) return null;
+
+  const row = el('div', { className: 'ov-v4-badges' });
+  if (pillar) {
+    row.appendChild(el('span', {
+      className: 'ov-tag ov-v4-badge ov-v4-badge--pillar',
+      text: formatPillarLabel(pillar, lang),
+    }));
+  }
+  if (purity) {
+    let purityCls = 'ov-tag ov-v4-badge ov-v4-badge--symbolic';
+    if (purity === 'tier-b-measured-prior') {
+      purityCls = 'ov-tag ov-tag--amber ov-v4-badge ov-v4-badge--prior';
+    } else if (purity === 'factory-offline') {
+      purityCls = 'ov-tag ov-v4-badge ov-v4-badge--factory';
+    }
+    row.appendChild(el('span', {
+      className: purityCls,
+      text: formatPurityLabel(purity, lang),
+    }));
+  }
+  return row;
+}
+
+function buildCompiledByControl(compiledById, copy) {
+  const id = typeof compiledById === 'string' ? compiledById.trim() : '';
+  if (!id) return null;
+  const target = getModelById(id);
+  if (!target) {
+    return el('span', { className: 'ov-compiled-by-missing' },
+      el('code', { className: 'ov-sha', text: id }),
+      el('span', { className: 'ov-ledger-sub', text: `(${copy.ledgerCompiledByMissing})` })
+    );
+  }
+  const targetName = target.name || target.id;
+  const btn = el('button', {
+    className: 'ov-btn ov-btn--link ov-compiled-by-btn',
+    type: 'button',
+    'aria-label': copy.ledgerCompiledByAria(targetName),
+    onClick: () => openModelDrawer(id, 'overview', btn),
+  },
+    el('span', { text: `${targetName} →` })
+  );
+  return btn;
+}
+
+function buildDualLedgerCard(model, lang, copy) {
+  const ledger = model.ledger && typeof model.ledger === 'object' ? model.ledger : null;
+  const pillar = typeof model.pillar === 'string' ? model.pillar.trim() : '';
+  const purity = typeof model.purity_tier === 'string' ? model.purity_tier.trim() : '';
+  const compiledById = typeof model.compiled_by === 'string' ? model.compiled_by.trim() : '';
+  if (!ledger && !pillar && !purity && !compiledById) {
+    return null;
+  }
+
+  const compileOrigin = (ledger && typeof ledger.compile_origin === 'string' && ledger.compile_origin.trim())
+    ? ledger.compile_origin.trim()
+    : (model.tier === 'L2_factory' ? copy.ledgerOriginFactoryFallback : copy.ledgerOriginDefault);
+  const compileBadge = ledger && typeof ledger.compile_badge === 'string' ? ledger.compile_badge.trim() : '';
+
+  const compileCol = el('div', { className: 'ov-ledger-col' },
+    el('div', { className: 'ov-ledger-eyebrow', text: copy.ledgerCompileHead }),
+    el('div', { className: 'ov-ledger-item' },
+      el('span', { className: 'ov-ledger-key', text: copy.ledgerCompileOrigin }),
+      el('span', { className: 'ov-ledger-val', text: compileOrigin }),
+      compileBadge ? el('span', { className: 'ov-tag ov-tag--mono ov-ledger-badge', text: compileBadge }) : null
+    )
+  );
+
+  if (compiledById) {
+    const compiledControl = buildCompiledByControl(compiledById, copy);
+    if (compiledControl) {
+      compileCol.appendChild(el('div', { className: 'ov-ledger-item' },
+        el('span', { className: 'ov-ledger-key', text: copy.ledgerCompiledBy }),
+        compiledControl
+      ));
+    }
+  }
+
+  const runtimeLabel = (ledger && typeof ledger.runtime_label === 'string' && ledger.runtime_label.trim())
+    ? ledger.runtime_label.trim()
+    : (ledger && isFiniteNum(ledger.runtime_bytes) && ledger.runtime_bytes > 0
+      ? formatBytes(ledger.runtime_bytes)
+      : copy.ledgerRuntimeFallback);
+
+  const dlrInfo = parseDlr(ledger ? ledger.dlr_ratio : null, lang);
+  const bakedBytes = ledger && isFiniteNum(ledger.baked_data_bytes) && ledger.baked_data_bytes > 0
+    ? ledger.baked_data_bytes
+    : null;
+
+  const dlrNode = el('div', { className: 'ov-ledger-item' },
+    el('span', { className: 'ov-ledger-key', text: copy.ledgerDlrLabel }),
+    el('span', { className: 'ov-ledger-val tabular-nums', text: dlrInfo.label })
+  );
+  if (dlrInfo.showBar) {
+    const fillEl = el('div', {
+      className: dlrInfo.isElevated ? 'ov-dlr-fill ov-dlr-fill--amber' : 'ov-dlr-fill',
+    });
+    fillEl.style.width = `${dlrInfo.pct.toFixed(1)}%`;
+    dlrNode.appendChild(el('div', {
+      className: 'ov-dlr-bar',
+      role: 'progressbar',
+      'aria-valuemin': '0',
+      'aria-valuemax': '100',
+      'aria-valuenow': String(Math.round(dlrInfo.pct * 10) / 10),
+      'aria-label': copy.ledgerDlrAria(dlrInfo.label),
+    }, fillEl));
+  }
+
+  const runtimeCol = el('div', { className: 'ov-ledger-col' },
+    el('div', { className: 'ov-ledger-eyebrow', text: copy.ledgerRuntimeHead }),
+    el('div', { className: 'ov-ledger-item' },
+      el('span', { className: 'ov-ledger-key', text: copy.ledgerRuntimeFootprint }),
+      el('span', { className: 'ov-ledger-val tabular-nums', text: runtimeLabel })
+    ),
+    dlrNode
+  );
+
+  if (bakedBytes !== null) {
+    const exactLabel = bakedBytes >= 1024
+      ? `${formatBytes(bakedBytes)} (${formatInt(bakedBytes)} B)`
+      : formatBytes(bakedBytes);
+    runtimeCol.appendChild(el('div', { className: 'ov-ledger-item' },
+      el('span', { className: 'ov-ledger-key', text: copy.ledgerBakedBytes }),
+      el('span', { className: 'ov-ledger-val tabular-nums', text: exactLabel })
+    ));
+  }
+
+  const card = el('section', { className: 'ov-ledger-card', 'aria-label': copy.ledgerTitle },
+    el('div', { className: 'ov-ledger-head' },
+      el('h3', { className: 'ov-section-title ov-ledger-title', text: copy.ledgerTitle })
+    ),
+    el('div', { className: 'ov-ledger-grid' }, compileCol, runtimeCol)
+  );
+
+  const auditRef = ledger && typeof ledger.audit_ref === 'string' ? ledger.audit_ref.trim() : '';
+  if (pillar || purity || auditRef) {
+    const footParts = [];
+    if (pillar) {
+      footParts.push(el('span', { className: 'ov-ledger-meta-item' },
+        el('span', { className: 'ov-ledger-key', text: `${copy.ledgerPillar}: ` }),
+        el('span', { className: 'ov-ledger-meta-val', text: formatPillarLabel(pillar, lang) })
+      ));
+    }
+    if (purity) {
+      footParts.push(el('span', { className: 'ov-ledger-meta-item' },
+        el('span', { className: 'ov-ledger-key', text: `${copy.ledgerPurity}: ` }),
+        el('span', { className: 'ov-ledger-meta-val', text: formatPurityLabel(purity, lang) })
+      ));
+    }
+    if (auditRef) {
+      footParts.push(el('span', { className: 'ov-ledger-meta-item ov-ledger-audit' },
+        el('span', { className: 'ov-ledger-key', text: `${copy.ledgerAuditRef}: ` }),
+        el('code', { className: 'ov-sha', text: auditRef })
+      ));
+    }
+    card.appendChild(el('div', { className: 'ov-ledger-foot' }, footParts));
+  }
+
+  return card;
+}
+
+function buildEditAxesSection(model, lang, copy) {
+  const axesRaw = model.ledger && Array.isArray(model.ledger.intrinsic_edit_axes)
+    ? model.ledger.intrinsic_edit_axes
+    : [];
+  const axes = axesRaw
+    .filter((item) => typeof item === 'string' && item.trim().length > 0)
+    .map((item) => item.trim());
+  if (!axes.length) return null;
+
+  const listEl = el('div', { className: 'ov-axes-list' },
+    axes.map((axisKey) => el('span', { className: 'ov-axis-tag' },
+      el('span', { className: 'ov-axis-label', text: formatAxisLabel(axisKey, lang) }),
+      el('code', { className: 'ov-axis-key', text: axisKey })
+    ))
+  );
+
+  return el('section', { className: 'ov-section' },
+    el('h3', { className: 'ov-section-title', text: copy.secAxes }),
+    listEl
+  );
+}
 
 /* Pure-JS lightweight syntax tokenizer (pure DOM nodes, monochrome + amber + crimson) */
 const KEYWORDS_PY = new Set([
@@ -796,6 +1273,16 @@ function renderOverviewTab(model, lang, copy) {
     tabindex: '0',
   });
 
+  const previewBanner = buildPreviewBanner(model, lang, copy);
+  if (previewBanner) {
+    frag.appendChild(previewBanner);
+  }
+
+  const v4Badges = buildV4Badges(model, lang);
+  if (v4Badges) {
+    frag.appendChild(v4Badges);
+  }
+
   const summary = lang === 'en'
     ? (model.summary_en || model.summary_zh || '')
     : (model.summary_zh || model.summary_en || '');
@@ -811,6 +1298,11 @@ function renderOverviewTab(model, lang, copy) {
       el('span', { className: 'ov-highlight-label', text: copy.highlightLabel }),
       el('span', { className: 'ov-highlight-value tabular-nums', text: highlight })
     ));
+  }
+
+  const ledgerCard = buildDualLedgerCard(model, lang, copy);
+  if (ledgerCard) {
+    frag.appendChild(ledgerCard);
   }
 
   const shaFull = model.verified_commit ? String(model.verified_commit).trim() : '';
@@ -876,6 +1368,21 @@ function renderOverviewTab(model, lang, copy) {
   );
   frag.appendChild(guarantees);
 
+  const axesSection = buildEditAxesSection(model, lang, copy);
+  if (axesSection) {
+    frag.appendChild(axesSection);
+  }
+
+  const priorSchema = model.ledger && typeof model.ledger.prior_schema === 'string'
+    ? model.ledger.prior_schema.trim()
+    : '';
+  if (priorSchema) {
+    frag.appendChild(el('div', { className: 'ov-notice ov-notice--amber ov-prior-card' },
+      el('span', { className: 'ov-notice-title', text: copy.secPrior }),
+      document.createTextNode(priorSchema)
+    ));
+  }
+
   if (model.runtime_caveat) {
     frag.appendChild(el('div', { className: 'ov-notice ov-notice--amber' },
       el('span', { className: 'ov-notice-title', text: copy.secCaveat }),
@@ -883,10 +1390,11 @@ function renderOverviewTab(model, lang, copy) {
     ));
   }
 
-  if (model.static_lookup_note) {
+  const lookupNote = model.static_lookup_note ? String(model.static_lookup_note).trim() : '';
+  if (lookupNote && lookupNote !== priorSchema) {
     frag.appendChild(el('div', { className: 'ov-notice' },
       el('span', { className: 'ov-notice-title', text: copy.secLookup }),
-      document.createTextNode(String(model.static_lookup_note))
+      document.createTextNode(lookupNote)
     ));
   }
 
@@ -898,13 +1406,23 @@ function renderOverviewTab(model, lang, copy) {
     ));
   }
 
+  const liveDemoUrl = safeUrl(model.live_demo_url);
   const entryUrl = safeUrl(model.artifact_entrypoint_url);
   const repoUrl = safeUrl(model.repo_url);
-  if (entryUrl || repoUrl) {
+  if (liveDemoUrl || entryUrl || repoUrl) {
     const linksRow = el('div', { className: 'ov-links-row' });
-    if (entryUrl) {
+    if (liveDemoUrl) {
       linksRow.appendChild(el('a', {
         className: 'ov-btn ov-btn--primary',
+        href: liveDemoUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        text: copy.linkLiveDemo,
+      }));
+    }
+    if (entryUrl) {
+      linksRow.appendChild(el('a', {
+        className: liveDemoUrl ? 'ov-btn ov-btn--subtle' : 'ov-btn ov-btn--primary',
         href: entryUrl,
         target: '_blank',
         rel: 'noopener noreferrer',
@@ -1149,6 +1667,8 @@ export function syncModelDrawer(state) {
   const compareList = Array.isArray(state.compareIds) ? state.compareIds : [];
   const isCompared = compareList.includes(model.id);
 
+  const v4Fp = getV4Fingerprint(model);
+
   /* Fast-path fingerprint check so unrelated state changes never touch DOM */
   const syncFingerprint = [
     state.activeOverlay,
@@ -1161,6 +1681,7 @@ export function syncModelDrawer(state) {
     compareList.length,
     hasRunner ? 1 : 0,
     dataStatus,
+    v4Fp,
   ].join('|');
   if (!wasClosed && syncFingerprint === lastSyncFingerprint && drawerEl) {
     return;
@@ -1212,7 +1733,7 @@ export function syncModelDrawer(state) {
   }
 
   /* Build tab body fingerprint so bookmark/compare toggles NEVER remount playground */
-  const bodyKey = `${model.id}|${effectiveTab}|${lang}|${effectiveTab === 'run' ? theme : ''}|${hasRunner ? 1 : 0}|${dataStatus}`;
+  const bodyKey = `${model.id}|${effectiveTab}|${lang}|${effectiveTab === 'run' ? theme : ''}|${hasRunner ? 1 : 0}|${dataStatus}|${v4Fp}`;
   if (bodyKey === lastBodyKey) {
     if (pendingFocusRestore) {
       restoreDrawerFocus(pendingFocusRestore);

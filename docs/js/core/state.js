@@ -52,6 +52,8 @@ export const MAX_COMPARE = 4;
 
 export const DEFAULT_FILTERS = Object.freeze({
   q: '',
+  pillar: 'all',
+  purity: 'all',
   tier: 'all',
   domain: 'all',
   era: 'all',
@@ -204,6 +206,8 @@ export function parseHashToPatch(rawHash) {
 
   const nextFilters = { ...DEFAULT_FILTERS };
   if (params.has('q')) nextFilters.q = params.get('q') || '';
+  if (params.has('pillar')) nextFilters.pillar = params.get('pillar') || 'all';
+  if (params.has('purity')) nextFilters.purity = params.get('purity') || 'all';
   if (params.has('tier')) nextFilters.tier = params.get('tier') || 'all';
   if (params.has('domain')) nextFilters.domain = params.get('domain') || 'all';
   if (params.has('gen')) nextFilters.era = params.get('gen') || 'all';
@@ -235,6 +239,8 @@ export function serializeStateToHash(st) {
   if (st.view === 'plaza') {
     const f = st.filters || DEFAULT_FILTERS;
     if (f.q && f.q.trim()) params.set('q', f.q.trim());
+    if (f.pillar && f.pillar !== 'all') params.set('pillar', f.pillar);
+    if (f.purity && f.purity !== 'all') params.set('purity', f.purity);
     if (f.tier && f.tier !== 'all') params.set('tier', f.tier);
     if (f.domain && f.domain !== 'all') params.set('domain', f.domain);
     if (f.era && f.era !== 'all') params.set('gen', f.era);

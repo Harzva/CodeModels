@@ -1,4 +1,4 @@
-/* CodeModels — App Shell Orchestrator (S6)
+/* CodeModels — App Shell Orchestrator (S6 / v4)
  * Single ES Module entrypoint coordinating:
  * - Playground registry initialization (prior to overlay mounting)
  * - Persistent overlays (model drawer, compare tray/modal, submit modal)
@@ -64,7 +64,7 @@ const SHELL_COPY = Object.freeze({
     errorDefaultMsg: '未能读取本地模型目录或实测数据文件。',
     errorFileHint: '当前通过 file:// 打开页面，浏览器可能阻止读取 JSON。请在仓库根目录运行 python3 -m http.server -d docs 8080 后访问 http://127.0.0.1:8080/。',
     errorRetry: '重新加载',
-    loadingText: '正在加载 CodeModels 纯代码模型广场（38 个源码核验条目 · 0 权重 · 0 Token）…',
+    loadingText: '正在加载 CodeModels 四柱纯代码模型广场（源码核验 · 0 权重 · 0 Token）…',
     loadingView: '正在加载视图数据…',
     viewErrorTitle: '视图渲染异常',
     footerLoading: 'CodeModels · 离线借 AI 编译、部署期 0 权重 · 0 Token',
@@ -103,7 +103,7 @@ const SHELL_COPY = Object.freeze({
     errorDefaultMsg: 'Could not read local catalog or benchmark data files.',
     errorFileHint: 'This page is opened via file://, which blocks ES Module/JSON fetches in browsers. Run python3 -m http.server -d docs 8080 and open http://127.0.0.1:8080/.',
     errorRetry: 'Retry',
-    loadingText: 'Loading CodeModels Pure-Code Plaza (38 audited entries · 0 weights · 0 tokens)…',
+    loadingText: 'Loading CodeModels 4-Pillar Pure-Code Plaza (source-audited · 0 weights · 0 tokens)…',
     loadingView: 'Loading view data…',
     viewErrorTitle: 'View render error',
     footerLoading: 'CodeModels · Compile-time AI, runtime 0 weights · 0 tokens',

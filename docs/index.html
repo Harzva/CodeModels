@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self';">
   <title>CodeModels — 离线借 AI 炼出纯代码模型，上线 0 权重 · 0 Token 推理</title>
   <meta name="description" content="Hugging Face hosts weight models; CodeModels is the open pure-code model plaza indexing, verifying, benchmarking, and live-running pure-code models with 0 neural weights and 0 API tokens.">
   <meta name="color-scheme" content="light dark">
@@ -36,6 +37,8 @@
   <link rel="stylesheet" href="./css/plaza.css">
   <link rel="stylesheet" href="./css/overlays.css">
   <link rel="stylesheet" href="./css/playground.css">
+  <link rel="stylesheet" href="./css/pg-asset.css">
+  <link rel="stylesheet" href="./css/pg-memory.css">
   <link rel="stylesheet" href="./css/views.css">
 </head>
 <body>
@@ -83,7 +86,7 @@
 
     <main id="view-root" class="shell-main" tabindex="-1">
       <div id="view-plaza" class="shell-view" data-view-panel="plaza">
-        <p class="shell-loading-fallback">正在加载 CodeModels 纯代码模型广场（38 个源码核验条目 · 0 权重 · 0 Token）…</p>
+        <p class="shell-loading-fallback">正在加载 CodeModels 四柱纯代码模型广场（43 项源码核验 · 0 权重 · 0 Token）…</p>
       </div>
       <div id="view-arena" class="shell-view" data-view-panel="arena" hidden></div>
       <div id="view-roi" class="shell-view" data-view-panel="roi" hidden></div>
@@ -109,7 +112,7 @@
 
   <noscript>
     <div class="shell-notice shell-notice-amber">
-      CodeModels 模型广场需要启用 JavaScript 以加载 38 项纯代码模型数据与 0-Token 浏览器试跑台；完整源码与数据位于 GitHub 仓库 Harzva/CodeModels。
+      CodeModels 模型广场需要启用 JavaScript 以加载 43 项纯代码模型数据与 7 套 0-Token 浏览器试跑台；完整源码与数据位于 GitHub 仓库 Harzva/CodeModels。
     </div>
   </noscript>
   <script>

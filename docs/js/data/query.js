@@ -1,5 +1,22 @@
-import { DOMAIN_DEFS, BENCHMARK_DEFS, ERA_DEFS } from './models.js';
+import {
+  PILLAR_DEFS,
+  PURITY_DEFS,
+  DOMAIN_DEFS,
+  BENCHMARK_DEFS,
+  ERA_DEFS,
+} from './models.js';
 
+const DEFAULT_PILLAR_KEYS = Object.freeze([
+  'code-model',
+  'code-asset',
+  'memory-code',
+  'code-factory',
+]);
+const DEFAULT_PURITY_KEYS = Object.freeze([
+  'tier-a-symbolic',
+  'tier-b-measured-prior',
+  'factory-offline',
+]);
 const DEFAULT_TIER_KEYS = Object.freeze(['L1_artifact', 'L2_factory']);
 const DEFAULT_DOMAIN_KEYS = Object.freeze([
   'face_visual',
@@ -33,6 +50,8 @@ const DEFAULT_FORMAT_KEYS = Object.freeze([
   'python',
   'c_cpp',
   'assembly',
+  'webgpu_ts',
+  'webgl_ts',
   'symbolic_formula',
   'rule_tree',
   'asp_logic',
@@ -136,6 +155,8 @@ function normalizeFilters(raw) {
   return {
     q: qRaw.trim(),
     tokens: qRaw.trim().toLowerCase().split(/\s+/).filter(Boolean),
+    pillar: normalizeFilterValue(f.pillar),
+    purity: normalizeFilterValue(f.purity),
     tier: normalizeFilterValue(f.tier),
     domain: normalizeFilterValue(f.domain),
     era: normalizeFilterValue(f.era),
@@ -187,6 +208,12 @@ function buildSearchHaystack(model) {
     model.language,
     model.domain,
     model.subcategory,
+    model.pillar,
+    model.purity_tier,
+    model.compiled_by,
+    model.ledger && model.ledger.compile_origin,
+    model.ledger && model.ledger.runtime_label,
+    model.ledger && model.ledger.prior_schema,
   ];
   return parts
     .filter((p) => typeof p === 'string' && p.length > 0)
@@ -290,6 +317,8 @@ export function queryModels(models, filters = {}, savedIds = []) {
   const f = normalizeFilters(filters);
   const savedSet = normalizeSavedSet(savedIds);
 
+  const pillarKeys = extractDefIds(PILLAR_DEFS, DEFAULT_PILLAR_KEYS);
+  const purityKeys = extractDefIds(PURITY_DEFS, DEFAULT_PURITY_KEYS);
   const tierKeys = extractDefIds(null, DEFAULT_TIER_KEYS);
   const domainKeys = extractDefIds(DOMAIN_DEFS, DEFAULT_DOMAIN_KEYS);
   const eraKeys = extractDefIds(ERA_DEFS, DEFAULT_ERA_KEYS);
@@ -298,6 +327,8 @@ export function queryModels(models, filters = {}, savedIds = []) {
   const formatKeys = extractDefIds(null, DEFAULT_FORMAT_KEYS);
 
   const facetCounts = {
+    pillar: createFacetBucket(pillarKeys, list, (m) => (typeof m.pillar === 'string' ? [m.pillar] : [])),
+    purity: createFacetBucket(purityKeys, list, (m) => (typeof m.purity_tier === 'string' ? [m.purity_tier] : [])),
     tier: createFacetBucket(tierKeys, list, (m) => (typeof m.tier === 'string' ? [m.tier] : [])),
     domain: createFacetBucket(domainKeys, list, (m) => (typeof m.domain === 'string' ? [m.domain] : [])),
     era: createFacetBucket(eraKeys, list, (m) => (typeof m.era === 'string' ? [m.era] : [])),
@@ -332,6 +363,8 @@ export function queryModels(models, filters = {}, savedIds = []) {
     const passSaved = !f.savedOnly || savedSet.has(model.id);
     if (!passSearch || !passSaved) continue;
 
+    const passPillar = f.pillar === 'all' || model.pillar === f.pillar;
+    const passPurity = f.purity === 'all' || model.purity_tier === f.purity;
     const passTier = f.tier === 'all' || model.tier === f.tier;
     const passDomain = f.domain === 'all' || model.domain === f.domain;
     const passEra = f.era === 'all' || model.era === f.era;
@@ -341,6 +374,8 @@ export function queryModels(models, filters = {}, savedIds = []) {
     const passRunnable = !f.runnableOnly || model.runnable === true;
 
     const failedCount =
+      (passPillar ? 0 : 1) +
+      (passPurity ? 0 : 1) +
       (passTier ? 0 : 1) +
       (passDomain ? 0 : 1) +
       (passEra ? 0 : 1) +
@@ -353,6 +388,20 @@ export function queryModels(models, filters = {}, savedIds = []) {
 
     if (failedCount === 0) {
       items.push(model);
+    }
+
+    if (failedCount === 0 || !passPillar) {
+      facetCounts.pillar.all += 1;
+      if (typeof model.pillar === 'string' && model.pillar) {
+        facetCounts.pillar[model.pillar] = (facetCounts.pillar[model.pillar] || 0) + 1;
+      }
+    }
+
+    if (failedCount === 0 || !passPurity) {
+      facetCounts.purity.all += 1;
+      if (typeof model.purity_tier === 'string' && model.purity_tier) {
+        facetCounts.purity[model.purity_tier] = (facetCounts.purity[model.purity_tier] || 0) + 1;
+      }
     }
 
     if (failedCount === 0 || !passTier) {
@@ -541,11 +590,19 @@ export function buildCollectionBashScript(models) {
           : `Tier: ${sanitizeComment(model.tier || 'unspecified')}`;
     const formatNote = sanitizeComment(model.artifact_format || 'unknown');
     const domainNote = sanitizeComment(model.domain || 'general');
+    const pillarNote = sanitizeComment(model.pillar || '');
+    const purityNote = sanitizeComment(model.purity_tier || '');
     const runnableNote = model.runnable === true ? ' | Browser 0-Token Playground available' : '';
+    const metaParts = [
+      pillarNote ? `Pillar: ${pillarNote}` : '',
+      purityNote ? `Purity: ${purityNote}` : '',
+      `Domain: ${domainNote}`,
+      `Format: ${formatNote}`,
+    ].filter(Boolean);
 
     lines.push(`# [${idx + 1}/${list.length}] ${label}${repoFull ? ` (${repoFull}` : ''}${commit ? ` @ ${commit}` : ''}${repoFull ? ')' : ''}`);
     lines.push(`#   ${tierNote}`);
-    lines.push(`#   Domain: ${domainNote} | Format: ${formatNote}${runnableNote}`);
+    lines.push(`#   ${metaParts.join(' | ')}${runnableNote}`);
 
     const banner = `[${idx + 1}/${list.length}] ${label}`;
     lines.push(`printf '%s\\n' ${shellQuote(banner)}`);
@@ -591,6 +648,10 @@ function sanitizeModelRecord(model) {
     name: sanitizeStringOrNull(model.name),
     repo_full_name: sanitizeStringOrNull(model.repo_full_name),
     repo_url: sanitizeHttpUrl(model.repo_url),
+    pillar: sanitizeStringOrNull(model.pillar),
+    purity_tier: sanitizeStringOrNull(model.purity_tier),
+    compiled_by: sanitizeStringOrNull(model.compiled_by),
+    live_demo_url: sanitizeHttpUrl(model.live_demo_url),
     tier: sanitizeStringOrNull(model.tier),
     subcategory: sanitizeStringOrNull(model.subcategory),
     domain: sanitizeStringOrNull(model.domain),
