@@ -73,8 +73,8 @@ const COPY = {
     kvLoc: '核心代码行数',
     kvLatency: 'M1 Max 延迟 P50',
     kvLicenseStars: '许可证 / Star',
-    tierL1: 'L1 · 纯代码成品',
-    tierL2: 'L2 · 离线工厂',
+    tierL1: '可直接运行',
+    tierL2: '离线生成工具',
     verifyM1: '✓ M1 Max 实测',
     verifySmoke: '冒烟复现',
     verifyAudit: '代码审计',
@@ -171,8 +171,8 @@ const COPY = {
     kvLoc: 'Core LOC',
     kvLatency: 'M1 Max P50 Latency',
     kvLicenseStars: 'License / Stars',
-    tierL1: 'L1 · Pure Code Artifact',
-    tierL2: 'L2 · Offline Factory',
+    tierL1: 'Ready to Run',
+    tierL2: 'Offline Generator',
     verifyM1: '✓ M1 Max Benchmarked',
     verifySmoke: 'Smoke Reproduced',
     verifyAudit: 'Code Audited',
@@ -306,29 +306,29 @@ const BENCH_LABELS = {
 
 const PILLAR_LABELS = {
   zh: {
-    'code-model': 'P1 · 代码模型',
-    'code-asset': 'P2 · 代码资产',
-    'memory-code': 'P3 · 记忆代码',
-    'code-factory': 'P4 · 离线工厂',
+    'code-model': '推理与决策',
+    'code-asset': '3D 与视觉资产',
+    'memory-code': '记忆与规划',
+    'code-factory': '代码生成工具',
   },
   en: {
-    'code-model': 'P1 · Code-as-Model',
-    'code-asset': 'P2 · Code-as-Asset',
-    'memory-code': 'P3 · Memory-as-Code',
-    'code-factory': 'P4 · Code-Factory',
+    'code-model': 'Inference & Control',
+    'code-asset': '3D & Visual Assets',
+    'memory-code': 'Memory & Planning',
+    'code-factory': 'Code Generators',
   },
 };
 
 const PURITY_LABELS = {
   zh: {
-    'tier-a-symbolic': 'Tier-A · 纯符号代码',
-    'tier-b-measured-prior': 'Tier-B · 含实测先验',
-    'factory-offline': '离线编译工厂',
+    'tier-a-symbolic': '纯算法与公式',
+    'tier-b-measured-prior': '代码 + 实测参数表',
+    'factory-offline': '离线编译工具',
   },
   en: {
-    'tier-a-symbolic': 'Tier-A · Symbolic',
-    'tier-b-measured-prior': 'Tier-B · Measured Prior',
-    'factory-offline': 'Offline Factory',
+    'tier-a-symbolic': 'Pure Logic & Formulas',
+    'tier-b-measured-prior': 'Code + Measured Tables',
+    'factory-offline': 'Offline Compiler',
   },
 };
 

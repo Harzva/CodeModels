@@ -47,10 +47,10 @@ const LOCAL_COPY = {
   zh: {
     mission_sep: '·',
     mission_loading: '正在加载纯代码模型目录…',
-    mission_verified: '源码核验',
-    mission_pillars_four: '四柱',
-    mission_pillars_fmt: '{n} 柱',
-    mission_runnable: '可直跑',
+    mission_verified: '项核验',
+    mission_ready: '可直接运行',
+    mission_generators: '生成工具',
+    mission_runnable: '可试跑',
     mission_boundaries: '查看核验红线 →',
     search_label: '检索纯代码模型',
     search_placeholder: '搜索名称、仓库、格式、标签…',
@@ -77,30 +77,30 @@ const LOCAL_COPY = {
     view_group_aria: '视图模式切换',
     view_matrix: '矩阵卡片',
     view_list: '紧凑列表',
-    facet_pillar: '四柱范式 (4 Pillars)',
-    facet_tier: '运行层级 (L1/L2)',
-    facet_purity: '纯度分级 (Tier A/B)',
-    facet_runnable: '运行态 (可浏览器直跑)',
-    facet_domain: '能力领域',
-    facet_era: '2014–2026 三代演进',
-    facet_bench: '横跨公开榜单',
-    facet_verify_format: '核验等级与格式',
-    facet_verify: '核验等级',
-    facet_format: '产物格式',
-    facet_packs: '快捷收藏技能包',
+    facet_pillar: '模型类型',
+    facet_tier: '使用方式',
+    facet_purity: '实现方式',
+    facet_runnable: '浏览器直跑',
+    facet_domain: '应用场景',
+    facet_era: '发布年份',
+    facet_bench: '公开榜单',
+    facet_verify_format: '核验与语言',
+    facet_verify: '核验方式',
+    facet_format: '代码语言',
+    facet_packs: '快捷收藏包',
     all_items: '全部',
-    pillar_code_model: 'Code-as-Model 推理决策',
-    pillar_code_asset: 'Code-as-Asset 可编辑资产',
-    pillar_memory_code: 'Memory-as-Code 经验反射',
-    pillar_code_factory: 'Code-Factory 离线工厂',
-    purity_tier_a: 'Tier A · 纯符号/算法',
-    purity_tier_b: 'Tier B · 实测先验表格',
-    purity_factory: 'Factory · 离线工厂',
-    purity_short_a: 'Tier A',
-    purity_short_b: 'Tier B',
-    purity_short_f: 'Factory',
-    tier_l1_short: 'L1 纯代码成品',
-    tier_l2_short: 'L2 离线工厂',
+    pillar_code_model: '推理与决策',
+    pillar_code_asset: '3D 与视觉资产',
+    pillar_memory_code: '记忆与规划',
+    pillar_code_factory: '代码生成工具',
+    purity_tier_a: '纯算法与公式',
+    purity_tier_b: '代码 + 实测参数表',
+    purity_factory: '离线编译工具',
+    purity_short_a: '纯算法',
+    purity_short_b: '含实测参数表',
+    purity_short_f: '离线编译',
+    tier_l1_short: '可直接运行',
+    tier_l2_short: '离线生成工具',
     runnable_only: '可浏览器直跑',
     verify_benchmarked_m1max: 'M1 Max 实测',
     verify_smoke_reproduced: '冒烟复现',
@@ -119,8 +119,8 @@ const LOCAL_COPY = {
     era_gen1_classic: '2014–22 经典白盒基石',
     pack_m1max: '+ M1 Max 实测包',
     pack_face_visual: '+ 人脸与视觉包',
-    pack_l1_ready: '+ L1 直装包',
-    pack_runnable_5: '+ 可直跑体验包',
+    pack_l1_ready: '+ 可直接运行合集',
+    pack_runnable_5: '+ 可试跑体验包',
     pack_added_toast: '已加入 {added} 项（收藏夹共 {total} 项）',
     pack_exists_toast: '该技能包已全部在收藏夹中（共 {total} 项）',
     active_label: '已选筛选：',
@@ -134,9 +134,9 @@ const LOCAL_COPY = {
     export_json_toast: '已导出 codemodels-collection.json（{n} 项）',
     clear_saved: '清空',
     clear_saved_toast: '已清空收藏夹',
-    badge_l1: 'L1',
-    badge_l2: 'L2',
-    badge_runnable: '直跑',
+    badge_l1: '纯代码',
+    badge_l2: '生成工具',
+    badge_runnable: '可试跑',
     demo_pill: '演示 ↗',
     demo_pill_aria: '打开在线演示：',
     bookmark_add_aria: '收藏 ',
@@ -150,15 +150,15 @@ const LOCAL_COPY = {
     compare_limit_toast: '最多同时对比 {max} 个模型，请先移除一项',
     action_run: '▶ 试跑',
     action_detail: '详情',
-    svg_eq_tag: 'CLOSED-FORM · 闭式符号',
-    svg_mem_tag: 'MEMORY-AS-CODE · 零 Token 反射',
-    svg_mem_n1: 'Trace τ',
-    svg_mem_n2: 'Compile',
-    svg_mem_n3: '0-Tok 反射',
-    svg_flow_tag: 'PURE-CODE PIPELINE',
-    svg_flow_in: 'Input',
-    svg_flow_mid: 'Code Kernel',
-    svg_flow_out: 'Output',
+    svg_eq_tag: '闭式数学公式',
+    svg_mem_tag: '轨迹编译 · 条件反射',
+    svg_mem_n1: '历史轨迹',
+    svg_mem_n2: '归纳编译',
+    svg_mem_n3: '零成本执行',
+    svg_flow_tag: '纯代码推理流程',
+    svg_flow_in: '输入',
+    svg_flow_mid: '纯代码内核',
+    svg_flow_out: '输出',
     loading_title: '正在加载纯代码模型目录…',
     loading_body: '读取已核验仓库清单、领域标签与公开榜单映射。',
     error_title: '目录数据加载失败',
@@ -172,10 +172,10 @@ const LOCAL_COPY = {
   en: {
     mission_sep: '·',
     mission_loading: 'Loading verified pure-code catalog…',
-    mission_verified: 'Verified',
-    mission_pillars_four: '4 pillars',
-    mission_pillars_fmt: '{n} pillars',
-    mission_runnable: 'live',
+    mission_verified: 'verified',
+    mission_ready: 'ready to run',
+    mission_generators: 'generators',
+    mission_runnable: 'live demos',
     mission_boundaries: 'Inclusion Boundaries →',
     search_label: 'Search pure-code models',
     search_placeholder: 'Search name, repo, format, tag…',
@@ -202,30 +202,30 @@ const LOCAL_COPY = {
     view_group_aria: 'Switch layout mode',
     view_matrix: 'Matrix',
     view_list: 'List',
-    facet_pillar: '4 Pillars',
-    facet_tier: 'Runtime Tier (L1/L2)',
-    facet_purity: 'Purity Tier (A/B)',
+    facet_pillar: 'Model Type',
+    facet_tier: 'Usage',
+    facet_purity: 'Implementation',
     facet_runnable: 'Live Execution',
-    facet_domain: 'Capability Domains',
-    facet_era: '2014–2026 Eras',
-    facet_bench: 'Public Benchmarks',
-    facet_verify_format: 'Verification & Format',
+    facet_domain: 'Tasks',
+    facet_era: 'Release Era',
+    facet_bench: 'Benchmarks',
+    facet_verify_format: 'Verification & Language',
     facet_verify: 'Verification',
-    facet_format: 'Artifact Format',
+    facet_format: 'Language',
     facet_packs: 'Starter Packs',
     all_items: 'All',
-    pillar_code_model: 'Code-as-Model',
-    pillar_code_asset: 'Code-as-Asset',
-    pillar_memory_code: 'Memory-as-Code',
-    pillar_code_factory: 'Code-Factory',
-    purity_tier_a: 'Tier A · Symbolic',
-    purity_tier_b: 'Tier B · Measured Prior',
-    purity_factory: 'Factory · Offline',
-    purity_short_a: 'Tier A',
-    purity_short_b: 'Tier B',
-    purity_short_f: 'Factory',
-    tier_l1_short: 'L1 Pure Code',
-    tier_l2_short: 'L2 Factories',
+    pillar_code_model: 'Inference & Control',
+    pillar_code_asset: '3D & Visual Assets',
+    pillar_memory_code: 'Memory & Planning',
+    pillar_code_factory: 'Code Generators',
+    purity_tier_a: 'Pure Logic & Formulas',
+    purity_tier_b: 'Code + Measured Tables',
+    purity_factory: 'Offline Compilers',
+    purity_short_a: 'Pure Logic',
+    purity_short_b: 'Measured Tables',
+    purity_short_f: 'Offline Build',
+    tier_l1_short: 'Ready to Run',
+    tier_l2_short: 'Offline Generators',
     runnable_only: 'Runnable in Browser',
     verify_benchmarked_m1max: 'M1 Max Benchmarked',
     verify_smoke_reproduced: 'Smoke Reproduced',
@@ -244,8 +244,8 @@ const LOCAL_COPY = {
     era_gen1_classic: '2014–22 Classic White-Box',
     pack_m1max: '+ M1 Max Benchmarked',
     pack_face_visual: '+ Face & Vision Pack',
-    pack_l1_ready: '+ L1 Ready-to-Run',
-    pack_runnable_5: '+ Live Browser Runners',
+    pack_l1_ready: '+ Ready-to-Run Pack',
+    pack_runnable_5: '+ Live Browser Demos',
     pack_added_toast: 'Added {added} model(s) ({total} saved)',
     pack_exists_toast: 'All pack models already saved ({total} total)',
     active_label: 'Active:',
@@ -259,8 +259,8 @@ const LOCAL_COPY = {
     export_json_toast: 'Exported codemodels-collection.json ({n} model(s))',
     clear_saved: 'Clear',
     clear_saved_toast: 'Cleared saved collection',
-    badge_l1: 'L1',
-    badge_l2: 'L2',
+    badge_l1: 'Ready',
+    badge_l2: 'Generator',
     badge_runnable: 'Live',
     demo_pill: 'Demo ↗',
     demo_pill_aria: 'Open live demo: ',
@@ -275,11 +275,11 @@ const LOCAL_COPY = {
     compare_limit_toast: 'Compare basket holds up to {max} models',
     action_run: '▶ Run',
     action_detail: 'Details',
-    svg_eq_tag: 'CLOSED-FORM · SYMBOLIC',
-    svg_mem_tag: 'MEMORY-AS-CODE · 0-TOK REFLEX',
-    svg_mem_n1: 'Trace τ',
+    svg_eq_tag: 'CLOSED-FORM FORMULA',
+    svg_mem_tag: 'TRACE-TO-REFLEX PIPELINE',
+    svg_mem_n1: 'Traces',
     svg_mem_n2: 'Compile',
-    svg_mem_n3: '0-Tok Reflex',
+    svg_mem_n3: '0-Tok Policy',
     svg_flow_tag: 'PURE-CODE PIPELINE',
     svg_flow_in: 'Input',
     svg_flow_mid: 'Code Kernel',
@@ -997,9 +997,8 @@ function getActiveFilterEntries(filters, lang, models) {
     chips.push({ key: 'q', label: `"${f.q.trim()}"`, patch: { q: '' } });
   }
   if (f.pillar && f.pillar !== 'all') {
-    const code = PILLAR_SHORT_CODES[f.pillar];
     const lbl = resolvePillarLabel(f.pillar, lang);
-    chips.push({ key: 'pillar', label: code ? `${code} · ${lbl}` : lbl, patch: { pillar: 'all' } });
+    chips.push({ key: 'pillar', label: lbl, patch: { pillar: 'all' } });
   }
   if (f.tier && f.tier !== 'all') {
     const label = f.tier === 'L1_artifact' ? pl('tier_l1_short', lang) : (f.tier === 'L2_factory' ? pl('tier_l2_short', lang) : f.tier);
@@ -1260,24 +1259,18 @@ function getMissionStatsText(models, lang) {
   let l1 = 0;
   let l2 = 0;
   let runnable = 0;
-  const pillarSet = new Set();
   for (const m of list) {
     if (!m) continue;
     if (m.tier === 'L1_artifact') l1 += 1;
     else if (m.tier === 'L2_factory') l2 += 1;
     if (m.runnable === true) runnable += 1;
-    if (m.pillar) pillarSet.add(m.pillar);
   }
-  const pillarCount = pillarSet.size || 4;
-  const pillarText = pillarCount === 4
-    ? pl('mission_pillars_four', lang)
-    : pl('mission_pillars_fmt', lang).replace('{n}', String(pillarCount));
   const sep = ` ${pl('mission_sep', lang)} `;
 
   return [
     `${list.length} ${pl('mission_verified', lang)}`,
-    `${l1} L1 / ${l2} L2`,
-    pillarText,
+    `${l1} ${pl('mission_ready', lang)}`,
+    `${l2} ${pl('mission_generators', lang)}`,
     `${runnable} ${pl('mission_runnable', lang)}`,
   ].join(sep);
 }
@@ -1505,8 +1498,8 @@ function buildMetricFlowSvg(m, lang) {
     svgEl('rect', { x: '0', y: '0', width: '320', height: '180', fill: 'var(--bg-surface)' }),
     svgEl('line', { x1: '20', y1: '44', x2: '300', y2: '44', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
     makeSvgText(
-      { x: '20', y: '34', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '9.5', 'letter-spacing': '0.06em' },
-      `${PILLAR_SHORT_CODES[m.pillar] || 'P1'} · ${pl('svg_flow_tag', lang)}`
+      { x: '20', y: '34', fill: 'var(--text-muted)', 'font-family': 'var(--font-mono)', 'font-size': '9.5', 'letter-spacing': '0.04em' },
+      `${resolvePillarLabel(m.pillar, lang)} · ${pl('svg_flow_tag', lang)}`
     ),
     /* Input node */
     svgEl('rect', { x: '20', y: '60', width: '62', height: '32', rx: '4', fill: 'var(--bg-elevated)', stroke: 'var(--line-hairline)', 'stroke-width': '1' }),
@@ -1564,11 +1557,6 @@ function buildFallbackMicroSvg(m, lang) {
 
 function buildCardPreview(m, lang, cardIdx = 0) {
   const p = m.preview || {};
-  const pShort = PILLAR_SHORT_CODES[m.pillar] || 'P1';
-  const cornerText = p.kind === 'thumb' && m.ledger && m.ledger.runtime_label
-    ? `${pShort} · ${m.ledger.runtime_label}`
-    : `${pShort} · ${resolvePurityShort(m.purity_tier, lang)}`;
-
   const isThumb = p.kind === 'thumb' && Boolean(p.src);
   const isSvgThumb = isThumb && /\.svg(\?|$)/i.test(p.src);
   const isWebpThumb = isThumb && /\.webp(\?|$)/i.test(p.src);
@@ -1605,10 +1593,6 @@ function buildCardPreview(m, lang, cardIdx = 0) {
     previewWrap.appendChild(buildFallbackMicroSvg(m, lang));
   }
 
-  /* Keep real photographic/live WebP renders 100% unobstructed; corner badge stays on schematic SVGs & micro-cards */
-  if (!isWebpThumb) {
-    previewWrap.appendChild(el('span', { className: 'plaza-preview-corner tabular-nums', text: cornerText }));
-  }
   return previewWrap;
 }
 
@@ -1739,47 +1723,7 @@ function syncPackList(listEl, packOptions) {
 }
 
 function buildFacetTree(useIds) {
-  /* 1. Four Pillars (default expanded) */
-  const pillarHeading = el('h2', { className: 'plaza-facet-heading' });
-  const pillarList = el('div', {
-    className: 'plaza-facet-list',
-    id: useIds ? 'filter-pillar' : null,
-    'data-facet-group': 'pillar',
-    role: 'group',
-  });
-  const pillarSection = el('section', { className: 'plaza-facet-group' }, pillarHeading, pillarList);
-
-  /* 2. Runtime Tier (L1/L2) */
-  const tierHeading = el('h2', { className: 'plaza-facet-heading' });
-  const tierList = el('div', {
-    className: 'plaza-facet-list',
-    id: useIds ? 'filter-tier' : null,
-    'data-facet-group': 'tier',
-    role: 'group',
-  });
-  const tierSection = el('section', { className: 'plaza-facet-group' }, tierHeading, tierList);
-
-  /* 3. Purity Tier (default expanded) */
-  const purityHeading = el('h2', { className: 'plaza-facet-heading' });
-  const purityList = el('div', {
-    className: 'plaza-facet-list',
-    id: useIds ? 'filter-purity' : null,
-    'data-facet-group': 'purity',
-    role: 'group',
-  });
-  const puritySection = el('section', { className: 'plaza-facet-group' }, purityHeading, purityList);
-
-  /* 4. Live Browser Runnable */
-  const runHeading = el('h2', { className: 'plaza-facet-heading' });
-  const runList = el('div', {
-    className: 'plaza-facet-list',
-    id: useIds ? 'filter-runnable' : null,
-    'data-facet-group': 'runnable',
-    role: 'group',
-  });
-  const runSection = el('section', { className: 'plaza-facet-group' }, runHeading, runList);
-
-  /* 5. Capability Domains */
+  /* 1. Tasks / Application Scenarios (Primary human entrypoint at top) */
   const domainHeading = el('h2', { className: 'plaza-facet-heading' });
   const domainList = el('div', {
     className: 'plaza-facet-list',
@@ -1789,7 +1733,36 @@ function buildFacetTree(useIds) {
   });
   const domainSection = el('section', { className: 'plaza-facet-group' }, domainHeading, domainList);
 
-  /* Collapsible <details> groups */
+  /* 2. Model Type (Human-friendly category, zero P1-P4 prefixes) */
+  const pillarHeading = el('h2', { className: 'plaza-facet-heading' });
+  const pillarList = el('div', {
+    className: 'plaza-facet-list',
+    id: useIds ? 'filter-pillar' : null,
+    'data-facet-group': 'pillar',
+    role: 'group',
+  });
+  const pillarSection = el('section', { className: 'plaza-facet-group' }, pillarHeading, pillarList);
+
+  /* 3. Usage (Ready to run vs Offline generators, zero L1/L2 jargon) */
+  const tierHeading = el('h2', { className: 'plaza-facet-heading' });
+  const tierList = el('div', {
+    className: 'plaza-facet-list',
+    id: useIds ? 'filter-tier' : null,
+    'data-facet-group': 'tier',
+    role: 'group',
+  });
+  const tierSection = el('section', { className: 'plaza-facet-group' }, tierHeading, tierList);
+
+  /* Collapsible <details> secondary filters (zero sidebar clutter) */
+  const puritySummary = el('summary', { className: 'plaza-facet-summary' });
+  const purityList = el('div', {
+    className: 'plaza-facet-list',
+    id: useIds ? 'filter-purity' : null,
+    'data-facet-group': 'purity',
+    role: 'group',
+  });
+  const purityDetails = el('details', { className: 'plaza-facet-details', 'data-group': 'purity' }, puritySummary, purityList);
+
   const eraSummary = el('summary', { className: 'plaza-facet-summary' });
   const eraList = el('div', {
     className: 'plaza-facet-list',
@@ -1844,26 +1817,23 @@ function buildFacetTree(useIds) {
 
   return {
     sections: [
+      domainSection,
       pillarSection,
       tierSection,
-      puritySection,
-      runSection,
-      domainSection,
+      purityDetails,
       eraDetails,
       benchDetails,
       vfDetails,
       packsDetails,
     ],
+    domainHeading,
+    domainList,
     pillarHeading,
     pillarList,
     tierHeading,
     tierList,
-    purityHeading,
+    puritySummary,
     purityList,
-    runHeading,
-    runList,
-    domainHeading,
-    domainList,
     eraSummary,
     eraList,
     benchSummary,
@@ -1884,11 +1854,10 @@ function patchFacetTree(refsObj, models, queryRes, state) {
   const fc = (queryRes && queryRes.facetCounts) || {};
   const totalCount = queryRes && Number.isFinite(queryRes.total) ? queryRes.total : models.length;
 
+  refsObj.domainHeading.textContent = pl('facet_domain', lang);
   refsObj.pillarHeading.textContent = pl('facet_pillar', lang);
   refsObj.tierHeading.textContent = pl('facet_tier', lang);
-  refsObj.purityHeading.textContent = pl('facet_purity', lang);
-  refsObj.runHeading.textContent = pl('facet_runnable', lang);
-  refsObj.domainHeading.textContent = pl('facet_domain', lang);
+  refsObj.puritySummary.textContent = pl('facet_purity', lang);
   refsObj.eraSummary.textContent = pl('facet_era', lang);
   refsObj.benchSummary.textContent = pl('facet_bench', lang);
   refsObj.vfSummary.textContent = pl('facet_verify_format', lang);
@@ -1896,30 +1865,27 @@ function patchFacetTree(refsObj, models, queryRes, state) {
   refsObj.formatSub.textContent = pl('facet_format', lang);
   refsObj.packsSummary.textContent = pl('facet_packs', lang);
 
+  refsObj.domainList.setAttribute('aria-label', pl('facet_domain', lang));
   refsObj.pillarList.setAttribute('aria-label', pl('facet_pillar', lang));
   refsObj.tierList.setAttribute('aria-label', pl('facet_tier', lang));
   refsObj.purityList.setAttribute('aria-label', pl('facet_purity', lang));
-  refsObj.runList.setAttribute('aria-label', pl('facet_runnable', lang));
-  refsObj.domainList.setAttribute('aria-label', pl('facet_domain', lang));
   refsObj.eraList.setAttribute('aria-label', pl('facet_era', lang));
   refsObj.benchList.setAttribute('aria-label', pl('facet_bench', lang));
   refsObj.verifyList.setAttribute('aria-label', pl('facet_verify', lang));
   refsObj.formatList.setAttribute('aria-label', pl('facet_format', lang));
   refsObj.packsList.setAttribute('aria-label', pl('facet_packs', lang));
 
-  /* 1. Four Pillars */
+  /* 1. Model Type (clean human labels, no P1-P4 code prefixes) */
   const pillarCounts = fc.pillar || {};
   const pillarDefs = getPillarDefs();
   syncFacetList(
     refsObj.pillarList,
     pillarDefs.filter((def) => def && def.id).map((def) => {
-      const code = def.id === 'all' ? null : (PILLAR_SHORT_CODES[def.id] || null);
       const label = def.id === 'all' ? pl('all_items', lang) : resolvePillarLabel(def.id, lang);
       return {
         id: def.id,
-        code,
         label,
-        title: code ? `${code} · ${label}` : label,
+        title: label,
         dataAttrs: def.id === 'all' ? { 'data-pillar': 'all' } : { 'data-pillar': def.id },
         count: def.id === 'all'
           ? (pillarCounts.all ?? totalCount)
@@ -1930,7 +1896,7 @@ function patchFacetTree(refsObj, models, queryRes, state) {
     })
   );
 
-  /* 2. Runtime Tier */
+  /* 2. Usage (Ready to run vs Offline generators) */
   const tierCounts = fc.tier || {};
   syncFacetList(refsObj.tierList, [
     {
@@ -1956,7 +1922,7 @@ function patchFacetTree(refsObj, models, queryRes, state) {
     },
   ]);
 
-  /* 3. Purity Tier */
+  /* 3. Implementation (collapsible secondary filter) */
   const purityCounts = fc.purity || {};
   const purityDefs = getPurityDefs();
   syncFacetList(
@@ -1977,21 +1943,7 @@ function patchFacetTree(refsObj, models, queryRes, state) {
     })
   );
 
-  /* 4. Runnable */
-  const runnableCount = typeof fc.runnable === 'number'
-    ? fc.runnable
-    : countFacetFallback(models, (m) => m.runnable === true);
-  syncFacetList(refsObj.runList, [
-    {
-      id: 'runnable_only',
-      label: pl('runnable_only', lang),
-      count: runnableCount,
-      active: Boolean(f.runnableOnly),
-      onClick: () => updateFilters({ runnableOnly: !getState().filters.runnableOnly }),
-    },
-  ]);
-
-  /* 5. Domain */
+  /* 4. Domain */
   const domainCounts = fc.domain || {};
   const domainDefs = getDomainDefs(models);
   syncFacetList(
@@ -2176,21 +2128,19 @@ function buildModelCard(m, state, lang, cardIdx = 0) {
     metricText ? el('span', { className: 'plaza-card-highlight tabular-nums', text: metricText, title: metricText }) : null
   );
 
-  /* 3) Compact Dual-Ledger Badges (<215px total width, zero wrapping on 320px/375px) */
-  const ledger = m.ledger || {};
-  const compileBadgeText = ledger.compile_badge || 'Symbolic';
-  const runtimeText = ledger.runtime_label || '0W·0T·A';
+  /* 3) Plain human category + implementation honesty cue (zero P1-P4 / 0W·3.3M·B jargon) */
+  const categoryLabel = resolvePillarLabel(m.pillar, lang);
+  const implLabel = resolvePurityShort(m.purity_tier, lang);
   const ledgerRow = el(
     'div',
     {
       className: 'plaza-ledger-row',
-      title: `${pShort} · ${resolvePillarLabel(m.pillar, lang)} | ${compileBadgeText} | ${runtimeText}`,
+      title: `${categoryLabel} · ${implLabel}`,
     },
-    el('span', { className: 'plaza-ledger-badge is-pillar tabular-nums', text: pShort }),
-    el('span', { className: 'plaza-ledger-badge is-compile', text: compileBadgeText }),
+    el('span', { className: 'plaza-ledger-badge is-compile', text: categoryLabel }),
     el('span', {
-      className: `plaza-ledger-badge is-runtime tabular-nums${isTierB ? ' is-tier-b' : ''}`,
-      text: runtimeText,
+      className: `plaza-ledger-badge is-runtime${isTierB ? ' is-tier-b' : ''}`,
+      text: implLabel,
     })
   );
 
